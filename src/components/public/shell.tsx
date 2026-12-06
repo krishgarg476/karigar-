@@ -1,0 +1,75 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { setLocale } from "@/app/actions/locale";
+import { copy, localeLabels, locales, type Locale } from "@/lib/i18n";
+import { primarySections, supportSections } from "@/lib/routes";
+import { PrimaryNav } from "./primary-nav";
+
+export function PublicShell({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: ReactNode;
+}) {
+  const content = copy[locale];
+  const links = primarySections.map((section) => ({
+    href: `/${section}`,
+    label: content.sections[section].title,
+  }));
+
+  return (
+    <div className="site">
+      <a className="skip-link" href="#main-content">
+        {content.skip}
+      </a>
+      <header className="site-header">
+        <div className="site-width header-inner">
+          <Link className="wordmark" href="/" aria-label={content.homeLink}>
+            <span lang="en">KARIGAR</span>
+          </Link>
+          <PrimaryNav label={content.primaryNavigation} links={links} />
+          <div className="utility-nav">
+            <Link href="/search">{content.sections.search.title}</Link>
+            <Link href="/sign-in">{content.account}</Link>
+            <form action={setLocale}>
+              <fieldset className="locale-options">
+                <legend className="sr-only">{content.language}</legend>
+                {locales.map((option) => (
+                  <button
+                    key={option}
+                    name="locale"
+                    value={option}
+                    lang={option}
+                    aria-pressed={option === locale}
+                  >
+                    {localeLabels[option]}
+                  </button>
+                ))}
+              </fieldset>
+            </form>
+          </div>
+        </div>
+      </header>
+      <main id="main-content" tabIndex={-1}>
+        {children}
+      </main>
+      <footer className="site-footer">
+        <div className="site-width footer-inner">
+          <p className="demo-label">{content.demo}</p>
+          <nav aria-label={content.supportNavigation}>
+            <ul>
+              {supportSections.map((section) => (
+                <li key={section}>
+                  <Link href={`/${section}`}>
+                    {content.sections[section].title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
