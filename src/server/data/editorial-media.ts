@@ -26,6 +26,24 @@ const records = [
     caption: "AI illustration of a woven border for the fictional cloth.",
     captionHi: "काल्पनिक कपड़े के बुने बॉर्डर का एआई उदाहरण।",
   },
+  {
+    id: "fluted-planter-illustration",
+    piece: "fluted-planter",
+    image: imagePack.flutedPlanter,
+    source: "fluted-planter.png",
+    caption: "DEMO · AI-generated illustration of the fluted planter design.",
+    captionHi: "डेमो · खाँचेदार गमले की डिज़ाइन का एआई-निर्मित चित्र।",
+  },
+  {
+    id: "woven-wall-study-illustration",
+    piece: "woven-wall-study",
+    image: imagePack.wovenWallStudy,
+    source: "woven-wall-study.png",
+    caption:
+      "DEMO · AI-generated woven wall hanging for commission discussions.",
+    captionHi:
+      "डेमो · कमीशन पर चर्चा के लिए बुनी हुई दीवार की सजावट का एआई-निर्मित चित्र।",
+  },
 ] as const;
 
 export async function registerEditorialMedia(tx: Transaction) {
@@ -43,12 +61,16 @@ export async function registerEditorialMedia(tx: Transaction) {
     if (!rows.length) continue;
     const { src, width, height, alt, altHi } = record.image;
     const bytes = await readFile("public" + src);
+    const provenance =
+      "source" in record
+        ? "AI-generated catalogue illustration supplied as " + record.source
+        : "AI-generated illustrative imagery from supplied Karigar image pack";
     await tx.query(
       `INSERT INTO karigar.media
       (slug,story_slug,maker_slug,piece_slug,mime,content,alt,alt_hi,provenance,license,visibility,
         illustrative,asset_path,width,height,caption,caption_hi)
-      VALUES ($1,$2,$3,$4,'image/webp',$5,$6,$7,'AI-generated illustrative imagery from supplied Karigar image pack',
-        'Supplied for the project demonstration','public',true,$8,$9,$10,$11,$12) ON CONFLICT DO NOTHING`,
+      VALUES ($1,$2,$3,$4,'image/webp',$5,$6,$7,$8,
+        'Supplied for the project demonstration','public',true,$9,$10,$11,$12,$13) ON CONFLICT DO NOTHING`,
       [
         record.id,
         story,
@@ -57,6 +79,7 @@ export async function registerEditorialMedia(tx: Transaction) {
         bytes,
         alt,
         altHi,
+        provenance,
         src,
         width,
         height,

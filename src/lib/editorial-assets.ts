@@ -94,6 +94,20 @@ export const imagePack = {
     "Folded indigo textile with a patterned border and fringe",
     "बॉर्डर और झालर वाला तह किया नीला कपड़ा",
   ),
+  flutedPlanter: editorialImage(
+    "images/catalogue/fluted-planter",
+    1122,
+    1402,
+    "Fluted terracotta planter on a sunlit stone ledge",
+    "धूप वाली पत्थर की चौकी पर खाँचेदार टेराकोटा गमला",
+  ),
+  wovenWallStudy: editorialImage(
+    "images/catalogue/woven-wall-study",
+    1122,
+    1402,
+    "Indigo and cream geometric woven wall hanging with fringe on a wooden rail",
+    "लकड़ी की छड़ पर टँगी नीले और क्रीम रंग की ज्यामितीय बुनी कृति, नीचे झालर के साथ",
+  ),
   loom: editorialImage(
     "images/process/img-03-g20-loom-threads",
     320,
@@ -102,3 +116,16 @@ export const imagePack = {
     "करघे पर तने नीले धागे",
   ),
 } as const;
+
+export function catalogueThumbnail(assetPath?: string | null) {
+  if (
+    assetPath === imagePack.flutedPlanter.src ||
+    assetPath === imagePack.wovenWallStudy.src
+  ) {
+    return {
+      src: assetPath.replace(/\.webp$/, "-thumb.webp"),
+      width: 561,
+      height: 701,
+    };
+  }
+}

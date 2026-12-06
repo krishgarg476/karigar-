@@ -149,6 +149,109 @@ test("Shop and Explore combine facets in their URLs and localized search produce
   );
 });
 
+test("the planter and woven study show their own illustrations throughout public discovery", async ({
+  page,
+}, info) => {
+  test.setTimeout(90_000);
+  const pieces = [
+    {
+      slug: "fluted-planter",
+      title: "Fluted planter",
+      alt: "Fluted terracotta planter on a sunlit stone ledge",
+      maker: "courtyard-clay",
+      related: "low-clay-bowl",
+      query: "fluted",
+    },
+    {
+      slug: "woven-wall-study",
+      title: "Woven wall study",
+      alt: "Indigo and cream geometric woven wall hanging with fringe on a wooden rail",
+      maker: "river-loom",
+      related: "border-cloth",
+      query: "woven",
+    },
+  ] as const;
+  async function checkCard(piece: (typeof pieces)[number]) {
+    const card = page.locator(".listing-card").filter({
+      has: page.getByRole("heading", { name: piece.title, exact: true }),
+    });
+    const image = card.getByRole("img", { name: piece.alt, exact: true });
+    await expect(card.getByText("AI reference")).toBeVisible();
+    await expect(image).toHaveAttribute(
+      "src",
+      "/assets/images/catalogue/" + piece.slug + "-thumb.webp",
+    );
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(561);
+    await expect(card.getByText("Illustration pending")).toHaveCount(0);
+  }
+  async function capture(name: string) {
+    if (process.env.KARIGAR_CAPTURE_SHELL === "1") {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: info.outputPath(name + ".png"),
+        fullPage: true,
+      });
+    }
+  }
+
+  await page.goto("/");
+  for (const piece of pieces) await checkCard(piece);
+  await page.goto("/shop");
+  for (const piece of pieces) await checkCard(piece);
+  await expect(page.locator(".listing-card")).toHaveCount(4);
+  await capture("shop-catalogue-images");
+
+  for (const piece of pieces) {
+    await page.goto("/makers/" + piece.maker);
+    await checkCard(piece);
+    await page.goto("/shop/" + piece.related);
+    await checkCard(piece);
+    await page.goto("/search?q=" + piece.query + "&type=artwork");
+    const result = page
+      .locator(".search-artwork")
+      .filter({ hasText: piece.title });
+    await expect(result).toHaveAttribute("href", "/shop/" + piece.slug);
+    await expect(result.getByRole("img", { name: piece.alt })).toHaveAttribute(
+      "src",
+      "/assets/images/catalogue/" + piece.slug + "-thumb.webp",
+    );
+    await expect(result.getByText("AI reference")).toBeVisible();
+    await result.click();
+    await expect(page).toHaveURL("/shop/" + piece.slug);
+    const gallery = page.locator(".piece-gallery");
+    const image = gallery.getByRole("img", { name: piece.alt });
+    await expect(image).toHaveAttribute(
+      "src",
+      "/assets/images/catalogue/" + piece.slug + ".webp",
+    );
+    await expect
+      .poll(() =>
+        image.evaluate((img: HTMLImageElement) => [
+          img.naturalWidth,
+          img.naturalHeight,
+        ]),
+      )
+      .toEqual([1122, 1402]);
+    await expect(gallery.getByText(/DEMO · AI-generated/)).toBeVisible();
+    await expect(gallery.getByText("Illustration pending")).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await capture(piece.slug);
+  }
+  await page.getByRole("button", { name: "हिन्दी" }).click();
+  await expect(page.locator(".piece-gallery img")).toHaveAttribute(
+    "alt",
+    /नीले और क्रीम रंग/,
+  );
+  await expect(page.locator(".piece-gallery figcaption")).toContainText(
+    "एआई-निर्मित",
+  );
+});
+
 test("all four listing actions guard separate deferred purchase paths", async ({
   page,
   request,
@@ -183,7 +286,11 @@ test("all four listing actions guard separate deferred purchase paths", async ({
     await page.getByRole("link", { name: action, exact: true }).first().click();
     await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { name: action })).toBeVisible();
-    await expect(page.getByText("DEMO · Planned")).toBeVisible();
+    if (path.startsWith("/commission")) {
+      await expect(page.getByText("DEMO · Planned")).toBeVisible();
+    } else {
+      await expect(page.getByText("DEMO · The order atelier")).toBeVisible();
+    }
   }
 });
 

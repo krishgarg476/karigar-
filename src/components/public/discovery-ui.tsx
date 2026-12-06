@@ -11,7 +11,10 @@ import {
   priceText,
   translate,
 } from "@/lib/discovery";
-import type { EditorialImage } from "@/lib/editorial-assets";
+import {
+  catalogueThumbnail,
+  type EditorialImage,
+} from "@/lib/editorial-assets";
 import type { Locale } from "@/lib/i18n";
 import type {
   Catalogue,
@@ -81,11 +84,13 @@ export function MediaPhoto({
   locale,
   missing,
   eager = false,
+  thumbnail = false,
 }: {
   media?: MediaMetadata;
   locale: Locale;
   missing: string;
   eager?: boolean;
+  thumbnail?: boolean;
 }) {
   if (!media)
     return (
@@ -93,12 +98,13 @@ export function MediaPhoto({
         <span>{missing}</span>
       </div>
     );
+  const variant = thumbnail ? catalogueThumbnail(media.asset_path) : undefined;
   return (
     <Image
-      src={media.asset_path ?? "/api/media/" + media.slug}
+      src={variant?.src ?? media.asset_path ?? "/api/media/" + media.slug}
       alt={locale === "hi" ? (media.alt_hi ?? media.alt) : media.alt}
-      width={media.width ?? 960}
-      height={media.height ?? 720}
+      width={variant?.width ?? media.width ?? 960}
+      height={variant?.height ?? media.height ?? 720}
       className="editorial-photo"
       unoptimized
       loading={eager ? "eager" : "lazy"}
@@ -143,9 +149,12 @@ export function ListingCard({
   return (
     <article className="listing-card">
       <Link className="discovery-card-link" href={"/shop/" + item.slug}>
-        <figure className="listing-photo media-hover">
+        <figure
+          className="listing-photo media-hover"
+          data-original-frame={Boolean(catalogueThumbnail(media?.asset_path))}
+        >
           {media ? (
-            <MediaPhoto media={media} locale={locale} missing="" />
+            <MediaPhoto media={media} locale={locale} missing="" thumbnail />
           ) : (
             <div
               className="photo-placeholder material-placeholder"

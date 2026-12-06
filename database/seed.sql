@@ -48,3 +48,26 @@ INSERT INTO karigar.listing_versions VALUES
 ON CONFLICT DO NOTHING;
 INSERT INTO karigar.demo_stock VALUES ('low-clay-bowl','store','2026-12-02T00:00:00Z',true) ON CONFLICT DO NOTHING;
 SELECT karigar.seed_discovery_links();
+
+UPDATE karigar.makers SET account_id = (SELECT id FROM karigar.accounts WHERE email='river-artisan@karigar.test')
+WHERE slug='river-loom' AND illustrative AND account_id IS NULL;
+INSERT INTO karigar.custody_receipts(listing_slug,condition_note,reference)
+SELECT listing_slug,'DEMO receipt. One Low clay bowl inspected in good condition.','DEMO-RCPT-BOWL-01'
+FROM karigar.demo_stock WHERE listing_slug='low-clay-bowl'
+ON CONFLICT DO NOTHING;
+INSERT INTO karigar.option_sets
+SELECT 'fluted-planter',m.account_id,'2026-12-02T00:00:00Z',
+  '{
+    "baseDays": 12,
+    "groups": [
+      {"id":"size","label":"Size","hi":"आकार","options":[
+        {"id":"compact","label":"Compact · 14 × 16 cm","hi":"छोटा · 14 × 16 सेमी","minor":0,"days":0},
+        {"id":"large","label":"Large · 19 × 22 cm","hi":"बड़ा · 19 × 22 सेमी","minor":80000,"days":4}]},
+      {"id":"finish","label":"Finish","hi":"सतह","options":[
+        {"id":"natural","label":"Natural terracotta","hi":"प्राकृतिक टेराकोटा","minor":0,"days":0},
+        {"id":"burnished","label":"Hand burnished","hi":"हाथ से चमकाई सतह","minor":25000,"days":3}]}
+    ],
+    "excluded": [{"size":"large","finish":"burnished"}]
+  }'::jsonb
+FROM karigar.makers m WHERE m.slug='courtyard-clay' AND m.illustrative AND m.account_id IS NOT NULL
+ON CONFLICT DO NOTHING;

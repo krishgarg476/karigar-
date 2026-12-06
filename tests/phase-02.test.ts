@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import type { PGlite } from "@electric-sql/pglite";
 import { asActor, openDatabase } from "../src/server/data/database.ts";
 import { publicCatalogue, readMedia } from "../src/server/data/catalogue.ts";
+import { registerEditorialMedia } from "../src/server/data/editorial-media.ts";
 import { sessionActor, signIn } from "../src/server/data/identity.ts";
 import {
   storyDiscussion,
@@ -88,6 +89,66 @@ test("catalogue facets combine, localized queries match, and purchase intents st
     "/shop/fluted-planter/configure",
     "/shop/low-clay-bowl/checkout",
   ]);
+});
+
+test("catalogue illustrations backfill once per piece and leave published offers intact", async () => {
+  await db.transaction(registerEditorialMedia);
+  const { listings, media } = await publicCatalogue(db);
+  const cases = [
+    {
+      slug: "fluted-planter",
+      type: "made_for_you",
+      maker: "courtyard-clay",
+      price: 260000,
+      terms:
+        "DEMO. Offer uses maker-approved choices and requires confirmation.",
+    },
+    {
+      slug: "woven-wall-study",
+      type: "commission",
+      maker: "river-loom",
+      price: null,
+      terms:
+        "DEMO. Enquiry begins a discussion. Price follows a maker proposal.",
+    },
+  ] as const;
+  for (const { slug, type, maker, price, terms } of cases) {
+    const [listing, ...duplicates] = listings.filter(
+      (item) => item.slug === slug,
+    );
+    assert.ok(listing);
+    assert.equal(duplicates.length, 0);
+    assert.equal(listing.piece_slug, slug);
+    assert.equal(listing.maker_slug, maker);
+    assert.equal(listing.type, type);
+    assert.equal(listing.price_minor, price);
+    assert.equal(listing.terms, terms);
+    assert.equal(listing.version, 1);
+
+    const linked = media.filter(
+      (asset) => asset.piece_slug === listing.piece_slug,
+    );
+    assert.equal(linked.length, 1);
+    const [image] = linked;
+    const path = "/assets/images/catalogue/" + slug + ".webp";
+    assert.equal(image.asset_path, path);
+    assert.equal(image.illustrative, true);
+    assert.equal(
+      image.provenance,
+      "AI-generated catalogue illustration supplied as " + slug + ".png",
+    );
+    assert.match(image.caption ?? "", /DEMO · AI-generated/);
+    assert.ok(image.caption_hi && image.alt_hi);
+    assert.deepEqual([image.width, image.height], [1122, 1402]);
+
+    const published = await readMedia(db, null, image.slug);
+    assert.ok(published);
+    assert.equal(published.mime, "image/webp");
+    assert.deepEqual(
+      Buffer.from(published.content),
+      await readFile("public" + path),
+    );
+  }
 });
 
 test("journal mutations enforce buyer and target scope, isolate signals and keep reports private", async () => {

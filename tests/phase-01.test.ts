@@ -35,7 +35,7 @@ const password = "karigar-fixture-only-29";
 let db: PGlite;
 before(async () => {
   db = await openDatabase("memory://");
-  assert.equal((await seed(db, password)).length, 5);
+  assert.equal((await seed(db, password)).length, 6);
 });
 after(async () => db?.close());
 

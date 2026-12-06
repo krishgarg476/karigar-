@@ -1,4 +1,4 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { PGlite, Transaction } from "@electric-sql/pglite";
 import { audit, requireDemo } from "./database.ts";
 import { digest } from "./identity.ts";
 
@@ -18,6 +18,7 @@ type Input = {
   reference: string;
   scenario: "success" | "failure";
   source?: { text: string; from: string; to: string };
+  amountMinor?: number;
 };
 type Result = {
   mode: "DEMO";
@@ -38,6 +39,17 @@ export async function runDemoOperation(
   requestKey: string,
   input: Input,
 ) {
+  return db.transaction((tx) =>
+    recordDemoOperation(tx, operation, requestKey, input),
+  );
+}
+
+export async function recordDemoOperation(
+  tx: Transaction,
+  operation: Operation,
+  requestKey: string,
+  input: Input,
+) {
   requireDemo();
   if (
     !/^[\w:-]{1,120}$/.test(requestKey) ||
@@ -48,7 +60,11 @@ export async function runDemoOperation(
     ? { text: input.source.text, from: input.source.from, to: input.source.to }
     : undefined;
   const fingerprint = digest(
-    JSON.stringify([input.reference, input.scenario, source]),
+    JSON.stringify(
+      input.amountMinor === undefined
+        ? [input.reference, input.scenario, source]
+        : [input.reference, input.scenario, source, input.amountMinor],
+    ),
   );
   const result: Result = {
     mode: "DEMO",
@@ -72,7 +88,7 @@ export async function runDemoOperation(
     };
     if (requiresReview) result.outcome = "needs_review";
   }
-  return db.transaction(async (tx) => {
+  {
     const inserted = await tx.query(
       `INSERT INTO karigar.demo_operations(operation,request_key,request_fingerprint,result)
       VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING request_key`,
@@ -92,5 +108,5 @@ export async function runDemoOperation(
     if (prior.request_fingerprint !== fingerprint)
       throw new Error("Operation key already used for different input");
     return prior.result;
-  });
+  }
 }

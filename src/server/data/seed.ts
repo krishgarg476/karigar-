@@ -7,6 +7,7 @@ const accounts: [string, string, Role][] = [
   ["buyer", "Demo Buyer", "buyer"],
   ["reader", "Demo Reader", "buyer"],
   ["artisan", "Demo Artisan", "artisan"],
+  ["river-artisan", "Demo River Loom Artisan", "artisan"],
   ["coordinator", "Demo Coordinator", "coordinator"],
   ["admin", "Demo Central Admin", "admin"],
 ];

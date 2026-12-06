@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Intro, TextLink } from "@/components/public/discovery-ui";
+import { Intro, MediaPhoto, TextLink } from "@/components/public/discovery-ui";
 import {
   href,
   matches,
@@ -8,9 +8,17 @@ import {
   translate,
   type QueryProps,
 } from "@/lib/discovery";
+import type { MediaMetadata } from "@/server/data/catalogue";
 import { discoveryContext, publicMetadata } from "@/server/discovery";
 
 export const generateMetadata = publicMetadata("search");
+
+type SearchResult = {
+  path: string;
+  title: string;
+  description: string;
+  media?: MediaMetadata;
+};
 
 export default async function Search({ searchParams }: QueryProps) {
   const [{ locale, catalogue }, query] = await Promise.all([
@@ -20,7 +28,7 @@ export default async function Search({ searchParams }: QueryProps) {
   const t = translate(locale);
   const q = param(query, "q");
   const type = param(query, "type");
-  const types = [
+  const types: { id: string; title: string; items: SearchResult[] }[] = [
     {
       id: "artwork",
       title: t("Artwork", "कृतियाँ"),
@@ -41,6 +49,9 @@ export default async function Search({ searchParams }: QueryProps) {
           path: "/shop/" + item.slug,
           title: item.title,
           description: item.maker,
+          media: catalogue.media.find(
+            (asset) => asset.piece_slug === item.piece_slug,
+          ),
         })),
     },
     {
@@ -157,10 +168,33 @@ export default async function Search({ searchParams }: QueryProps) {
                     <ul>
                       {group.items.map((item) => (
                         <li key={item.path}>
-                          <TextLink to={item.path}>
-                            {nameIn(locale, item.title)}
-                          </TextLink>
-                          <p>{nameIn(locale, item.description)}</p>
+                          {item.media ? (
+                            <Link className="search-artwork" href={item.path}>
+                              <MediaPhoto
+                                media={item.media}
+                                locale={locale}
+                                missing=""
+                                thumbnail
+                              />
+                              <div>
+                                <span className="editorial-link">
+                                  {nameIn(locale, item.title)}{" "}
+                                  <span aria-hidden="true">↗</span>
+                                </span>
+                                <p>{nameIn(locale, item.description)}</p>
+                                <span className="editorial-kicker">
+                                  {t("AI reference", "एआई संदर्भ")}
+                                </span>
+                              </div>
+                            </Link>
+                          ) : (
+                            <>
+                              <TextLink to={item.path}>
+                                {nameIn(locale, item.title)}
+                              </TextLink>
+                              <p>{nameIn(locale, item.description)}</p>
+                            </>
+                          )}
                         </li>
                       ))}
                     </ul>

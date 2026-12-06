@@ -16,7 +16,11 @@ Open [the local preview](http://127.0.0.1:3000). The embedded PostgreSQL databas
 
 Sign in as `buyer@karigar.test`, `artisan@karigar.test`, `coordinator@karigar.test` or `admin@karigar.test`. After sign-in, use Account in the header to open the corresponding workspace. The anonymous `/api/catalogue` endpoint shows the linked example records. A production-mode local preview uses `npm run build` followed by `npm start`.
 
-Start public discovery with [Clay and light](http://127.0.0.1:3000/explore/clay-and-light), then visit Courtyard Clay and Low clay bowl. The journal also accepts public demo stories and comments from a buyer account. The four listing actions open distinct pending flows. Use the supplied image pack [manifest](Karigar_Web_Images/image-manifest.csv) for the source and dimensions of the rendered stills.
+Start public discovery with [Clay and light](http://127.0.0.1:3000/explore/clay-and-light), then visit Courtyard Clay and Low clay bowl. The journal also accepts public demo stories and comments from a buyer account. Use the supplied image pack [manifest](Karigar_Web_Images/image-manifest.csv) for the source and dimensions of the rendered stills.
+
+As a buyer, reserve and simulate payment for Low clay bowl, request Border cloth, or configure and review Fluted planter. Open Account to find orders, accepted terms, status and order Help. Use the maker accounts in separate browser profiles to respond in Studio. `artisan@karigar.test` represents Courtyard Clay and `river-artisan@karigar.test` represents River Loom. Central Admin advances simulated store fulfilment. Woven wall study retains its separate commission enquiry.
+
+Run `npm run db:setup` after updating an existing database to install the commerce fixtures and the River Loom demo identity. Seed replay preserves existing passwords, holds and orders. A successful demo payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
 
 The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
 
