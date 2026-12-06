@@ -2,7 +2,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { asActor } from "./database.ts";
 import type { Actor } from "./identity.ts";
 
-type Maker = {
+export type Maker = {
   slug: string;
   name: string;
   biography: string;
@@ -12,7 +12,7 @@ type Maker = {
   partner: boolean;
   crafts: string[];
 };
-type Story = {
+export type Story = {
   slug: string;
   title: string;
   body: string;
@@ -23,8 +23,14 @@ type Story = {
   maker_slug: string | null;
   craft_slug: string | null;
   maker_confirmed: boolean;
+  subject: string;
+  format: string;
+  created_at: Date;
+  maker_credit: string | null;
+  location_context: string | null;
+  public_maker_source: string | null;
 };
-type Listing = {
+export type Listing = {
   slug: string;
   type: "store" | "artisan" | "made_for_you" | "commission";
   piece_slug: string;
@@ -42,7 +48,7 @@ type Listing = {
   version: number;
   demo_stock_available: boolean | null;
 };
-type MediaMetadata = {
+export type MediaMetadata = {
   slug: string;
   story_slug: string | null;
   piece_slug: string | null;
@@ -51,6 +57,13 @@ type MediaMetadata = {
   provenance: string;
   license: string;
   illustrative: boolean;
+  maker_slug: string | null;
+  asset_path: string | null;
+  width: number | null;
+  height: number | null;
+  caption: string | null;
+  caption_hi: string | null;
+  alt_hi: string | null;
 };
 
 export async function publicCatalogue(db: PGlite) {
@@ -72,6 +85,19 @@ export async function publicCatalogue(db: PGlite) {
     const media = await tx.query<MediaMetadata>(
       "SELECT * FROM catalogue.media ORDER BY slug",
     );
+    const links = await tx.query<{
+      story_slug: string;
+      piece_slug: string;
+      listing_slug: string;
+    }>("SELECT * FROM catalogue.story_links ORDER BY story_slug,listing_slug");
+    const regions = await tx.query<{ slug: string; name: string }>(
+      "SELECT * FROM catalogue.regions ORDER BY name",
+    );
+    const details = await tx.query<{
+      piece_slug: string;
+      care: string | null;
+      variation: string | null;
+    }>("SELECT * FROM catalogue.piece_details");
     return {
       mode: "DEMO",
       crafts: crafts.rows,
@@ -79,9 +105,14 @@ export async function publicCatalogue(db: PGlite) {
       stories: stories.rows,
       listings: listings.rows,
       media: media.rows,
+      links: links.rows,
+      regions: regions.rows,
+      details: details.rows,
     };
   });
 }
+
+export type Catalogue = Awaited<ReturnType<typeof publicCatalogue>>;
 
 export async function workspaceRecords(db: PGlite, actor: Actor) {
   return asActor(db, actor.id, async (tx) => {

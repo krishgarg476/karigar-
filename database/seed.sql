@@ -25,7 +25,7 @@ INSERT INTO karigar.stories(slug,maker_slug,craft_slug,title,body,attribution,or
 ON CONFLICT DO NOTHING;
 INSERT INTO karigar.story_confirmations VALUES
   ('clay-and-light','2026-12-02T00:00:00Z'),('a-window-of-cloth','2026-12-02T00:00:00Z') ON CONFLICT DO NOTHING;
-INSERT INTO karigar.contributions
+INSERT INTO karigar.contributions(story_slug,contributor_id,private_contact_lead,provenance)
 SELECT 'a-window-of-cloth', id, 'DEMO-PRIVATE-LEAD', 'Original fictional example'
 FROM karigar.accounts WHERE email='buyer@karigar.test' ON CONFLICT DO NOTHING;
 INSERT INTO karigar.pieces(slug,maker_slug,craft_slug,title,material,dimensions,summary) VALUES
@@ -47,3 +47,4 @@ INSERT INTO karigar.listing_versions VALUES
   ('woven-wall-study',1,NULL,'DEMO. Enquiry begins a discussion. Price follows a maker proposal.','2026-12-02T00:00:00Z')
 ON CONFLICT DO NOTHING;
 INSERT INTO karigar.demo_stock VALUES ('low-clay-bowl','store','2026-12-02T00:00:00Z',true) ON CONFLICT DO NOTHING;
+SELECT karigar.seed_discovery_links();

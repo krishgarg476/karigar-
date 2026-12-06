@@ -28,7 +28,9 @@ test("anonymous visitors can navigate the public shell", async ({
   await expect(
     mainNav.getByRole("link", { name: "Meet the Makers" }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("main").getByText("Planned")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Meet the Makers", exact: true }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Search", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Search", exact: true }),
@@ -113,16 +115,11 @@ test("public sections and account pages remain reachable without a session", asy
       ? "Email"
       : section === "privacy" || section === "terms"
         ? "Draft policy"
-        : "Planned";
+        : "Project preview";
     expect(await response.text()).toContain(label);
   }
 
-  for (const path of [
-    "/commission/new",
-    "/explore/contribute",
-    "/story-review/sample",
-    "/unknown",
-  ]) {
+  for (const path of ["/commission/new", "/story-review/sample", "/unknown"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
   }

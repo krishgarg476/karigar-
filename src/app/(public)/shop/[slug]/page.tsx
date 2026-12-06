@@ -1,0 +1,297 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  Caption,
+  CraftLinks,
+  ListingGrid,
+  MediaPhoto,
+  TextLink,
+} from "@/components/public/discovery-ui";
+import {
+  href,
+  label,
+  nameIn,
+  offerTypes,
+  priceText,
+  purchasePath,
+  translate,
+} from "@/lib/discovery";
+import { discoveryContext } from "@/server/discovery";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const [{ slug }, { locale, catalogue }] = await Promise.all([
+    params,
+    discoveryContext(),
+  ]);
+  const item = catalogue.listings.find((listing) => listing.slug === slug);
+  return item
+    ? {
+        title: nameIn(locale, item.title),
+        description: nameIn(locale, item.summary),
+      }
+    : {};
+}
+
+export default async function Artwork({ params }: Props) {
+  const [{ slug }, { locale, catalogue }] = await Promise.all([
+    params,
+    discoveryContext(),
+  ]);
+  const item = catalogue.listings.find((listing) => listing.slug === slug);
+  if (!item) notFound();
+  const maker = catalogue.makers.find(({ slug }) => slug === item.maker_slug);
+  const region = catalogue.regions.find(
+    ({ slug }) => slug === item.region_slug,
+  );
+  const portrait = catalogue.media.find(
+    (asset) => asset.maker_slug === item.maker_slug,
+  );
+  const media = catalogue.media.filter(
+    (asset) => asset.piece_slug === item.piece_slug,
+  );
+  const details = catalogue.details.find(
+    ({ piece_slug }) => piece_slug === item.piece_slug,
+  );
+  const stories = catalogue.stories.filter((story) =>
+    catalogue.links.some(
+      (link) =>
+        link.story_slug === story.slug && link.piece_slug === item.piece_slug,
+    ),
+  );
+  const related = catalogue.listings
+    .filter((listing) => listing.maker_slug !== item.maker_slug)
+    .slice(0, 3);
+  const offer = offerTypes[item.type];
+  const t = translate(locale);
+  const action =
+    item.type !== "store" || item.demo_stock_available ? (
+      <Link className="button-link" href={purchasePath(item)}>
+        {label(locale, offer.action)}
+      </Link>
+    ) : null;
+  const purchaseNotes = {
+    store: t(
+      item.demo_stock_available
+        ? "A single finished piece in simulated Karigar custody. Checkout would reserve it before payment."
+        : "This demo piece is currently unavailable.",
+      item.demo_stock_available
+        ? "एक तैयार कृति डेमो में कारीगर स्टोर के पास है। भुगतान से पहले इसे आरक्षित किया जाएगा।"
+        : "यह डेमो कृति अभी उपलब्ध नहीं है।",
+    ),
+    artisan: t(
+      "A finished piece held by the artisan. Availability needs confirmation before payment.",
+      "तैयार कृति कारीगर के पास है। भुगतान से पहले उपलब्धता की पुष्टि ज़रूरी है।",
+    ),
+    made_for_you: t(
+      "A new piece based on this design. Only maker-approved options can be offered.",
+      "इस डिज़ाइन पर आधारित नई कृति। केवल कारीगर के मंज़ूर विकल्प उपलब्ध होंगे।",
+    ),
+    commission: t(
+      "An enquiry starts the conversation. Scope, price and timing follow the maker’s proposal and both parties’ approval.",
+      "पूछताछ से बातचीत शुरू होती है। काम, कीमत और समय पर कारीगर के प्रस्ताव के बाद दोनों पक्ष सहमति देंगे।",
+    ),
+  };
+  return (
+    <article className="site-width piece-page">
+      <div className="discovery-breadcrumb">
+        <Link href="/shop">{t("Shop", "दुकान")}</Link>{" "}
+        <span aria-hidden="true">/</span>{" "}
+        <CraftLinks
+          slugs={[item.craft_slug]}
+          catalogue={catalogue}
+          locale={locale}
+        />
+      </div>
+      <div className="piece-lead">
+        <div className="piece-gallery">
+          {media.length ? (
+            media.map((asset, index) => (
+              <figure
+                key={asset.slug}
+                className="piece-media"
+                data-reference={Boolean(asset.width && asset.width <= 400)}
+              >
+                <MediaPhoto
+                  media={asset}
+                  locale={locale}
+                  missing=""
+                  eager={index === 0}
+                />
+                <Caption media={asset} locale={locale} />
+              </figure>
+            ))
+          ) : (
+            <figure className="piece-media">
+              <MediaPhoto
+                locale={locale}
+                missing={t("Illustration pending", "चित्र आना बाकी है")}
+              />
+            </figure>
+          )}
+        </div>
+        <div className="piece-heading">
+          <p className="editorial-kicker">{label(locale, offer.title)}</p>
+          <h1>{nameIn(locale, item.title)}</h1>
+          <p className="piece-byline">
+            <Link href={"/makers/" + item.maker_slug}>
+              {nameIn(locale, item.maker)}
+            </Link>
+            {region && (
+              <>
+                {" "}
+                ·{" "}
+                <Link href={href("/shop", { region: region.slug })}>
+                  {nameIn(locale, region.name)}
+                </Link>
+              </>
+            )}
+          </p>
+          <p className="piece-price">{priceText(locale, item.price_minor)}</p>
+          <p className="results-note">
+            {t("DEMO offer · Fictional work", "डेमो ऑफ़र · काल्पनिक कृति")}
+          </p>
+          <p>{purchaseNotes[item.type]}</p>
+          {action}
+          <a className="editorial-link" href="#purchase">
+            {t("Read purchase details", "खरीदारी का विवरण पढ़ें")}
+          </a>
+        </div>
+      </div>
+      <div className="piece-body">
+        <section>
+          <h2>{t("About the piece", "कृति के बारे में")}</h2>
+          <p>{nameIn(locale, item.summary)}</p>
+        </section>
+        {maker && (
+          <section className="piece-maker">
+            {portrait && (
+              <figure className="maker-preview">
+                <MediaPhoto media={portrait} locale={locale} missing="" />
+                <Caption media={portrait} locale={locale} />
+              </figure>
+            )}
+            <div>
+              <h2>{t("Meet the maker", "कारीगर से मिलें")}</h2>
+              <h3>{nameIn(locale, maker.name)}</h3>
+              <p>{nameIn(locale, maker.biography)}</p>
+              <TextLink to={"/makers/" + maker.slug}>
+                {t("View the maker profile", "कारीगर की प्रोफ़ाइल देखें")}
+              </TextLink>
+            </div>
+          </section>
+        )}
+        <section>
+          <h2>{t("Story behind the piece", "कृति के पीछे की कहानी")}</h2>
+          {stories.length ? (
+            <ul>
+              {stories.map((story) => (
+                <li key={story.slug}>
+                  <TextLink to={"/explore/" + story.slug}>
+                    {nameIn(locale, story.title)}
+                  </TextLink>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              {t("A piece story is forthcoming.", "कृति की कहानी आना बाकी है।")}
+            </p>
+          )}
+        </section>
+        <section>
+          <h2>{t("Details and care", "विवरण और देखभाल")}</h2>
+          <dl className="piece-specs">
+            <div>
+              <dt>{t("Material", "सामग्री")}</dt>
+              <dd>
+                <Link href={href("/shop", { material: item.material })}>
+                  {nameIn(locale, item.material)}
+                </Link>
+              </dd>
+            </div>
+            <div>
+              <dt>{t("Dimensions", "आकार")}</dt>
+              <dd>
+                {item.dimensions ??
+                  t("Agreed in the proposal", "प्रस्ताव में तय होगा")}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("Craft", "शिल्प")}</dt>
+              <dd>
+                <CraftLinks
+                  slugs={[item.craft_slug]}
+                  catalogue={catalogue}
+                  locale={locale}
+                />
+              </dd>
+            </div>
+            <div>
+              <dt>{t("Care", "देखभाल")}</dt>
+              <dd>
+                {details?.care
+                  ? nameIn(locale, details.care)
+                  : t("To be confirmed", "पुष्टि बाकी है")}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("Handmade variation", "हस्तनिर्माण में अंतर")}</dt>
+              <dd>
+                {details?.variation
+                  ? nameIn(locale, details.variation)
+                  : t("To be confirmed", "पुष्टि बाकी है")}
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <section id="purchase">
+          <h2>{t("Purchase information", "खरीदारी की जानकारी")}</h2>
+          <p>{nameIn(locale, item.terms)}</p>
+          <p>
+            {t(
+              "Charges, dispatch estimates and any applicable terms will be shown before a future commitment. Delivery, custody and payment are simulated in this project.",
+              "भविष्य में किसी प्रतिबद्धता से पहले शुल्क, भेजने का अनुमान और लागू शर्तें दिखाई जाएँगी। इस परियोजना में डिलीवरी, वस्तु की अभिरक्षा और भुगतान डेमो हैं।",
+            )}
+          </p>
+          <TextLink to="/help">
+            {t("Help and support", "मदद और सहायता")}
+          </TextLink>
+        </section>
+        <section>
+          <h2>{t("More from this maker", "इस कारीगर की और कृतियाँ")}</h2>
+          <ListingGrid
+            listings={catalogue.listings.filter(
+              (listing) =>
+                listing.maker_slug === item.maker_slug &&
+                listing.slug !== item.slug,
+            )}
+            catalogue={catalogue}
+            locale={locale}
+          />
+        </section>
+        <section>
+          <h2>{t("You might also like", "ये कृतियाँ भी पसंद आ सकती हैं")}</h2>
+          <ListingGrid
+            listings={related}
+            catalogue={catalogue}
+            locale={locale}
+          />
+        </section>
+      </div>
+      {action && (
+        <aside
+          className="piece-action-bar"
+          aria-label={t("Purchase action", "खरीदारी का विकल्प")}
+        >
+          <div>
+            <strong>{nameIn(locale, item.title)}</strong>
+            <span>{priceText(locale, item.price_minor)}</span>
+          </div>
+          {action}
+        </aside>
+      )}
+    </article>
+  );
+}

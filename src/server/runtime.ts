@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { openDatabase } from "./data/database";
 import { isSecret, sessionActor, sessionSeconds } from "./data/identity";
 import { seed } from "./data/seed";
+import { registerEditorialMedia } from "./data/editorial-media";
 
 const sessionCookie = "karigar_session";
 const database = globalThis as typeof globalThis & {
@@ -18,6 +19,8 @@ async function initialize() {
       process.env.KARIGAR_TEST_PASSWORD
     ) {
       await seed(db, process.env.KARIGAR_TEST_PASSWORD);
+    } else {
+      await db.transaction(registerEditorialMedia);
     }
     return db;
   } catch (error) {

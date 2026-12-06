@@ -3,6 +3,7 @@ import "@fontsource-variable/noto-sans-devanagari";
 import "@fontsource-variable/noto-serif-devanagari";
 import "@fontsource/instrument-serif/latin-400.css";
 import "./globals.css";
+import "./discovery.css";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";

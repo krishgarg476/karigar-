@@ -1,6 +1,6 @@
 # Karigar
 
-Karigar is a story-led Indian craft discovery and marketplace project. The bilingual public preview includes local demo accounts, an illustrative catalogue and private story review. Consult [current status](docs/STATUS.md) for verified work and [the roadmap](docs/01_ROADMAP.md) for the ordered phases. Keep the original sources intact.
+Karigar is a story-led Indian craft discovery and marketplace project. The bilingual public preview connects an editorial journal, maker profiles, the illustrative catalogue and local demo accounts. Consult [current status](docs/STATUS.md) for verified work and [the roadmap](docs/01_ROADMAP.md) for the ordered phases. Keep the original sources intact.
 
 ## Run locally
 
@@ -15,6 +15,8 @@ npm run dev
 Open [the local preview](http://127.0.0.1:3000). The embedded PostgreSQL database lives in the ignored `.karigar-db` directory by default. Setup applies the SQL migrations and loads fictional records. The first seed prints a generated password for the new demo accounts. Set `KARIGAR_DEMO_PASSWORD` in the environment or your ignored `.env.local` before setup if you want to choose the password. Rerunning seed preserves existing passwords.
 
 Sign in as `buyer@karigar.test`, `artisan@karigar.test`, `coordinator@karigar.test` or `admin@karigar.test`. After sign-in, use Account in the header to open the corresponding workspace. The anonymous `/api/catalogue` endpoint shows the linked example records. A production-mode local preview uses `npm run build` followed by `npm start`.
+
+Start public discovery with [Clay and light](http://127.0.0.1:3000/explore/clay-and-light), then visit Courtyard Clay and Low clay bowl. The journal also accepts public demo stories and comments from a buyer account. The four listing actions open distinct pending flows. Use the supplied image pack [manifest](Karigar_Web_Images/image-manifest.csv) for the source and dimensions of the rendered stills.
 
 The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
 

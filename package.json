@@ -15,7 +15,7 @@
     "format": "prettier --write src tests scripts *.json *.mjs *.ts",
     "format:check": "prettier --check src tests scripts *.json *.mjs *.ts",
     "test": "playwright test",
-    "test:data": "node --test tests/phase-01.test.ts",
+    "test:data": "node --test tests/phase-01.test.ts tests/phase-02.test.ts",
     "db:migrate": "node scripts/database.ts migrate",
     "db:setup": "node scripts/database.ts seed",
     "demo:inbox": "node scripts/database.ts inbox",

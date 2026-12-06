@@ -21,7 +21,13 @@ export function PrimaryNav({
           <li key={href}>
             <Link
               href={href}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={
+                pathname === href
+                  ? "page"
+                  : pathname.startsWith(href + "/")
+                    ? "location"
+                    : undefined
+              }
             >
               {linkLabel}
             </Link>

@@ -47,6 +47,13 @@ Proposed public copy: “Every piece begins with a pair of hands.” / “Discov
 
 Timing: button 100–150ms; hover 180–250; menu 200; drawer 250–350; editorial image 600–900; heading 600–1000; page 450–750. Suggested, not gates. No forced preloader, scroll trap, sound on hover, autoplay audio or delays before links. Native scroll by default, Lenis only on tested editorial pages. One animation orchestrator per scene; clean up listeners/RAF/GSAP contexts on unmount; suspend offscreen; honor reduced motion and keyboard focus; preserve back/forward scroll and URL. No full-page WebGL in transactional routes.
 
+### Phase 02 static integration points
+
+- The homepage has named sections for Arrival, Earth to art, Journal, Living gallery, Collection, Makers, Craft atlas, Communication and Closing. Arrival uses a responsive poster, Earth to art uses two D-set clay stills, and Living gallery uses a labelled concept poster.
+- Journal and maker cards expose independent image frames for future woven, ink and fabric effects. Artwork galleries read image associations from the catalogue and can later host inspection controls. The made-for-you action resolves to its separate pending configuration route.
+- Craft atlas uses real region-filter links in an accessible list. Communication uses an ordered asynchronous relay explanation. Future atlas, waveform, connected thread, video, scroll sequence, WebGL and audio can attach to the named chapters without changing public navigation.
+- Phase 02 uses lightweight, reduced-motion-aware CSS entrances, link treatments and image hover states. The 21 motion backlog entries retain their separate implementation and verification gates. The supplied clay, gallery and material images are identified as stills or references in the asset register.
+
 ## Page-specific visual direction
 Explore: cultural journal with attributed features, subject/format/trust filters, accessible media, inline related artwork. Shop: compact editorial catalogue, persistent URL filters, mobile drawers, hover alternate views. Artwork: continuous order specified in architecture, gallery/price/type/action first; magnifier/size diagram optional 3D; maker preview, piece story, specs/terms, related work. Maker profile: portrait and work before long biography. Buyer: calm status cards/timelines. Studio: touch-friendly actions, regional script and precise money/availability. Coordinator: field-oriented tasks/assigned context, fast on mobile. Admin: dense table/search/notifications/record drawers. Commission: chat-first with expandable project details, source-language labels, versioned proposal cards and real state feedback. Checkout: immediate and quiet.
 

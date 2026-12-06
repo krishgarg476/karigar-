@@ -18,6 +18,7 @@ const config: NextConfig = {
     ],
   },
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return ["/story-review/:path*", "/recover/:path*"].map((source) => ({
       source,

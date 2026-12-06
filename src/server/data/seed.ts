@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { PGlite } from "@electric-sql/pglite";
 import { hashPassword, passwordIsValid, type Role } from "./identity.ts";
+import { registerEditorialMedia } from "./editorial-media.ts";
 
 const accounts: [string, string, Role][] = [
   ["buyer", "Demo Buyer", "buyer"],
@@ -54,6 +55,7 @@ export async function seed(db: PGlite, password: string) {
       ON CONFLICT DO NOTHING`,
       [image],
     );
+    await registerEditorialMedia(tx);
     return created;
   });
 }
