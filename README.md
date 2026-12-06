@@ -1,6 +1,6 @@
 # Karigar
 
-Karigar is a story-led Indian craft discovery and marketplace project. The Phase 00 application is a bilingual public preview with planned pages for later capabilities. Consult [current status](docs/STATUS.md) for verified work and [the roadmap](docs/01_ROADMAP.md) for the ordered phases. Keep the original sources intact.
+Karigar is a story-led Indian craft discovery and marketplace project. The bilingual public preview includes local demo accounts, an illustrative catalogue and private story review. Consult [current status](docs/STATUS.md) for verified work and [the roadmap](docs/01_ROADMAP.md) for the ordered phases. Keep the original sources intact.
 
 ## Run locally
 
@@ -8,10 +8,22 @@ Use Node.js 24 LTS or Node.js 26 and npm 11 or later.
 
 ```sh
 npm ci
+npm run db:setup
 npm run dev
 ```
 
-Open [the local preview](http://127.0.0.1:3000). The app defaults to demo mode. Optionally copy `.env.example` to `.env.local` to set it explicitly. The preview requires zero credentials or external services. For a production-mode preview, run `npm run build` followed by `npm start`.
+Open [the local preview](http://127.0.0.1:3000). The embedded PostgreSQL database lives in the ignored `.karigar-db` directory by default. Setup applies the SQL migrations and loads fictional records. The first seed prints a generated password for the new demo accounts. Set `KARIGAR_DEMO_PASSWORD` in the environment or your ignored `.env.local` before setup if you want to choose the password. Rerunning seed preserves existing passwords.
+
+Sign in as `buyer@karigar.test`, `artisan@karigar.test`, `coordinator@karigar.test` or `admin@karigar.test`. After sign-in, use Account in the header to open the corresponding workspace. The anonymous `/api/catalogue` endpoint shows the linked example records. A production-mode local preview uses `npm run build` followed by `npm start`.
+
+The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
+
+- `npm run db:migrate` applies pending schema migrations.
+- `npm run demo:review -- a-window-of-cloth` issues a seven-day private link for the story-only fixture. Treat the printed path as a credential.
+- `npm run demo:review -- revoke <token>` revokes a previously issued link.
+- After submitting the Recover form, run `npm run demo:inbox -- buyer@karigar.test` to retrieve a pending recovery link from the local demo outbox. Links expire after 30 minutes and work once.
+
+Payment, telephone, translation, notification, fulfilment and other external service boundaries use local deterministic simulations. Supabase Auth, email delivery and live operations require separately configured services.
 
 ## Verify changes
 
@@ -19,6 +31,7 @@ Open [the local preview](http://127.0.0.1:3000). The app defaults to demo mode. 
 npm run format:check
 npm run lint
 npm run typecheck
+npm run test:data
 npm run build
 npx playwright install chromium
 npm test

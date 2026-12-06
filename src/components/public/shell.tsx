@@ -8,9 +8,11 @@ import { PrimaryNav } from "./primary-nav";
 export function PublicShell({
   locale,
   children,
+  accountPath = "/sign-in",
 }: {
   locale: Locale;
   children: ReactNode;
+  accountPath?: string;
 }) {
   const content = copy[locale];
   const links = primarySections.map((section) => ({
@@ -31,7 +33,7 @@ export function PublicShell({
           <PrimaryNav label={content.primaryNavigation} links={links} />
           <div className="utility-nav">
             <Link href="/search">{content.sections.search.title}</Link>
-            <Link href="/sign-in">{content.account}</Link>
+            <Link href={accountPath}>{content.account}</Link>
             <form action={setLocale}>
               <fieldset className="locale-options">
                 <legend className="sr-only">{content.language}</legend>

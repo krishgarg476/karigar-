@@ -12,11 +12,17 @@
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "format": "prettier --write src tests *.json *.mjs *.ts",
-    "format:check": "prettier --check src tests *.json *.mjs *.ts",
-    "test": "playwright test"
+    "format": "prettier --write src tests scripts *.json *.mjs *.ts",
+    "format:check": "prettier --check src tests scripts *.json *.mjs *.ts",
+    "test": "playwright test",
+    "test:data": "node --test tests/phase-01.test.ts",
+    "db:migrate": "node scripts/database.ts migrate",
+    "db:setup": "node scripts/database.ts seed",
+    "demo:inbox": "node scripts/database.ts inbox",
+    "demo:review": "node scripts/database.ts review"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.5.2",
     "@fontsource-variable/manrope": "~5.2.0",
     "@fontsource-variable/noto-sans-devanagari": "~5.2.0",
     "@fontsource-variable/noto-serif-devanagari": "~5.2.0",

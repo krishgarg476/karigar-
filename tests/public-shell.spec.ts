@@ -37,7 +37,7 @@ test("anonymous visitors can navigate the public shell", async ({
   await expect(
     page.getByRole("heading", { name: "Sign in", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("main").getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByLabel("Email")).toBeVisible();
   await page.getByRole("link", { name: "Karigar home" }).click();
   await expect(page).toHaveURL("/");
 });
@@ -98,7 +98,7 @@ test("keyboard users can skip to the main content", async ({ page }) => {
   ).toBeFocused();
 });
 
-test("only the Phase 00 public routes are served", async ({
+test("public sections and account pages remain reachable without a session", async ({
   request,
 }, testInfo) => {
   test.skip(
@@ -109,16 +109,15 @@ test("only the Phase 00 public routes are served", async ({
   for (const section of publicSections) {
     const response = await request.get(`/${section}`);
     expect(response.status(), section).toBe(200);
-    expect(await response.text()).toContain(
-      section === "privacy" || section === "terms" ? "Draft policy" : "Planned",
-    );
+    const label = ["sign-in", "register", "recover"].includes(section)
+      ? "Email"
+      : section === "privacy" || section === "terms"
+        ? "Draft policy"
+        : "Planned";
+    expect(await response.text()).toContain(label);
   }
 
   for (const path of [
-    "/buyer",
-    "/studio",
-    "/coordinator",
-    "/admin",
     "/commission/new",
     "/explore/contribute",
     "/story-review/sample",

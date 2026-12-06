@@ -97,6 +97,72 @@ button:focus-visible {
   border-style: solid;
 }
 
+.access-page {
+  padding-block: clamp(2.75rem, 7vw, 6rem);
+}
+
+.access-page h1 {
+  font-size: clamp(2.65rem, 6.5vw, 5rem);
+  line-height: 1.05;
+  margin-block-end: 1rem;
+}
+
+.access-page h2 {
+  margin-block-start: 1.5rem;
+  font: 400 1.6rem / 1.4 var(--font-heading);
+}
+
+.access-form {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 25rem;
+  margin-block-start: 1.5rem;
+}
+
+.access-form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.access-form :is(input, textarea, select) {
+  min-block-size: 2.75rem;
+  padding: 0.55rem;
+  border: 1px solid var(--muted-ink);
+  background: var(--canvas);
+  color: var(--charcoal);
+}
+
+.access-form :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 3px;
+}
+
+.access-form button {
+  justify-self: start;
+}
+.access-hint {
+  color: var(--muted-ink);
+  font-size: 0.875rem;
+  margin-block-start: -0.65rem;
+}
+.access-feedback {
+  color: var(--terracotta-ink);
+  margin-block-start: 1rem;
+}
+.access-records {
+  margin-block: 0.5rem 1rem;
+}
+.access-records li {
+  padding-block: 0.4rem;
+  border-block-end: 1px solid var(--rule);
+}
+.review-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
 .site-header {
   border-block-end-width: 1px;
 }
