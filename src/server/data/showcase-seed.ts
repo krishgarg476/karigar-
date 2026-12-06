@@ -3,6 +3,7 @@ import { registerEditorialMedia } from "./editorial-media.ts";
 import {
   canonicalEditorial,
   showcaseCrafts,
+  showcaseDetailPhotos,
   showcaseMakers,
   showcasePieces,
   showcaseStories,
@@ -174,6 +175,15 @@ export async function seedShowcase(tx: Transaction) {
       );
   }
   await registerEditorialMedia(tx, [
+    ...showcaseDetailPhotos.map(({ piece, photo }) => ({
+      id: "showcase-zz-detail-" + piece,
+      piece,
+      image: photo,
+      provenance:
+        "Detail crop derived from the AI-generated illustration of the same fictional artwork",
+      caption: "AI illustration · detail from the same image.",
+      captionHi: "एआई चित्र · उसी चित्र का नज़दीकी भाग।",
+    })),
     ...showcasePieces.map((piece) => ({
       id: "showcase-piece-" + piece.slug,
       piece: piece.slug,

@@ -677,3 +677,46 @@ export const canonicalEditorial = {
     "An illustrated community note about cloth seen close to a window. Indigo and ochre look almost even in flat light. Near the edge of the table, the raised threads catch the afternoon light one by one.\n\nThe fictional contributor describes this as a tabletop study for looking at colour. It stays with the Paper Window story.",
   ],
 } as const;
+
+export const showcaseDetailPhotos = [
+  {
+    piece: "fluted-planter",
+    photo: photo(
+      "details/fluted-planter-flutes",
+      "Detail of vertical terracotta flutes",
+      "टेराकोटा के खाँचों का नज़दीकी दृश्य",
+      570,
+      570,
+    ),
+  },
+  {
+    piece: "woven-wall-study",
+    photo: photo(
+      "details/woven-wall-study-weave",
+      "Detail of indigo and cream threads in the same woven study",
+      "उसी बुनी कृति के नीले और क्रीम धागों का नज़दीकी दृश्य",
+      560,
+      560,
+    ),
+  },
+  {
+    piece: "round-shoulder-vessel",
+    photo: photo(
+      "details/round-shoulder-vessel-ridges",
+      "Detail of wheel lines across the same terracotta vessel",
+      "उसी टेराकोटा पात्र पर चाक की रेखाओं का नज़दीकी दृश्य",
+      380,
+      380,
+    ),
+  },
+  {
+    piece: "hammered-brass-bowl",
+    photo: photo(
+      "details/hammered-brass-bowl-surface",
+      "Detail of hammer marks and reflections on the same bowl",
+      "उसी कटोरे पर हथौड़े की छाप और प्रतिबिंब का नज़दीकी दृश्य",
+      280,
+      280,
+    ),
+  },
+] as const;

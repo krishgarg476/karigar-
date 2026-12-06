@@ -6,15 +6,17 @@ Phase 02 Public discovery and image integration: VERIFIED for the local demonstr
 Phase 03 Commerce: VERIFIED for the local demonstration on 2026-12-06
 Phase 04 Commission and communication: VERIFIED for the local demonstration on 2026-12-06
 Phase 05 Workspaces and operations: VERIFIED for the local demonstration on 2026-12-06
-Next phase: 06 Creative lab
-Last verified baseline: the Phase 05 operational workspaces checkpoint in this repository
+Phase 06 Creative lab: VERIFIED for the local demonstration on 2026-12-07
+Phase 07 Cinematic integration: VERIFIED in desktop Chrome and emulated mobile and tablet viewports on 2026-12-07. Physical-device verification is open under CRE-07.
+Next phase: 08 Beta QA
+Last verified baseline: the cinematic integration checkpoint in this repository
 Application: Next.js App Router 16.5.0, React 19.3.1, TypeScript 5.9.3 and Tailwind CSS 4.3.5
-Tests/build: formatting, lint, typecheck, production build, 21 database tests and 40 production browser checks passed
-Assets: 69 image-pack WebP files audited. Two additional supplied catalogue illustrations have full-size WebPs and card thumbnails. The public media registry links each full-size image to its artwork. Planned production assets are tracked in the manifest.
+Tests/build: formatting, lint, typecheck, production build, 22 database tests and 56 production browser checks passed
+Assets: 20 illustrative listings, eight video sources, seven browser video and poster pairs, 48 clay frames, four procedural objects, one procedural gallery and three opt-in ambience loops. Planned production targets remain in the asset manifest.
 External services: deterministic local DEMO adapters and a local recovery outbox
 
 ## Next action
-Start Phase 06 in the creative lab. Use the roadmap and motion register to prototype effects individually with a static fallback, recorded asset provenance and performance evidence. Preserve the verified operational workflows when integrating selected effects in Phase 07.
+Start Phase 08 beta QA using the roadmap and acceptance checklist. Include physical-device coverage for CRE-07, accessibility and performance measurements, Hindi copy review and the deployment rehearsal. The expanded dataset and existing four canonical journeys both have local verification fixtures.
 
 ## Evidence log (append per phase)
 
@@ -25,6 +27,24 @@ Start Phase 06 in the creative lab. Use the roadmap and motion register to proto
 - Four new full-frame 800 × 1000 WebPs were produced from individual OpenAI ImageGen concepts. See the [asset manifest](asset-manifest.csv) for subjects, provenance and files. The four low-resolution model references accompany matching commission or made-to-order designs as illustrative previews.
 - `npm.cmd run db:setup` seeded an isolated preview. Development seed replay retained nine existing accounts, two sessions, one order and all four canonical terms versions. There were no existing commissions in that database. A second seed created zero accounts and the catalogue persisted after reopen. Data tests additionally exercised a canonical reservation and the new custody, configuration and commission fixtures.
 - `npm.cmd run format:check`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test:data` (22 passed) and `npm.cmd run build` passed. Production `npm.cmd test -- tests/showcase.spec.ts --workers=2` with `KARIGAR_SHOWCASE_TEST=1` passed at 1440 × 900 and emulated 320 × 800 after scoping the related-artwork assertion to its section. Verified Home, combined Shop filters, Explore facets, maker links, search, and exclusion of private data. The new editorial bodies use English while the expanded titles, craft labels and image alt text have Hindi equivalents.
+
+### 2026-12-07 · Creative technology and cinematic integration
+
+- Audited the original eight MP4s with `ffprobe` and sampled their beginning, middle and end. FFmpeg fully decoded all eight originals and seven browser derivatives with zero errors. The web clips total 7.50 MB. A 613 KB sequence of 48 WebP frames uses the unbroken wet-clay source. The stage captions follow material visible in the footage through the formed lip.
+- Home connects all nine chapters using the existing catalogue, story and maker records. Chrome verified a single active muted film, offscreen pause, poster fallback, the last clay caption, progressive chapter motion, manual opt-in ambience and the linked region map. A separate Chrome check observed native shared artwork and story transitions and zero unrequested video downloads with data saver enabled.
+- WebGL inspection rendered an arched sandstone room, four plinths and four procedural ceramic works. Chrome compared the room and ring camera views, followed the camera by scroll, rotated and tilted the planter, verified keyboard inspection and size comparison, and changed the actual maker-approved configuration dimensions. The same checkout requirements still reject an incompatible combination. Photos and HTML navigation covered unavailable WebGL.
+- Reviewed desktop 1440 × 900, tablet 820 × 1060 and emulated mobile 320 × 800 screenshots. Refined the mobile and desktop poster crops, sandstone surfaces and lighting, gallery and atlas spacing, horizontal maker rail and size-reference controls. Four alternate images are crops of their existing illustrations. Replaying the media seed twice on the development database preserved account, session, order, commission and approved listing-version records.
+- The updated lockfile was validated with `npm.cmd ci --dry-run --ignore-scripts --no-audit --no-fund --offline`. The only added runtime packages are GSAP 3.15.1, Three.js 0.187.0 and React Three Fiber 9.8.2. Additional production clips, brand studies and audio effects remain open in the asset manifest. The current WebGL previews use procedural source geometry and demo materials.
+- Passed `npm.cmd run format:check`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test:data` (22 passed) and `npm.cmd run build`. Four independent Chrome suites against the production bundle passed 56 checks. Eighteen repeated or desktop-only checks were skipped. A combined early regression run exposed fixture coupling from stock sales and populated queues. The final suites use separate PGlite databases and local ports. The related artwork sections now render distinct cards, and the print-delivery test waits for the prepared handoff before opening its failure form.
+
+| Production Chrome suite | Command | Passed | Skipped |
+|---|---|---:|---:|
+| Expanded catalogue, creative, playback and shell | `npm.cmd test -- tests/cinematic.spec.ts tests/creative.spec.ts tests/showcase.spec.ts tests/public-shell.spec.ts --workers=2` | 16 | 2 |
+| Canonical public and access | `npm.cmd test -- tests/data-access.spec.ts tests/discovery.spec.ts tests/public-shell.spec.ts --workers=2` | 24 | 12 |
+| Canonical commerce and commissions | `npm.cmd test -- tests/commerce.spec.ts tests/commission.spec.ts --grep-invert 'Development database:' --workers=2` | 7 | 3 |
+| Canonical workspaces | `npm.cmd test -- tests/workspaces.spec.ts --workers=2` | 9 | 1 |
+
+Browser runs set `KARIGAR_TEST_PRODUCTION=1` and `PLAYWRIGHT_CHANNEL=chrome`. The expanded suite also used `KARIGAR_SHOWCASE_TEST=1`. The browser smoke that writes to the actual development stock uses its Phase 03 evidence. This checkpoint verified the development database with non-destructive seed replays.
 | Date | Phase/task IDs | Changes/commit | Commands/results | Manual checks | Blockers/next action |
 |---|---|---|---|---|---|
 | Initial | 00 | Planning kit only | No app commands run | Source requirements reviewed | Need repository audit and foundation implementation |

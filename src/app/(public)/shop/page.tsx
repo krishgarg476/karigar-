@@ -32,7 +32,12 @@ export default async function Shop({ searchParams }: QueryProps) {
         {t(results.length === 1 ? "result" : "results", "नतीजे")} ·{" "}
         {t("DEMO listings and prices", "डेमो ऑफ़र और कीमतें")}
       </h2>
-      <ListingGrid listings={results} catalogue={catalogue} locale={locale} />
+      <ListingGrid
+        listings={results}
+        catalogue={catalogue}
+        locale={locale}
+        shared
+      />
     </section>
   );
 }

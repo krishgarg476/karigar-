@@ -49,7 +49,7 @@ test("expanded public catalogue links editorial, makers, search and filtered art
     page
       .locator("section")
       .filter({
-        has: page.getByRole("heading", { name: "You might also like" }),
+        has: page.getByRole("heading", { name: "More from this maker" }),
       })
       .getByRole("link", { name: /Brass ripple tray/ }),
   ).toBeVisible();

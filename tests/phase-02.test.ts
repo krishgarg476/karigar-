@@ -348,7 +348,9 @@ test("showcase adds approved, linked demo records and preserves canonical orders
     const assetPaths = new Set<string>();
     for (const listing of added) {
       const assets = catalogue.media.filter(
-        ({ piece_slug }) => piece_slug === listing.piece_slug,
+        ({ piece_slug, slug }) =>
+          piece_slug === listing.piece_slug &&
+          !slug.startsWith("showcase-zz-detail-"),
       );
       assert.equal(assets.length, 1);
       const [asset] = assets;

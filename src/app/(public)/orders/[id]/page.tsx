@@ -61,7 +61,10 @@ export default async function OrderPage({
   const feedback = param(query, "feedback");
 
   return (
-    <article className="site-width commerce-page commerce-order collection-page">
+    <article
+      className="site-width commerce-page commerce-order collection-page"
+      data-order-updated={feedback === "saved"}
+    >
       <TextLink to={workspacePaths[access] + "#commerce-orders"}>
         {t("Orders & requests", "ऑर्डर और अनुरोध")}
       </TextLink>

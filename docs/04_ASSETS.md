@@ -1,6 +1,27 @@
 # Asset production studio
 
-All rows in asset-manifest.csv are planned assets. No images/videos/models/audio generated in this kit. Start with hero poster, one craft sequence, one sample maker story, one artwork with all four purchase flows represented via separate listings, then expand the collection. Use original licensed images/footage where possible; AI concept assets are illustrative, never evidence of actual makers/products. Preserve original and processed versions; record provenance, rights, alt/caption and related entity before use. Use exact-item photography/photogrammetry for real offers.
+The asset manifest retains the original production targets and records available demo stills, films, frames, procedural scenes and audio. Use original licensed images and footage where possible. AI concept assets accompany fictional records and retain their provenance. Preserve source and processed files and record rights, localized descriptions and the related entity. Production offers require exact-item photos or photogrammetry.
+
+## Source video audit and demo derivatives
+
+All eight source clips in `public/assets/videos/` are 1920 × 1080, 24 fps H.264 High with an AAC-LC track and a container duration of 7.930 seconds. Sampled 0.25, 1.9, 3.8, 5.7 and 7.5 seconds from each clip. The footage is visually coherent across the sampled intervals for the illustrated demo. The clay source shows successive shaping on one wheel through an intact wet vessel. Hero and closing footage use continuous, gently moving compositions. The six other source compositions cover a loom, a repeating block impression, blue paint on a vessel, indigo spreading and fabric movement, alongside the clay sequence source.
+
+FFmpeg 8.1 encoded the seven playback derivatives at 1280 × 720 for the hero and 960 × 540 elsewhere using CRF 22, H.264 with `yuv420p`, 24 fps and `+faststart`. Each has a companion WebP still. The playback clips total 7,504,248 bytes and are muted by construction. The original tracks are retained in their source files. The 48 numbered clay images use 720 × 406 WebP at 6 frames per second and total 612,874 bytes. The three opt-in ambience loops use original synthesis rather than the unverified source soundtracks.
+
+The creative manifest distinguishes playable video, poster stills, procedural scene source and illustrative photographs. Remaining production targets include more hero and material alternatives, workshop footage, formal brand variations and additional audio. The optional model exports and hi-fidelity scans remain separate from the interactive procedural previews.
+
+## Catalogue expansion prompt set
+
+The four new catalogue sources were generated individually using the built-in OpenAI ImageGen tool. Each used the same catalogue brief around its own object description.
+
+> Portrait catalogue image for Karigar, a fictional Indian contemporary craft atelier. Photorealistic AI concept illustration with quiet museum editorial art direction. Subject: [object description]. Dim armagnac and warm stone context, subdued natural side light, warm ivory plaster and sandstone surface as appropriate, restrained natural palette, material detail, mood like a small independent art catalogue. Show the full object, centered with gentle breathing room in a 4:5 portrait composition. One image, no collage, no typography, no labels, no people, no added props, no logos, no historical claims.
+
+| Published WebP | Object description |
+|---|---|
+| `public/assets/images/catalogue/demo-expansion/brass-ripple-tray.webp` | One very low, broad oval hand-finished brass tray with a softly rolled rim and three subtle concentric ripples in the floor, warm satin metal, tiny hammer marks, no handles. The angle must show the shallow oval and visible ripple detail. |
+| `public/assets/images/catalogue/demo-expansion/bookend-arch.webp` | One pair of solid hand-carved medium-brown hardwood bookends cut from a single low arch, shown separated by a narrow gap where two stepped end profiles face each other. Visible end grain and fine chisel texture, no books. |
+| `public/assets/images/catalogue/demo-expansion/marigold-print-panel.webp` | A single flat undyed cotton wall panel hanging vertically from a slim unpainted dowel, small ochre marigold-petal block-print repeats interrupted by two thin rust-colour horizontal bands near the lower hem, no other colours, flat and plain lower hem. |
+| `public/assets/images/catalogue/demo-expansion/warp-stripe-runner.webp` | One handwoven cotton table runner in unbleached oatmeal, three deep indigo lengthwise stripes grouped along each long edge, calm unpatterned centre and short twisted fringe on each short end. Lay it lengthwise across a dull pale sandstone slab with the near fringe clearly visible. |
 
 ## Pipeline
 1. Establish palette/lighting/framing from design spec and a consistent reference sheet.

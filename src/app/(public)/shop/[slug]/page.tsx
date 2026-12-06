@@ -13,13 +13,17 @@ import {
   label,
   nameIn,
   offerTypes,
+  param,
   priceText,
   purchasePath,
   translate,
+  type QueryProps,
 } from "@/lib/discovery";
 import { discoveryContext } from "@/server/discovery";
 import { getActor, getDatabase } from "@/server/runtime";
 import { savedRecords } from "@/server/data/workspace-queries";
+import { ObjectPreview } from "@/components/creative/model-preview";
+import { PrintInspection } from "@/components/creative/print-inspection";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,11 +41,15 @@ export async function generateMetadata({ params }: Props) {
     : {};
 }
 
-export default async function Artwork({ params }: Props) {
-  const [{ slug }, { locale, catalogue }, actor] = await Promise.all([
+export default async function Artwork({
+  params,
+  searchParams,
+}: Props & QueryProps) {
+  const [{ slug }, { locale, catalogue }, actor, query] = await Promise.all([
     params,
     discoveryContext(),
     getActor(),
+    searchParams,
   ]);
   const item = catalogue.listings.find((listing) => listing.slug === slug);
   if (!item) notFound();
@@ -58,6 +66,13 @@ export default async function Artwork({ params }: Props) {
   const details = catalogue.details.find(
     ({ piece_slug }) => piece_slug === item.piece_slug,
   );
+  const model =
+    slug === "fluted-planter" ||
+    slug === "round-shoulder-vessel" ||
+    slug === "blue-earth-vase" ||
+    slug === "ceramic-ring-study"
+      ? slug
+      : null;
   const stories = catalogue.stories.filter((story) =>
     catalogue.links.some(
       (link) =>
@@ -65,7 +80,7 @@ export default async function Artwork({ params }: Props) {
     ),
   );
   const related = catalogue.listings
-    .filter((listing) => listing.piece_slug !== item.piece_slug)
+    .filter((listing) => listing.maker_slug !== item.maker_slug)
     .map((listing) => ({
       listing,
       relevance:
@@ -79,7 +94,6 @@ export default async function Artwork({ params }: Props) {
           ),
         ) *
           4 +
-        Number(listing.maker_slug === item.maker_slug) * 3 +
         Number(listing.craft_slug === item.craft_slug) * 2 +
         Number(listing.material === item.material),
     }))
@@ -135,21 +149,43 @@ export default async function Artwork({ params }: Props) {
       <div className="piece-lead">
         <div className="piece-gallery">
           {media.length ? (
-            media.map((asset, index) => (
-              <figure
-                key={asset.slug}
-                className="piece-media"
-                data-reference={Boolean(asset.width && asset.width <= 400)}
-              >
-                <MediaPhoto
-                  media={asset}
+            media.map((asset, index) => {
+              const photo = (
+                <figure
+                  key={asset.slug}
+                  className="piece-media"
+                  style={
+                    index === 0
+                      ? { viewTransitionName: "artwork-" + slug }
+                      : undefined
+                  }
+                  data-reference={Boolean(asset.width && asset.width <= 400)}
+                >
+                  <MediaPhoto
+                    media={asset}
+                    locale={locale}
+                    missing=""
+                    eager={index === 0}
+                  />
+                  <Caption media={asset} locale={locale} />
+                </figure>
+              );
+              return index > 0 ? (
+                photo
+              ) : (
+                <PrintInspection
+                  key={asset.slug}
                   locale={locale}
-                  missing=""
-                  eager={index === 0}
-                />
-                <Caption media={asset} locale={locale} />
-              </figure>
-            ))
+                  title={nameIn(locale, item.title)}
+                  dimensions={item.dimensions}
+                  detail={
+                    <MediaPhoto media={asset} locale={locale} missing="" />
+                  }
+                >
+                  {photo}
+                </PrintInspection>
+              );
+            })
           ) : (
             <figure className="piece-media">
               <MediaPhoto
@@ -157,6 +193,13 @@ export default async function Artwork({ params }: Props) {
                 missing={t("Illustration pending", "चित्र आना बाकी है")}
               />
             </figure>
+          )}
+          {model && (
+            <ObjectPreview
+              model={model}
+              locale={locale}
+              dimensions={item.dimensions}
+            />
           )}
         </div>
         <div className="piece-heading">
@@ -193,6 +236,13 @@ export default async function Artwork({ params }: Props) {
                   : t("Save artwork", "कृति सहेजें")}
               </button>
             </form>
+          )}
+          {actor?.role === "buyer" && param(query, "feedback") === "saved" && (
+            <p role="status" className="save-feedback">
+              {saved
+                ? t("Saved to your collection", "आपके संग्रह में सहेजा गया")
+                : t("Removed from your collection", "आपके संग्रह से हटाया गया")}
+            </p>
           )}
           {action}
           <a className="editorial-link" href="#purchase">

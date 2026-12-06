@@ -1,5 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ClayStudy } from "@/components/creative/clay-study";
+import { AtelierFilm } from "@/components/creative/film";
+import { FilmStudies, MaterialFilms } from "@/components/creative/film-studies";
+import { CraftAtlas } from "@/components/creative/craft-atlas";
+import { GalleryExperience } from "@/components/creative/model-preview";
+import { MakerRail } from "@/components/creative/maker-rail";
+import { AtelierSound } from "@/components/creative/atelier-sound";
+import { LanguageRelay } from "@/components/creative/language-relay";
+import { BlockMark, LoomThread } from "@/components/creative/loom-motifs";
 import {
   ListingCard,
   MakerCard,
@@ -14,6 +23,34 @@ import { discoveryContext } from "@/server/discovery";
 export default async function Home() {
   const { locale, catalogue } = await discoveryContext();
   const t = translate(locale);
+  const exhibits = [
+    [
+      "round-shoulder-vessel",
+      t("Round shoulder vessel", "गोल कंधे वाला पात्र"),
+      t("Wheel lines around a full shoulder.", "गोल कंधे पर चाक की रेखाएँ।"),
+    ],
+    [
+      "blue-earth-vase",
+      t("Blue-earth vase", "नीली ग्लेज़ वाला फूलदान"),
+      t(
+        "Dark glaze meets a pale clay foot.",
+        "गहरी ग्लेज़ और हल्का मिट्टी का आधार।",
+      ),
+    ],
+    [
+      "ceramic-ring-study",
+      t("Ceramic ring study", "मिट्टी के छल्ले का अध्ययन"),
+      t(
+        "A thick ceramic loop with an exposed earthen edge.",
+        "खुले मिट्टी के किनारे वाला मोटा छल्ला।",
+      ),
+    ],
+    [
+      "fluted-planter",
+      t("Fluted planter", "धारीदार गमला"),
+      t("Vertical flutes catch the light.", "खाँचों पर पड़ती रोशनी।"),
+    ],
+  ] as const;
   const feature = catalogue.stories.find(
     ({ slug }) => slug === "clay-and-light",
   );
@@ -42,6 +79,7 @@ export default async function Home() {
   ].flatMap((slug) => catalogue.makers.filter((maker) => maker.slug === slug));
   return (
     <div className="living-atelier">
+      <div className="reading-meter" aria-hidden="true" />
       <section
         id="arrival"
         className="atelier-hero"
@@ -55,7 +93,7 @@ export default async function Home() {
             height={960}
           />
           <Image
-            src={imagePack.arrival.src}
+            src="/assets/videos/web/video-01-hero-pottery.webp"
             width={1280}
             height={720}
             unoptimized
@@ -96,11 +134,31 @@ export default async function Home() {
             {t("DEMO · AI illustration", "डेमो · एआई उदाहरण")}
           </p>
         </div>
+        <AtelierFilm
+          clip="video-01-hero-pottery"
+          title={t("Pottery at the wheel", "चाक पर मिट्टी का काम")}
+          locale={locale}
+          ambient
+          widescreenOnly
+          decorative
+          loop
+        />
       </section>
 
+      <nav
+        className="site-width chapter-index"
+        aria-label={t("Homepage chapters", "मुखपृष्ठ के अध्याय")}
+      >
+        <a href="#earth-to-art">{t("The clay study", "मिट्टी का अध्ययन")}</a>
+        <a href="#journal">{t("The craft journal", "शिल्प पत्रिका")}</a>
+        <a href="#living-gallery">{t("The gallery", "दीर्घा")}</a>
+        <a href="#collection">{t("The collection", "संग्रह")}</a>
+        <a href="#craft-atlas">{t("Craft atlas", "शिल्प का भूगोल")}</a>
+        <AtelierSound locale={locale} />
+      </nav>
       <section
         id="earth-to-art"
-        className="site-width atelier-chapter clay-chapter"
+        className="site-width atelier-chapter clay-chapter-cinematic"
       >
         <div className="atelier-heading">
           <p className="editorial-kicker">
@@ -109,33 +167,20 @@ export default async function Home() {
           <h2>{t("Earth takes form.", "मिट्टी आकार लेती है।")}</h2>
           <p>
             {t(
-              "Watch the profile change from a mound of prepared clay to a shaped vessel in two staged stills.",
-              "दो उदाहरण चित्रों में देखें कि तैयार मिट्टी से पात्र का आकार कैसे उभरता है।",
+              "Follow four moments on the wheel, from centred clay to the finished wet form. An AI process study.",
+              "चाक पर तैयार मिट्टी से बनी गीली कृति तक चार चरण देखें। यह एआई प्रक्रिया अध्ययन है।",
             )}
           </p>
         </div>
-        <div className="clay-stills">
-          <figure>
-            <StaticPhoto image={imagePack.clay} locale={locale} />
-            <figcaption>
-              {t("Prepared clay", "तैयार मिट्टी")} · {t("AI study", "एआई अध्ययन")}
-            </figcaption>
-          </figure>
-          <figure>
-            <StaticPhoto image={imagePack.formed} locale={locale} />
-            <figcaption>
-              {t("Shaped vessel on the wheel", "चाक पर आकार लिया पात्र")} ·{" "}
-              {t("AI study", "एआई अध्ययन")}
-            </figcaption>
-          </figure>
-        </div>
+        <ClayStudy locale={locale} />
       </section>
 
       <section id="journal" className="atelier-chapter atlas-tint">
         <div className="site-width">
           <div className="chapter-header atelier-heading">
             <div>
-              <p className="editorial-kicker">
+              <p className="editorial-kicker stamp-kicker">
+                <BlockMark />
                 {t("The craft journal", "शिल्प पत्रिका")}
               </p>
               <h2>{t("Look a little closer.", "थोड़ा और करीब से देखें।")}</h2>
@@ -166,6 +211,8 @@ export default async function Home() {
               </div>
             )}
           </div>
+          <FilmStudies locale={locale} />
+          <MaterialFilms locale={locale} />
         </div>
       </section>
 
@@ -184,15 +231,26 @@ export default async function Home() {
             {t("Explore the collection", "संग्रह देखें")}
           </TextLink>
         </div>
-        <figure>
-          <StaticPhoto image={imagePack.gallery} locale={locale} />
-          <figcaption>
-            {t(
-              "Imagined gallery · AI concept still",
-              "काल्पनिक दीर्घा · एआई उदाहरण चित्र",
-            )}
-          </figcaption>
-        </figure>
+        <GalleryExperience
+          locale={locale}
+          entries={exhibits.map(([slug, name, description]) => ({
+            slug,
+            name,
+            description,
+            listed: catalogue.listings.some((item) => item.slug === slug),
+          }))}
+          poster={
+            <figure>
+              <StaticPhoto image={imagePack.gallery} locale={locale} />
+              <figcaption>
+                {t(
+                  "Imagined gallery · AI concept still",
+                  "काल्पनिक दीर्घा · एआई उदाहरण चित्र",
+                )}
+              </figcaption>
+            </figure>
+          }
+        />
       </section>
 
       <section id="collection" className="site-width atelier-chapter">
@@ -212,6 +270,7 @@ export default async function Home() {
               item={item}
               catalogue={catalogue}
               locale={locale}
+              shared
             />
           ))}
         </div>
@@ -226,6 +285,9 @@ export default async function Home() {
         </ul>
       </section>
 
+      <div className="atelier-thread-wrap site-width">
+        <LoomThread />
+      </div>
       <section
         id="makers"
         className="atelier-chapter makers-chapter atlas-tint"
@@ -242,7 +304,7 @@ export default async function Home() {
               {t("Maker directory", "कारीगरों की सूची")}
             </TextLink>
           </div>
-          <div className="home-makers">
+          <MakerRail locale={locale}>
             {makers.map((maker) => (
               <MakerCard
                 key={maker.slug}
@@ -251,7 +313,7 @@ export default async function Home() {
                 locale={locale}
               />
             ))}
-          </div>
+          </MakerRail>
         </div>
       </section>
 
@@ -259,15 +321,6 @@ export default async function Home() {
         id="craft-atlas"
         className="site-width atelier-chapter atlas-chapter"
       >
-        <figure>
-          <StaticPhoto image={imagePack.indigo} locale={locale} />
-          <figcaption>
-            {t(
-              "Indigo on cotton · AI material study",
-              "सूती कपड़े पर नील · एआई सामग्री अध्ययन",
-            )}
-          </figcaption>
-        </figure>
         <div className="atelier-heading">
           <p className="editorial-kicker">{t("Craft atlas", "शिल्प का भूगोल")}</p>
           <h2>{t("Discover by place.", "जगह के ज़रिए खोजें।")}</h2>
@@ -277,16 +330,29 @@ export default async function Home() {
               "क्षेत्र के अनुसार संग्रह देखें। जयपुर और प्रयागराज इस डेमो में उदाहरण के तौर पर हैं।",
             )}
           </p>
-          <ul className="atlas-links">
-            {catalogue.regions.map((region) => (
-              <li key={region.slug}>
-                <TextLink to={href("/shop", { region: region.slug })}>
-                  {nameIn(locale, region.name)}
-                </TextLink>
-              </li>
-            ))}
-          </ul>
         </div>
+        <CraftAtlas
+          locale={locale}
+          regions={catalogue.regions.map((region) => {
+            const story = catalogue.stories.find(
+              ({ slug }) =>
+                slug ===
+                (region.slug === "jaipur"
+                  ? "clay-and-light"
+                  : "two-lines-of-thread"),
+            );
+            return {
+              ...region,
+              feature: story && {
+                slug: story.slug,
+                title: story.title,
+                media: catalogue.media.find(
+                  (asset) => asset.story_slug === story.slug,
+                ),
+              },
+            };
+          })}
+        />
       </section>
 
       <section
@@ -302,45 +368,16 @@ export default async function Home() {
               {t("You write. The maker speaks.", "आप लिखते हैं। कारीगर बोलते हैं।")}
             </h2>
           </div>
-          <ol className="relay-steps">
-            <li>
-              <strong>{t("Describe the idea", "अपना विचार बताएँ")}</strong>
-              <p>
-                {t(
-                  "Share a brief and references in writing.",
-                  "ब्रीफ़ और संदर्भ लिखकर साझा करें।",
-                )}
-              </p>
-            </li>
-            <li>
-              <strong>
-                {t("The maker replies later", "कारीगर बाद में जवाब देते हैं")}
-              </strong>
-              <p>
-                {t(
-                  "A future demo call can relay the brief in the maker’s language.",
-                  "भविष्य का डेमो कॉल ब्रीफ़ को कारीगर की भाषा में सुना सकेगा।",
-                )}
-              </p>
-            </li>
-            <li>
-              <strong>{t("Review both versions", "दोनों रूप देखें")}</strong>
-              <p>
-                {t(
-                  "Keep the original and translated reply together. The maker and buyer make the decisions.",
-                  "मूल और अनूदित जवाब साथ रखें। फ़ैसला कारीगर और खरीदार करते हैं।",
-                )}
-              </p>
-            </li>
-          </ol>
+          <LanguageRelay locale={locale} />
           <TextLink to="/how-it-works">
-            {t("How commissions will work", "नई कृति बनवाने की प्रक्रिया")}
+            {t("How commissions work", "नई कृति बनवाने की प्रक्रिया")}
           </TextLink>
         </div>
       </section>
 
       <section id="closing" className="atelier-closing">
-        <div className="site-width atelier-heading">
+        <div className="site-width atelier-heading closing-copy">
+          <BlockMark className="closing-stamp" />
           <h2>
             {t(
               "Let makers create. Let their work travel.",
@@ -359,6 +396,20 @@ export default async function Home() {
             </TextLink>
           </div>
         </div>
+        <AtelierFilm
+          clip="video-07-closing"
+          title={t(
+            "Clay and cloth in the evening light",
+            "शाम की रोशनी में मिट्टी और कपड़ा",
+          )}
+          locale={locale}
+          ambient
+          widescreenOnly
+          decorative
+        />
+        <p className="atelier-credit">
+          {t("DEMO · AI illustration", "डेमो · एआई उदाहरण")}
+        </p>
       </section>
     </div>
   );

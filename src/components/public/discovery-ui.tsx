@@ -137,21 +137,32 @@ export function ListingCard({
   item,
   catalogue,
   locale,
+  shared = false,
 }: {
   item: Listing;
   catalogue: Catalogue;
   locale: Locale;
+  shared?: boolean;
 }) {
   const t = translate(locale);
   const media = catalogue.media.find(
     (asset) => asset.piece_slug === item.piece_slug,
   );
+  const alternate = catalogue.media.find(
+    (asset) => asset.slug === "showcase-zz-detail-" + item.piece_slug,
+  );
+  const CardLink = shared ? "a" : Link;
   return (
     <article className="listing-card">
-      <Link className="discovery-card-link" href={"/shop/" + item.slug}>
+      <CardLink className="discovery-card-link" href={"/shop/" + item.slug}>
         <figure
           className="listing-photo media-hover"
           data-original-frame={Boolean(catalogueThumbnail(media?.asset_path))}
+          style={
+            shared && media
+              ? { viewTransitionName: "artwork-" + item.slug }
+              : undefined
+          }
         >
           {media ? (
             <MediaPhoto media={media} locale={locale} missing="" thumbnail />
@@ -162,6 +173,11 @@ export function ListingCard({
             >
               <strong>{nameIn(locale, item.material)}</strong>
               <span>{t("Illustration pending", "चित्र आना बाकी है")}</span>
+            </div>
+          )}
+          {alternate && (
+            <div className="listing-alternate" aria-hidden="true">
+              <MediaPhoto media={alternate} locale={locale} missing="" />
             </div>
           )}
           {media && (
@@ -176,7 +192,7 @@ export function ListingCard({
         <h3>{nameIn(locale, item.title)}</h3>
         <p className="card-summary">{nameIn(locale, item.maker)}</p>
         <p className="listing-price">{priceText(locale, item.price_minor)}</p>
-      </Link>
+      </CardLink>
     </article>
   );
 }
@@ -185,10 +201,12 @@ export function ListingGrid({
   listings,
   catalogue,
   locale,
+  shared = false,
 }: {
   listings: Listing[];
   catalogue: Catalogue;
   locale: Locale;
+  shared?: boolean;
 }) {
   if (!listings.length)
     return (
@@ -207,6 +225,7 @@ export function ListingGrid({
           item={item}
           catalogue={catalogue}
           locale={locale}
+          shared={shared}
         />
       ))}
     </div>
@@ -232,9 +251,12 @@ export function StoryCard({
     <article
       className={compact ? "story-card story-card-compact" : "story-card"}
     >
-      <Link className="discovery-card-link" href={"/explore/" + story.slug}>
+      <a className="discovery-card-link" href={"/explore/" + story.slug}>
         {media && (
-          <figure className="story-photo media-hover">
+          <figure
+            className="story-photo media-hover"
+            style={{ viewTransitionName: "story-" + story.slug }}
+          >
             <MediaPhoto media={media} locale={locale} missing="" />
             <Caption media={media} locale={locale} />
           </figure>
@@ -251,7 +273,7 @@ export function StoryCard({
             {t("Read story", "कहानी पढ़ें")} <span aria-hidden="true">↗</span>
           </span>
         </div>
-      </Link>
+      </a>
     </article>
   );
 }

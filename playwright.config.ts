@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:3100";
+const port = Number(process.env.KARIGAR_TEST_PORT ?? 3100);
+const baseURL = "http://127.0.0.1:" + port;
 
 export default defineConfig({
   testDir: "./tests",
@@ -32,8 +33,8 @@ export default defineConfig({
   webServer: {
     command:
       process.env.KARIGAR_TEST_PRODUCTION === "1"
-        ? "npm run start -- --port 3100"
-        : "npm run dev -- --port 3100",
+        ? "npm run start -- --port " + port
+        : "npm run dev -- --port " + port,
     env: {
       KARIGAR_DB_DIR: process.env.KARIGAR_TEST_DB ?? "memory://",
       KARIGAR_TEST_PASSWORD: "karigar-fixture-only-29",

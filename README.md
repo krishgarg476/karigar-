@@ -30,6 +30,8 @@ Run `npm run db:setup` after updating an existing database to apply workspace mi
 
 Standard setup also loads the public showcase of twenty artworks, seven fictional maker profiles and twelve editorial stories. Run `npm run db:setup -- --canonical` with a fresh, separate `KARIGAR_DB_DIR` for browser fixtures that expect the original four-item catalogue. The canonical flag leaves previously expanded databases intact.
 
+The homepage opens with a poster and optional silent films. **Enter the 3D gallery** loads the procedural sandstone room on demand. Use the scroll path or the gallery position buttons. On an artwork page, use **Magnify illustration** and, where available, **Inspect in 3D**. The Fluted planter configuration uses the maker's approved size and finish options. **Listen to workshop ambience** enables an original synthesized soundtrack for the current page.
+
 The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
 
 - `npm run db:migrate` applies pending schema migrations.
@@ -52,6 +54,8 @@ npm test
 ```
 
 Playwright starts its own development server on port 3100. Set `PLAYWRIGHT_CHANNEL` to `chrome` or `msedge` to use an installed browser instead of downloading Chromium. On Windows PowerShell, use `$env:PLAYWRIGHT_CHANNEL = 'chrome'` before `npm.cmd test`.
+
+When running suites concurrently, give each its own `KARIGAR_TEST_PORT` and PGlite fixture. The creative catalogue suite uses `KARIGAR_SHOWCASE_TEST=1` with the expanded seed. Run public discovery, commerce and workspace regressions against separate canonical fixtures so a completed purchase or a newly published listing cannot change another suite’s starting conditions.
 
 ## Continue development
 

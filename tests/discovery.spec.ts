@@ -37,7 +37,7 @@ test("public story, artisan and artwork share linked records and fit both viewpo
         .toContain(
           info.project.name === "mobile"
             ? "potter-hands-mobile.webp"
-            : "hero-01-b01-potter-hands.webp",
+            : "video-01-hero-pottery.webp",
         );
       expect(
         await hero.evaluate(

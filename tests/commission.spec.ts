@@ -322,6 +322,9 @@ test("Commission: assigned print delivery evidence and simulated refund", async 
     .getByLabel("Evidence or handoff note")
     .fill("Prepared buyer-approved sample print");
   await worker.getByRole("button", { name: "Mark pack prepared" }).click();
+  await expect(
+    worker.getByRole("button", { name: "Record simulated delivery" }),
+  ).toBeVisible();
   await worker
     .getByText("Delivery could not be completed", { exact: true })
     .click();

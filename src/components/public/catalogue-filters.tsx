@@ -3,6 +3,7 @@ import { label, nameIn, offerTypes, translate } from "@/lib/discovery";
 import type { Locale } from "@/lib/i18n";
 import type { Catalogue } from "@/server/data/catalogue";
 import { SelectFilter } from "./discovery-ui";
+import { FilterSubmit } from "./filter-submit";
 
 export function CatalogueFilters({
   catalogue,
@@ -109,9 +110,10 @@ export function CatalogueFilters({
           choices={sort}
         />
         <div className="filter-actions">
-          <button className="button-link">
-            {t("Apply filters", "फ़िल्टर लागू करें")}
-          </button>
+          <FilterSubmit
+            label={t("Apply filters", "फ़िल्टर लागू करें")}
+            pending={t("Filtering…", "छाँटा जा रहा है…")}
+          />
           <Link href="/shop" className="editorial-link">
             {t("Clear", "साफ़ करें")}
           </Link>

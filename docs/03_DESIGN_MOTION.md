@@ -20,7 +20,7 @@ Proposed public copy: “Every piece begins with a pair of hands.” / “Discov
 | H08 Buyer writes, maker speaks | Illustrated asynchronous text→local-language voice→translated reply with original-language context; visual-reference delivery concept | VEC-01; SVG/Rive, not live call |
 | H09 Closing | Warm still life, oversized typography, clear calls to explore/shop/contribute; animated thread resolves into wordmark | IMG-05/VEC-02; SVG paths |
 
-## Motion registry (all planned, not implemented)
+## Motion registry
 | ID | Effect | Placement | Engine | Fallback |
 |---|---|---|---|---|
 | M01 | Hero poster → ambient loop, staggered headline | Home | CSS/GSAP | poster + static headline |
@@ -53,6 +53,21 @@ Timing: button 100–150ms; hover 180–250; menu 200; drawer 250–350; editori
 - Journal and maker cards expose independent image frames for future woven, ink and fabric effects. Artwork galleries read image associations from the catalogue and can later host inspection controls. The made-for-you action resolves to its separate pending configuration route.
 - Craft atlas uses real region-filter links in an accessible list. Communication uses an ordered asynchronous relay explanation. Future atlas, waveform, connected thread, video, scroll sequence, WebGL and audio can attach to the named chapters without changing public navigation.
 - Phase 02 uses lightweight, reduced-motion-aware CSS entrances, link treatments and image hover states. The 21 motion backlog entries retain their separate implementation and verification gates. The supplied clay, gallery and material images are identified as stills or references in the asset register.
+
+### Creative implementation
+
+- The homepage uses a matching opening-shot desktop poster, the original portrait poster on mobile, an optional muted film layer and independent editorial films. One film plays at a time. Decorative playback is visibility-gated and respects the browser’s reduced-motion and data-saver preferences. Narrow viewports retain the posters with voluntary playback.
+- The clay chapter uses 48 sequential WebP frames and a sticky canvas driven by ScrollTrigger. It runs where the viewport can support the full canvas and captions. A four-image version remains readable with animation disabled or unavailable. The continuous source depicts shaping wet clay at the wheel.
+- The sandstone room uses procedural meshes, four plinths, a sampled camera path and a demand-driven WebGL2 render loop. The same model geometry supports manual inspection and the maker-approved planter size and finish controls. The static gallery image, HTML artwork labels, artwork illustrations and standard ordering controls support unsupported devices.
+- The atlas uses a projected Natural Earth SVG and externally sourced Jaipur and Prayagraj coordinates. Pins, region links and editorial features follow the shared catalogue. The audio layer uses three original synthesized loops that crossfade only after a visitor opts in.
+- Scroll-linked CSS uses native timelines as progressive enhancement. Named artwork and journal images use cross-document View Transitions in supporting browsers, with ordinary links as fallback. Artwork details and commerce retain native dialog, focus, source texts and reduced-motion behavior.
+
+#### References reviewed
+
+- [Codrops Creative Hub](https://tympanus.net/codrops/hub/) for expressive mask and material studies and [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) for timeline and cleanup behavior. The installed GSAP library uses its [standard license](https://gsap.com/community/standard-license/).
+- React Bits publishes an MIT-plus-Commons-Clause license. Aceternity Pro publishes product-specific license terms. Motion Primitives and Magic UI publish MIT licenses. These libraries served as references for interaction patterns. Karigar's effects use original HTML, CSS, SVG and React. [React Bits](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md), [Aceternity UI](https://ui.aceternity.com/licence), [Motion Primitives](https://github.com/ibelick/motion-primitives/blob/main/LICENCE.md), [Magic UI](https://github.com/magicuidesign/magicui)
+- [React Three Fiber installation](https://r3f.docs.pmnd.rs/getting-started/installation) documents React 19 compatibility with Fiber 9. [View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using) documents the progressive-enhancement behavior for cross-document navigation.
+- [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/), [the v5.1.2 vector data](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_admin_0_countries.geojson), the [Jaipur factsheet](https://pinkcity.jaipurmcheritage.org/PDF/Download/SAHDP_2041_Draft.pdf#page=26) and the [Prayagraj city plan](https://cerca.iitd.ac.in/app/assets/cities-plan-pdf/UP/Allahabad.pdf#page=2) supply geography.
 
 ## Page-specific visual direction
 Explore: cultural journal with attributed features, subject/format/trust filters, accessible media, inline related artwork. Shop: compact editorial catalogue, persistent URL filters, mobile drawers, hover alternate views. Artwork: continuous order specified in architecture, gallery/price/type/action first; magnifier/size diagram optional 3D; maker preview, piece story, specs/terms, related work. Maker profile: portrait and work before long biography. Buyer: calm status cards/timelines. Studio: touch-friendly actions, regional script and precise money/availability. Coordinator: field-oriented tasks/assigned context, fast on mobile. Admin: dense table/search/notifications/record drawers. Commission: chat-first with expandable project details, source-language labels, versioned proposal cards and real state feedback. Checkout: immediate and quiet.

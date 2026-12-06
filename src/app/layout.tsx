@@ -4,6 +4,7 @@ import "@fontsource-variable/noto-serif-devanagari";
 import "@fontsource/instrument-serif/latin-400.css";
 import "./globals.css";
 import "./discovery.css";
+import "./creative.css";
 import "./commerce.css";
 import "./commission.css";
 import "./workspace.css";

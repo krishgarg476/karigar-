@@ -5,6 +5,7 @@ import { charges, configuration, type OptionRules } from "@/lib/commerce";
 import { priceText, translate } from "@/lib/discovery";
 import type { Locale } from "@/lib/i18n";
 import { PriceBreakdown } from "./quote";
+import { ObjectPreview } from "@/components/creative/model-preview";
 
 export function Configurator({
   rules,
@@ -26,6 +27,12 @@ export function Configurator({
     ),
   );
   const spec = configuration(rules, selected);
+  const size = rules.groups
+    .find(({ id }) => id === "size")
+    ?.options.find(({ id }) => id === selected.size);
+  const dimensions = size?.label.match(
+    /(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*cm/i,
+  );
   return (
     <form className="commerce-configurator" action={action} method="get">
       <input type="hidden" name="stage" value="review" />
@@ -54,15 +61,16 @@ export function Configurator({
         </fieldset>
       ))}
       {listing === "fluted-planter" && (
-        <div
-          className="commerce-sample"
-          data-size={selected.size}
-          data-finish={selected.finish}
-          aria-hidden="true"
-        >
-          <span>{t("Size and finish study", "आकार और सतह का नमूना")}</span>
-          <i />
-        </div>
+        <ObjectPreview
+          model="fluted-planter"
+          locale={locale}
+          dimensions={locale === "hi" ? size?.hi : size?.label}
+          options={{
+            diameter: dimensions ? Number(dimensions[1]) : undefined,
+            height: dimensions ? Number(dimensions[2]) : undefined,
+            burnished: selected.finish === "burnished",
+          }}
+        />
       )}
       <label className="editorial-field">
         {t("Requested completion date (optional)", "माँगी गई तारीख (वैकल्पिक)")}

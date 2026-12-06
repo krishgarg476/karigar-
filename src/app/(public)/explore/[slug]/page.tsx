@@ -76,6 +76,7 @@ export default async function Story({ params, searchParams }: Props) {
   const feedback = param(query, "feedback");
   return (
     <article className="site-width collection-page story-detail">
+      <div className="reading-meter" aria-hidden="true" />
       <div className="discovery-breadcrumb">
         <Link href="/explore">{t("Explore", "खोजें")}</Link>{" "}
         <span aria-hidden="true">/</span>
@@ -98,6 +99,16 @@ export default async function Story({ params, searchParams }: Props) {
           {story.illustrative && <> · {t("DEMO story", "डेमो कहानी")}</>}
         </p>
       </Intro>
+      <nav
+        className="chapter-index story-index"
+        aria-label={t("Story sections", "कहानी के भाग")}
+      >
+        <a href="#story-text">{t("The story", "कहानी")}</a>
+        {related.length > 0 && (
+          <a href="#story-artwork">{t("Related artwork", "संबंधित कृतियाँ")}</a>
+        )}
+        <a href="#discussion">{t("Discussion", "बातचीत")}</a>
+      </nav>
       {feedback === "published" && (
         <p role="status" className="access-feedback">
           {t(
@@ -109,7 +120,14 @@ export default async function Story({ params, searchParams }: Props) {
       {attachments.length > 0 && (
         <div className="story-detail-media">
           {attachments.map((media, index) => (
-            <figure key={media.slug}>
+            <figure
+              key={media.slug}
+              style={
+                index === 0
+                  ? { viewTransitionName: "story-" + slug }
+                  : undefined
+              }
+            >
               <MediaPhoto
                 media={media}
                 locale={locale}
@@ -121,7 +139,7 @@ export default async function Story({ params, searchParams }: Props) {
           ))}
         </div>
       )}
-      <div className="story-detail-copy">
+      <div className="story-detail-copy" id="story-text">
         {nameIn(locale, story.body)
           .split(/\n\s*\n/)
           .map((paragraph, index) => (
@@ -183,7 +201,7 @@ export default async function Story({ params, searchParams }: Props) {
         </div>
       </div>
       {related.length > 0 && (
-        <section className="editorial-subsection">
+        <section className="editorial-subsection" id="story-artwork">
           <h2>{t("Related artwork", "संबंधित कृतियाँ")}</h2>
           <ListingGrid
             listings={related}

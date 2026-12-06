@@ -202,7 +202,10 @@ export default async function CommissionProject({
       </section>
     );
   return (
-    <article className="site-width commission-page collection-page">
+    <article
+      className="site-width commission-page collection-page"
+      data-project-updated={feedback === "saved"}
+    >
       <header className="commission-masthead">
         <div>
           <TextLink
