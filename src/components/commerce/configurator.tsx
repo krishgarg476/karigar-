@@ -11,11 +11,13 @@ export function Configurator({
   base,
   locale,
   action,
+  listing,
 }: {
   rules: OptionRules;
   base: number;
   locale: Locale;
   action: string;
+  listing: string;
 }) {
   const t = translate(locale);
   const [selected, setSelected] = useState(() =>
@@ -51,15 +53,17 @@ export function Configurator({
           ))}
         </fieldset>
       ))}
-      <div
-        className="commerce-sample"
-        data-size={selected.size}
-        data-finish={selected.finish}
-        aria-hidden="true"
-      >
-        <span>{t("Size and finish study", "आकार और सतह का नमूना")}</span>
-        <i />
-      </div>
+      {listing === "fluted-planter" && (
+        <div
+          className="commerce-sample"
+          data-size={selected.size}
+          data-finish={selected.finish}
+          aria-hidden="true"
+        >
+          <span>{t("Size and finish study", "आकार और सतह का नमूना")}</span>
+          <i />
+        </div>
+      )}
       <label className="editorial-field">
         {t("Requested completion date (optional)", "माँगी गई तारीख (वैकल्पिक)")}
         <input type="date" name="requested-date" />

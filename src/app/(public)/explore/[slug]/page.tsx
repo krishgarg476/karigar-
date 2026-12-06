@@ -122,7 +122,13 @@ export default async function Story({ params, searchParams }: Props) {
         </div>
       )}
       <div className="story-detail-copy">
-        <p className="story-prose">{nameIn(locale, story.body)}</p>
+        {nameIn(locale, story.body)
+          .split(/\n\s*\n/)
+          .map((paragraph, index) => (
+            <p className="story-prose" key={index}>
+              {paragraph}
+            </p>
+          ))}
         {story.public_maker_source && (
           <div className="maker-source">
             <p>

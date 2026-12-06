@@ -17,6 +17,14 @@ External services: deterministic local DEMO adapters and a local recovery outbox
 Start Phase 06 in the creative lab. Use the roadmap and motion register to prototype effects individually with a static fallback, recorded asset provenance and performance evidence. Preserve the verified operational workflows when integrating selected effects in Phase 07.
 
 ## Evidence log (append per phase)
+
+### 2026-12-07 · Demonstration catalogue expansion
+
+- The default local seed now supplies 20 listings, seven illustrative maker profiles, 12 stories and five crafts across the Jaipur and Prayagraj examples. The additional four Studio accounts use the standard demo seed password. The original four listing terms, scenarios, links and source assets remain intact. Seed changes use existing record types and schema.
+- Audited all 17 supplied catalogue WebPs, their two card derivatives, ten maker stills, three process stills, six gallery variations, four object references and one floral detail at their actual aspect ratios. Used the D vessel for a single related listing and the gallery assets for display studies. The floral macro illustrates surface work. Hammer & Hollow uses a material label in the directory because the pack contains no matching metalworker portrait.
+- Four new full-frame 800 × 1000 WebPs were produced from individual OpenAI ImageGen concepts. See the [asset manifest](asset-manifest.csv) for subjects, provenance and files. The four low-resolution model references accompany matching commission or made-to-order designs as illustrative previews.
+- `npm.cmd run db:setup` seeded an isolated preview. Development seed replay retained nine existing accounts, two sessions, one order and all four canonical terms versions. There were no existing commissions in that database. A second seed created zero accounts and the catalogue persisted after reopen. Data tests additionally exercised a canonical reservation and the new custody, configuration and commission fixtures.
+- `npm.cmd run format:check`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test:data` (22 passed) and `npm.cmd run build` passed. Production `npm.cmd test -- tests/showcase.spec.ts --workers=2` with `KARIGAR_SHOWCASE_TEST=1` passed at 1440 × 900 and emulated 320 × 800 after scoping the related-artwork assertion to its section. Verified Home, combined Shop filters, Explore facets, maker links, search, and exclusion of private data. The new editorial bodies use English while the expanded titles, craft labels and image alt text have Hindi equivalents.
 | Date | Phase/task IDs | Changes/commit | Commands/results | Manual checks | Blockers/next action |
 |---|---|---|---|---|---|
 | Initial | 00 | Planning kit only | No app commands run | Source requirements reviewed | Need repository audit and foundation implementation |

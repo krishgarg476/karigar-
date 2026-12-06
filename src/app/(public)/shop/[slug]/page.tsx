@@ -65,7 +65,26 @@ export default async function Artwork({ params }: Props) {
     ),
   );
   const related = catalogue.listings
-    .filter((listing) => listing.maker_slug !== item.maker_slug)
+    .filter((listing) => listing.piece_slug !== item.piece_slug)
+    .map((listing) => ({
+      listing,
+      relevance:
+        Number(
+          stories.some((story) =>
+            catalogue.links.some(
+              (link) =>
+                link.story_slug === story.slug &&
+                link.piece_slug === listing.piece_slug,
+            ),
+          ),
+        ) *
+          4 +
+        Number(listing.maker_slug === item.maker_slug) * 3 +
+        Number(listing.craft_slug === item.craft_slug) * 2 +
+        Number(listing.material === item.material),
+    }))
+    .sort((a, b) => b.relevance - a.relevance)
+    .map(({ listing }) => listing)
     .slice(0, 3);
   const offer = offerTypes[item.type];
   const saved =

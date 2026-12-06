@@ -28,6 +28,8 @@ Central Admin can provision an Artisan account from a maker's operational record
 
 Run `npm run db:setup` after updating an existing database to apply workspace migration 007 and retain the commerce and River Loom demo fixtures. Seed replay preserves existing passwords, holds and orders. A successful demo payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
 
+Standard setup also loads the public showcase of twenty artworks, seven fictional maker profiles and twelve editorial stories. Run `npm run db:setup -- --canonical` with a fresh, separate `KARIGAR_DB_DIR` for browser fixtures that expect the original four-item catalogue. The canonical flag leaves previously expanded databases intact.
+
 The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
 
 - `npm run db:migrate` applies pending schema migrations.

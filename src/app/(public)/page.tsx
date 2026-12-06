@@ -17,22 +17,29 @@ export default async function Home() {
   const feature = catalogue.stories.find(
     ({ slug }) => slug === "clay-and-light",
   );
-  const journal = catalogue.stories
-    .filter(
-      ({ slug }) => slug !== "clay-and-light" && slug !== "a-window-of-cloth",
-    )
-    .slice(0, 1);
+  const journal = [
+    "two-lines-of-thread",
+    "where-the-blue-stops",
+    "space-between-impressions",
+  ].flatMap((slug) => catalogue.stories.filter((story) => story.slug === slug));
   const collection = [
     "low-clay-bowl",
     "border-cloth",
     "fluted-planter",
     "woven-wall-study",
+    "brass-peacock",
+    "blue-flower-jar",
+    "lattice-wood-box",
+    "madder-repeat-cloth",
   ].flatMap((slug) =>
     catalogue.listings.filter((listing) => listing.slug === slug),
   );
-  const makers = ["courtyard-clay", "river-loom"].flatMap((slug) =>
-    catalogue.makers.filter((maker) => maker.slug === slug),
-  );
+  const makers = [
+    "courtyard-clay",
+    "river-loom",
+    "kiln-margin",
+    "ochre-repeat",
+  ].flatMap((slug) => catalogue.makers.filter((maker) => maker.slug === slug));
   return (
     <div className="living-atelier">
       <section
@@ -145,15 +152,19 @@ export default async function Home() {
                 locale={locale}
               />
             )}
-            {journal.map((story) => (
-              <StoryCard
-                key={story.slug}
-                story={story}
-                catalogue={catalogue}
-                locale={locale}
-                compact
-              />
-            ))}
+            {journal.length > 0 && (
+              <div className="home-journal-companions">
+                {journal.map((story) => (
+                  <StoryCard
+                    key={story.slug}
+                    story={story}
+                    catalogue={catalogue}
+                    locale={locale}
+                    compact
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -204,6 +215,15 @@ export default async function Home() {
             />
           ))}
         </div>
+        <ul className="atlas-links home-craft-links">
+          {catalogue.crafts.map((craft) => (
+            <li key={craft.slug}>
+              <TextLink to={href("/shop", { craft: craft.slug })}>
+                {nameIn(locale, craft.name)}
+              </TextLink>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section

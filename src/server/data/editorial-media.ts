@@ -1,8 +1,18 @@
 import { readFile } from "node:fs/promises";
 import type { Transaction } from "@electric-sql/pglite";
 import { imagePack } from "../../lib/editorial-assets.ts";
+import type { EditorialImage } from "../../lib/editorial-assets.ts";
 
-const records = [
+type EditorialRecord = {
+  id: string;
+  image: EditorialImage;
+  source?: string;
+  provenance?: string;
+  caption?: string;
+  captionHi?: string;
+} & ({ story: string } | { maker: string } | { piece: string });
+
+const records: EditorialRecord[] = [
   { id: "clay-editorial", story: "clay-and-light", image: imagePack.vessel },
   { id: "loom-editorial", story: "two-lines-of-thread", image: imagePack.loom },
   {
@@ -44,10 +54,10 @@ const records = [
     captionHi:
       "डेमो · कमीशन पर चर्चा के लिए बुनी हुई दीवार की सजावट का एआई-निर्मित चित्र।",
   },
-] as const;
+];
 
-export async function registerEditorialMedia(tx: Transaction) {
-  for (const record of records) {
+export async function registerEditorialMedia(tx: Transaction, media = records) {
+  for (const record of media) {
     const story = "story" in record ? record.story : null;
     const maker = "maker" in record ? record.maker : null;
     const piece = "piece" in record ? record.piece : null;
@@ -62,9 +72,10 @@ export async function registerEditorialMedia(tx: Transaction) {
     const { src, width, height, alt, altHi } = record.image;
     const bytes = await readFile("public" + src);
     const provenance =
-      "source" in record
+      record.provenance ??
+      (record.source
         ? "AI-generated catalogue illustration supplied as " + record.source
-        : "AI-generated illustrative imagery from supplied Karigar image pack";
+        : "AI-generated illustrative imagery from supplied Karigar image pack");
     await tx.query(
       `INSERT INTO karigar.media
       (slug,story_slug,maker_slug,piece_slug,mime,content,alt,alt_hi,provenance,license,visibility,
@@ -83,8 +94,8 @@ export async function registerEditorialMedia(tx: Transaction) {
         src,
         width,
         height,
-        "caption" in record ? record.caption : null,
-        "captionHi" in record ? record.captionHi : null,
+        record.caption ?? null,
+        record.captionHi ?? null,
       ],
     );
   }

@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import type { PGlite } from "@electric-sql/pglite";
 import { hashPassword, passwordIsValid, type Role } from "./identity.ts";
 import { registerEditorialMedia } from "./editorial-media.ts";
+import { showcaseMakers } from "./showcase-content.ts";
+import { seedShowcase } from "./showcase-seed.ts";
 
 const accounts: [string, string, Role][] = [
   ["buyer", "Demo Buyer", "buyer"],
@@ -13,11 +15,22 @@ const accounts: [string, string, Role][] = [
   ["admin", "Demo Central Admin", "admin"],
 ];
 
-export async function seed(db: PGlite, password: string) {
+export async function seed(
+  db: PGlite,
+  password: string,
+  { showcase = false } = {},
+) {
   if (!passwordIsValid(password))
     throw new Error("Demo passwords must have 12–128 characters.");
+  const additional: [string, string, Role][] = showcase
+    ? showcaseMakers.map(({ slug, name }) => [
+        slug,
+        name + " · Demo Artisan",
+        "artisan",
+      ])
+    : [];
   const fixtures = await Promise.all(
-    accounts.map(async ([alias, name, role]) => ({
+    [...accounts, ...additional].map(async ([alias, name, role]) => ({
       email: alias + "@karigar.test",
       name,
       role,
@@ -58,6 +71,7 @@ export async function seed(db: PGlite, password: string) {
       [image],
     );
     await registerEditorialMedia(tx);
+    if (showcase) await seedShowcase(tx);
     return created;
   });
 }

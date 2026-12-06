@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import type { PGlite } from "@electric-sql/pglite";
 import { asActor, openDatabase } from "../src/server/data/database.ts";
 import { publicCatalogue, readMedia } from "../src/server/data/catalogue.ts";
+import {
+  beginPurchase,
+  purchaseOffer,
+  reviewedQuote,
+  reviewKey,
+} from "../src/server/data/commerce.ts";
 import { registerEditorialMedia } from "../src/server/data/editorial-media.ts";
 import { sessionActor, signIn } from "../src/server/data/identity.ts";
 import {
@@ -290,4 +297,128 @@ test("contribution stores title, provenance and media while excluding contact an
   assert.match(stored.rows[0].provenance, /SECRET RIGHTS CONTEXT/);
   assert.equal((await readMedia(db, null, slug + "-photo"))?.mime, "image/png");
   assert.ok(!result.links.some((link) => link.story_slug === slug));
+});
+
+test("showcase adds approved, linked demo records and preserves canonical orders on replay", async () => {
+  const expanded = await openDatabase("memory://");
+  try {
+    await seed(expanded, password);
+    const initial = await publicCatalogue(expanded);
+    const token = await signIn(expanded, "buyer@karigar.test", password);
+    const buyer = await sessionActor(expanded, token!);
+    assert.ok(buyer);
+    const beforeOffer = await purchaseOffer(expanded, "low-clay-bowl");
+    assert.ok(beforeOffer);
+    const canonicalQuote = reviewedQuote(beforeOffer.item, {});
+    assert.ok(canonicalQuote);
+    const originalOrder = await beginPurchase(
+      expanded,
+      buyer.id,
+      "low-clay-bowl",
+      randomUUID(),
+      {},
+      reviewKey(canonicalQuote),
+    );
+    assert.ok(originalOrder.order);
+    const originalOrders = await expanded.query("SELECT * FROM karigar.orders");
+
+    await seed(expanded, password, { showcase: true });
+    const catalogue = await publicCatalogue(expanded);
+    assert.equal(catalogue.listings.length, 20);
+    assert.equal(catalogue.makers.length, 7);
+    assert.equal(catalogue.stories.length, 12);
+    assert.equal(catalogue.crafts.length, 5);
+    assert.deepEqual(
+      catalogue.regions.map(({ slug }) => slug),
+      ["jaipur", "prayagraj"],
+    );
+    assert.deepEqual(
+      (await expanded.query("SELECT * FROM karigar.orders")).rows,
+      originalOrders.rows,
+    );
+    assert.equal((await sessionActor(expanded, token!))?.id, buyer.id);
+    for (const original of initial.listings)
+      assert.deepEqual(
+        catalogue.listings.find(({ slug }) => slug === original.slug),
+        original,
+      );
+    const added = catalogue.listings.filter(
+      ({ slug }) => !initial.listings.some((l) => l.slug === slug),
+    );
+    const assetPaths = new Set<string>();
+    for (const listing of added) {
+      const assets = catalogue.media.filter(
+        ({ piece_slug }) => piece_slug === listing.piece_slug,
+      );
+      assert.equal(assets.length, 1);
+      const [asset] = assets;
+      assert.ok(asset.asset_path && asset.alt_hi && asset.illustrative);
+      assert.ok(!assetPaths.has(asset.asset_path));
+      assetPaths.add(asset.asset_path);
+      assert.match(asset.provenance, /AI-generated/);
+      assert.ok(
+        catalogue.links.some(
+          ({ listing_slug }) => listing.slug === listing_slug,
+        ),
+      );
+      assert.ok(
+        catalogue.makers
+          .find(({ slug }) => slug === listing.maker_slug)
+          ?.crafts.includes(listing.craft_slug),
+      );
+      if (listing.type === "commission") {
+        assert.equal(listing.price_minor, null);
+        assert.match(purchasePath(listing), /^\/commission\/new\?listing=/);
+        assert.equal(
+          (
+            await expanded.query(
+              "SELECT 1 FROM karigar.commission_capacity WHERE maker_slug=$1",
+              [listing.maker_slug],
+            )
+          ).rows.length,
+          1,
+        );
+        continue;
+      }
+      const offer = await purchaseOffer(expanded, listing.slug);
+      assert.ok(offer);
+      if (listing.type === "store") {
+        assert.ok(offer.item.reference?.startsWith("DEMO-SHOWCASE-"));
+        assert.equal(offer.unavailable, false);
+      }
+      if (listing.type === "made_for_you") {
+        assert.equal(reviewedQuote(offer.item, {}), null);
+        const base = reviewedQuote(offer.item, { size: "standard" });
+        const large = reviewedQuote(offer.item, { size: "large" });
+        assert.ok(base && large && large.quote.artwork > base.quote.artwork);
+        assert.ok(large.specification!.days > base.specification!.days);
+      }
+    }
+    assert.deepEqual(
+      filterListings(catalogue, {
+        craft: "metalwork",
+        maker: "hammer-and-hollow",
+        region: "prayagraj",
+        type: "store",
+        material: "Brass",
+        max: "3500",
+        q: "पीतल",
+      }).results.map(({ slug }) => slug),
+      ["hammered-brass-bowl"],
+    );
+    assert.doesNotMatch(
+      JSON.stringify(catalogue),
+      /karigar\.test|DEMO-PRIVATE|password_hash|payout_reference|private_contact_lead/,
+    );
+    assert.equal(await readMedia(expanded, null, "review-study"), null);
+    assert.deepEqual(await seed(expanded, password, { showcase: true }), []);
+    assert.deepEqual(await publicCatalogue(expanded), catalogue);
+    assert.equal(
+      (await expanded.query("SELECT * FROM karigar.maker_consents")).rows
+        .length,
+      20,
+    );
+  } finally {
+    await expanded.close();
+  }
 });

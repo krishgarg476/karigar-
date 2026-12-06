@@ -285,9 +285,24 @@
   aspect-ratio: 1.45;
   object-position: 50% 59%;
 }
-.home-journal > .story-card-compact .story-photo img {
+.home-journal-companions {
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+.home-journal-companions .discovery-card-link {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1rem;
+}
+.home-journal-companions .card-summary {
+  display: none;
+}
+.home-journal-companions .story-photo img {
   max-inline-size: 19rem;
-  aspect-ratio: 1.12;
+  aspect-ratio: 0.95;
+}
+.home-craft-links {
+  margin-block-start: clamp(1.5rem, 4vw, 3rem);
 }
 .gallery-chapter {
   grid-template-columns: minmax(13rem, 0.75fr) minmax(0, 1.35fr);
@@ -1085,8 +1100,8 @@
   .home-journal .story-card-compact {
     max-inline-size: 27rem;
   }
-  .home-journal > .story-card-compact .story-photo img {
-    aspect-ratio: 1.35;
+  .home-journal-companions .story-photo img {
+    aspect-ratio: 1.12;
   }
   .atlas-chapter > figure {
     order: 2;

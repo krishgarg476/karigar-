@@ -20,7 +20,9 @@ async function main() {
         break;
       case "seed": {
         const password = process.env.KARIGAR_DEMO_PASSWORD || secret();
-        const created = await seed(db, password);
+        const created = await seed(db, password, {
+          showcase: input !== "--canonical",
+        });
         console.log("DEMO fixtures loaded.");
         if (created.length) {
           console.log("New accounts:", created.join(", "));

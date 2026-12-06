@@ -244,7 +244,9 @@ export function StoryCard({
             {dictionaryLabel(locale, originLabels, story.origin)}
           </p>
           <h3>{nameIn(locale, story.title)}</h3>
-          <p className="card-summary">{nameIn(locale, story.body)}</p>
+          <p className="card-summary">
+            {nameIn(locale, story.body).split("\n\n")[0]}
+          </p>
           <span className="editorial-link">
             {t("Read story", "कहानी पढ़ें")} <span aria-hidden="true">↗</span>
           </span>
@@ -281,7 +283,11 @@ export function MakerCard({
           <MediaPhoto
             media={media}
             locale={locale}
-            missing={t("Story-only profile", "सिर्फ़ कहानी वाला प्रोफ़ाइल")}
+            missing={
+              maker.partner
+                ? crafts.join(" · ")
+                : t("Story-only profile", "सिर्फ़ कहानी वाला प्रोफ़ाइल")
+            }
           />
           <Caption media={media} locale={locale} />
         </figure>

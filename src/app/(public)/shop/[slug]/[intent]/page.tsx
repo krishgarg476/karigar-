@@ -128,6 +128,7 @@ export default async function Purchase({
             </div>
           ) : intent === "configure" && !reviewing && item.rules ? (
             <Configurator
+              listing={slug}
               rules={item.rules}
               base={item.price_minor}
               locale={locale}
