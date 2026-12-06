@@ -35,6 +35,7 @@ The homepage opens with a poster and optional silent films. **Enter the 3D galle
 The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
 
 - `npm run db:migrate` applies pending schema migrations.
+- `npm.cmd run demo:reset-passwords` prompts twice for a new hidden password for the six main seeded accounts. Stop the local server first and run it in the same project directory with the same `KARIGAR_DB_DIR`. The command expires their active sessions and recovery links and clears their current login cooldown.
 - `npm run demo:review -- a-window-of-cloth` issues a seven-day private link for the story-only fixture. Treat the printed path as a credential.
 - `npm run demo:review -- revoke <token>` revokes a previously issued link.
 - After submitting the Recover form, run `npm run demo:inbox -- buyer@karigar.test` to retrieve a pending recovery link from the local demo outbox. Links expire after 30 minutes and work once.

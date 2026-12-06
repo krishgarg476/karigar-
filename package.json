@@ -19,6 +19,7 @@
     "db:migrate": "node scripts/database.ts migrate",
     "db:setup": "node scripts/database.ts seed",
     "demo:inbox": "node scripts/database.ts inbox",
+    "demo:reset-passwords": "node scripts/demo-reset-passwords.ts",
     "demo:review": "node scripts/database.ts review"
   },
   "dependencies": {

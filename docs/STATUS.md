@@ -20,6 +20,11 @@ Start Phase 08 beta QA using the roadmap and acceptance checklist. Include physi
 
 ## Evidence log (append per phase)
 
+### 2026-12-07 · Local demo operator password reset (DAT-03)
+
+- `npm.cmd run demo:reset-passwords` updates the six main seeded account hashes in one transaction using the existing scrypt hashing function. It opens only an existing local PGlite cluster, requires a terminal and confirmation, rejects other modes, and records an operator audit per account. Existing sessions and recovery records are retained and invalidated for those accounts. The login cooldown window is cleared.
+- Verified the actual command with hidden input in an isolated Windows terminal. Production Chrome signed in as all six accounts and checked the Account destinations and assigned makers. Formatting, lint, typecheck, the production build and all 23 data tests passed. Tests also checked atomic rejection for a disabled account and kept the reader and additional showcase profiles outside the reset.
+
 ### 2026-12-07 · Demonstration catalogue expansion
 
 - The default local seed now supplies 20 listings, seven illustrative maker profiles, 12 stories and five crafts across the Jaipur and Prayagraj examples. The additional four Studio accounts use the standard demo seed password. The original four listing terms, scenarios, links and source assets remain intact. Seed changes use existing record types and schema.

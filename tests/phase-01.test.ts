@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { PGlite } from "@electric-sql/pglite";
+import { resetDemoPasswords } from "../scripts/demo-passwords.ts";
 import {
   asActor,
   audit,
@@ -17,6 +18,7 @@ import {
   register,
   requestRecovery,
   resetPassword,
+  secret,
   sessionActor,
   signIn,
   signOut,
@@ -115,6 +117,110 @@ test("DAT-03 registration, password sessions and recovery without external deliv
   assert.ok(current);
   await signOut(db, current);
   assert.equal(await sessionActor(db, current), null);
+});
+
+test("Local operator reset preserves records and updates exactly the six demo sign-ins", async () => {
+  const local = await openDatabase("memory://");
+  try {
+    const old = secret();
+    const replacement = secret();
+    await seed(local, old, { showcase: true });
+    const buyer = "buyer@karigar.test";
+    const previousSession = await signIn(local, buyer, old);
+    assert.ok(previousSession);
+    await requestRecovery(local, buyer);
+    const {
+      rows: [recovery],
+    } = await local.query<{ token: string }>(
+      "SELECT token FROM karigar.demo_recovery_outbox",
+    );
+    for (let i = 0; i < 8; i++) await signIn(local, buyer, "wrong");
+    assert.equal(await signIn(local, buyer, old), null);
+
+    const accounts = () =>
+      local.query<{ email: string; role: string; password_hash: string }>(
+        "SELECT * FROM karigar.accounts ORDER BY email",
+      );
+    const before = (await accounts()).rows;
+    const assignments = await local.query("SELECT * FROM karigar.assignments");
+    const makers = await local.query("SELECT * FROM karigar.makers");
+
+    await assert.rejects(resetDemoPasswords(local, "short"), /12–128/);
+    await local.exec(
+      "UPDATE karigar.accounts SET disabled=true WHERE email='admin@karigar.test'",
+    );
+    await assert.rejects(
+      resetDemoPasswords(local, replacement),
+      /No passwords were changed/,
+    );
+    await local.exec(
+      "UPDATE karigar.accounts SET disabled=false WHERE email='admin@karigar.test'",
+    );
+    assert.deepEqual((await accounts()).rows, before);
+
+    assert.equal(await resetDemoPasswords(local, replacement), 6);
+    assert.deepEqual(
+      (await local.query("SELECT * FROM karigar.assignments")).rows,
+      assignments.rows,
+    );
+    assert.deepEqual(
+      (await local.query("SELECT * FROM karigar.makers")).rows,
+      makers.rows,
+    );
+    assert.equal(await sessionActor(local, previousSession), null);
+    assert.equal(await resetPassword(local, recovery.token, old), false);
+    assert.equal(
+      (await local.query("SELECT * FROM karigar.sessions")).rows.length,
+      1,
+    );
+    assert.equal(
+      (await local.query("SELECT * FROM karigar.demo_recovery_outbox")).rows
+        .length,
+      1,
+    );
+
+    const changed = [];
+    for (const { password_hash, ...account } of (await accounts()).rows) {
+      const { password_hash: prior, ...previous } = before.find(
+        ({ email }) => email === account.email,
+      )!;
+      assert.deepEqual(account, previous);
+      if (password_hash !== prior) changed.push({ ...account, password_hash });
+    }
+    assert.deepEqual(
+      changed.map(({ email }) => email),
+      [
+        "admin@karigar.test",
+        "artisan@karigar.test",
+        buyer,
+        "coordinator@karigar.test",
+        "river-artisan@karigar.test",
+        "river-coordinator@karigar.test",
+      ],
+    );
+    assert.equal(
+      new Set(changed.map(({ password_hash }) => password_hash)).size,
+      6,
+    );
+    for (const { email, role } of changed) {
+      const token = await signIn(local, email, replacement);
+      assert.ok(token);
+      assert.equal((await sessionActor(local, token))?.role, role);
+      assert.equal(await signIn(local, email, old), null);
+    }
+    assert.ok(await signIn(local, "reader@karigar.test", old));
+    assert.ok(await signIn(local, "kiln-margin@karigar.test", old));
+    assert.equal(
+      (
+        await local.query(
+          "SELECT * FROM karigar.audit_events WHERE action='password.reset_operator_demo'",
+        )
+      ).rows.length,
+      6,
+    );
+  } finally {
+    await local.close();
+  }
 });
 
 test("DAT-05/06 role constraints and protected ownership/assignment policies", async () => {
