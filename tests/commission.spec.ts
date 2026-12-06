@@ -187,6 +187,11 @@ test("Commission: bilingual conversations and exact proposal advance on desktop 
   });
   await maker.getByRole("checkbox", { name: /permit storing/ }).check();
   await maker.getByRole("button", { name: "Send maker reply" }).click();
+  await expect(
+    maker.locator(".commission-message > p[lang]").filter({
+      hasText: sampleMakerReply,
+    }),
+  ).toBeVisible();
   await page.reload();
   await expect(
     page.locator(".commission-message > p[lang]").filter({

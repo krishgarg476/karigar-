@@ -131,5 +131,5 @@ export async function recordSlots(slug: string, form: FormData) {
   ) {
     notFound();
   }
-  redirect("/studio#commerce-orders");
+  redirect("/studio/availability-pricing?feedback=saved");
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { savePiece } from "@/app/actions/workspace";
 import { notFound } from "next/navigation";
 import {
   Caption,
@@ -17,6 +18,8 @@ import {
   translate,
 } from "@/lib/discovery";
 import { discoveryContext } from "@/server/discovery";
+import { getActor, getDatabase } from "@/server/runtime";
+import { savedRecords } from "@/server/data/workspace-queries";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -35,9 +38,10 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function Artwork({ params }: Props) {
-  const [{ slug }, { locale, catalogue }] = await Promise.all([
+  const [{ slug }, { locale, catalogue }, actor] = await Promise.all([
     params,
     discoveryContext(),
+    getActor(),
   ]);
   const item = catalogue.listings.find((listing) => listing.slug === slug);
   if (!item) notFound();
@@ -64,6 +68,11 @@ export default async function Artwork({ params }: Props) {
     .filter((listing) => listing.maker_slug !== item.maker_slug)
     .slice(0, 3);
   const offer = offerTypes[item.type];
+  const saved =
+    actor?.role === "buyer" &&
+    (await savedRecords(await getDatabase(), actor.id)).some(
+      (record) => record.kind === "Artwork" && record.slug === slug,
+    );
   const t = translate(locale);
   const action =
     item.type !== "store" || item.demo_stock_available ? (
@@ -153,6 +162,19 @@ export default async function Artwork({ params }: Props) {
             {t("DEMO offer · Fictional work", "डेमो ऑफ़र · काल्पनिक कृति")}
           </p>
           <p>{purchaseNotes[item.type]}</p>
+          {actor?.role === "buyer" && (
+            <form action={savePiece.bind(null, slug, !saved, "/shop/" + slug)}>
+              <button
+                type="submit"
+                className="editorial-link"
+                aria-pressed={saved}
+              >
+                {saved
+                  ? t("Remove saved artwork", "सहेजी कृति हटाएँ")
+                  : t("Save artwork", "कृति सहेजें")}
+              </button>
+            </form>
+          )}
           {action}
           <a className="editorial-link" href="#purchase">
             {t("Read purchase details", "खरीदारी का विवरण पढ़ें")}

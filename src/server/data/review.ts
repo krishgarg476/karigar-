@@ -12,19 +12,32 @@ type ReviewStory = {
   illustrative: boolean;
 };
 
-export async function issueReview(db: PGlite, story: string) {
+export async function issueReview(
+  db: PGlite,
+  story: string,
+  operator?: string,
+) {
   const token = secret();
   await db.transaction(async (tx) => {
     const result = await tx.query<{ id: string }>(
       `INSERT INTO karigar.story_review_tokens(digest,story_slug,expires_at)
       SELECT $1,s.slug, now() + interval '7 days' FROM karigar.stories s
       WHERE s.slug=$2 AND NOT EXISTS (SELECT 1 FROM karigar.partnerships p WHERE p.maker_slug=s.maker_slug)
+      AND ($3::uuid IS NULL OR EXISTS (
+        SELECT 1 FROM karigar.accounts a WHERE a.id=$3 AND NOT a.disabled AND (
+          a.role='admin' OR a.role='coordinator' AND EXISTS(
+            SELECT 1 FROM karigar.assignments x WHERE x.coordinator_id=a.id AND x.maker_slug=s.maker_slug))))
       RETURNING id`,
-      [digest(token), story],
+      [digest(token), story, operator ?? null],
     );
     if (!result.rows.length)
       throw new Error("The story must belong to a story-only maker.");
-    await audit(tx, null, "story_review.issued_local", result.rows[0].id);
+    await audit(
+      tx,
+      operator ?? null,
+      "story_review.issued_local",
+      result.rows[0].id,
+    );
   });
   return token;
 }

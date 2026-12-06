@@ -19,6 +19,7 @@ import {
   type QueryProps,
 } from "@/lib/discovery";
 import { commissionDetail } from "@/server/data/commissions";
+import { supportQueue } from "@/server/data/operations";
 import { workspacePaths } from "@/server/data/identity";
 import { getLocale } from "@/server/i18n/preference";
 import { getActor, getDatabase } from "@/server/runtime";
@@ -34,9 +35,13 @@ export default async function CommissionProject({
     getLocale(),
   ]);
   if (!actor) redirect("/sign-in");
-  const data = await commissionDetail(await getDatabase(), actor.id, id);
+  const db = await getDatabase();
+  const data = await commissionDetail(db, actor.id, id);
   if (!data) notFound();
   const { project, assets, events, proposals } = data;
+  const cases = (await supportQueue(db, actor.id)).filter(
+    (item) => item.project_id === id,
+  );
   const t = translate(locale);
   const buyer = project.access === "buyer",
     maker = project.access === "artisan",
@@ -448,6 +453,11 @@ export default async function CommissionProject({
               <summary>
                 {t("Get help with this commission", "इस कमीशन में मदद लें")}
               </summary>
+              {cases.map((item) => (
+                <TextLink key={item.id} to={"/cases/" + item.id}>
+                  {t("View Help case", "सहायता मामला देखें")} · {item.status}
+                </TextLink>
+              ))}
               <Operation
                 id={id}
                 type="help"

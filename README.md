@@ -22,7 +22,11 @@ As a buyer, reserve and simulate payment for Low clay bowl, request Border cloth
 
 For a commission, start from Woven wall study, review the brief and reference pack, then open the project from Account. The conversation’s Simulation options contain English and Hindi lines with built-in demo translations. For other cross-language text, the sender confirms the wording before the project can advance. Use River Loom’s artisan account for reference review, readback and maker approval, and `river-coordinator@karigar.test` for the assigned print-delivery route. Buyer and maker approve the same issued version before the simulated advance becomes available.
 
-Run `npm run db:setup` after updating an existing database to install the commerce fixtures and the River Loom demo identity. Seed replay preserves existing passwords, holds and orders. A successful demo payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
+For a workspace walkthrough, open Help as a Buyer or Artisan and submit a case with a reason and optional evidence. Use Central Admin to select an owner, priority and next action. Open Coordinator Management to assign a maker and route a field task. The assigned coordinator can record a visit and upload evidence from Assigned Tasks. Studio contains the maker's separate story, selling, profile and listing decisions. Each participant can follow their own case and notifications from Account.
+
+Central Admin can provision an Artisan account from a maker's operational record. The maker sets their password through the existing recovery form and local demo outbox. The outbox is an operator command for this local preview.
+
+Run `npm run db:setup` after updating an existing database to apply workspace migration 007 and retain the commerce and River Loom demo fixtures. Seed replay preserves existing passwords, holds and orders. A successful demo payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
 
 The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
 

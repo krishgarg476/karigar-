@@ -14,6 +14,7 @@ import {
   type QueryProps,
 } from "@/lib/discovery";
 import { orderDetail } from "@/server/data/commerce";
+import { supportQueue } from "@/server/data/operations";
 import { workspacePaths } from "@/server/data/identity";
 import { getLocale } from "@/server/i18n/preference";
 import { getActor, getDatabase } from "@/server/runtime";
@@ -29,9 +30,13 @@ export default async function OrderPage({
     getLocale(),
   ]);
   if (!actor) redirect("/sign-in");
-  const detail = await orderDetail(await getDatabase(), actor.id, id);
+  const db = await getDatabase();
+  const detail = await orderDetail(db, actor.id, id);
   if (!detail) notFound();
-  const { record, quote, history, change, support, payout, rules } = detail;
+  const { record, quote, history, change, payout, rules } = detail;
+  const support = (await supportQueue(db, actor.id)).filter(
+    (item) => item.order_id === id,
+  );
   const { state, kind, access } = record;
   const { payload, revision } = quote;
   const { specification } = payload;
@@ -60,6 +65,18 @@ export default async function OrderPage({
       <TextLink to={workspacePaths[access] + "#commerce-orders"}>
         {t("Orders & requests", "ऑर्डर और अनुरोध")}
       </TextLink>
+      {access !== "coordinator" && (
+        <TextLink to={"/order-messages/" + id}>
+          {t("Order conversation", "ऑर्डर बातचीत")}
+        </TextLink>
+      )}
+      {access !== "buyer" &&
+        support.map((item) => (
+          <TextLink key={item.id} to={"/cases/" + item.id}>
+            {t("Help case", "सहायता मामला")} ·{" "}
+            {item.id.slice(0, 8).toUpperCase()}
+          </TextLink>
+        ))}
       <Intro
         eyebrow={t("DEMO · Order record", "डेमो · ऑर्डर रिकॉर्ड")}
         title={nameIn(locale, payload.title)}
@@ -392,10 +409,10 @@ export default async function OrderPage({
                 />
               </form>
               {support.map((item) => (
-                <p key={item.id}>
+                <TextLink key={item.id} to={"/cases/" + item.id}>
                   {t("Case recorded", "मामला दर्ज")} ·{" "}
                   {item.id.slice(0, 8).toUpperCase()}
-                </p>
+                </TextLink>
               ))}
             </section>
           )}

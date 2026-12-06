@@ -6,6 +6,7 @@ import "./globals.css";
 import "./discovery.css";
 import "./commerce.css";
 import "./commission.css";
+import "./workspace.css";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
