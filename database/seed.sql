@@ -51,6 +51,8 @@ SELECT karigar.seed_discovery_links();
 
 UPDATE karigar.makers SET account_id = (SELECT id FROM karigar.accounts WHERE email='river-artisan@karigar.test')
 WHERE slug='river-loom' AND illustrative AND account_id IS NULL;
+INSERT INTO karigar.assignments
+SELECT id,'river-loom' FROM karigar.accounts WHERE email='river-coordinator@karigar.test' ON CONFLICT DO NOTHING;
 INSERT INTO karigar.custody_receipts(listing_slug,condition_note,reference)
 SELECT listing_slug,'DEMO receipt. One Low clay bowl inspected in good condition.','DEMO-RCPT-BOWL-01'
 FROM karigar.demo_stock WHERE listing_slug='low-clay-bowl'
@@ -70,4 +72,8 @@ SELECT 'fluted-planter',m.account_id,'2026-12-02T00:00:00Z',
     "excluded": [{"size":"large","finish":"burnished"}]
   }'::jsonb
 FROM karigar.makers m WHERE m.slug='courtyard-clay' AND m.illustrative AND m.account_id IS NOT NULL
+ON CONFLICT DO NOTHING;
+INSERT INTO karigar.commission_capacity
+SELECT slug,account_id,'2026-12-02T00:00:00Z',8 FROM karigar.makers
+WHERE slug='river-loom' AND illustrative AND account_id IS NOT NULL
 ON CONFLICT DO NOTHING;

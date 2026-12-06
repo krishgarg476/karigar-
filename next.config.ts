@@ -20,7 +20,12 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
-    return ["/story-review/:path*", "/recover/:path*"].map((source) => ({
+    return [
+      "/story-review/:path*",
+      "/recover/:path*",
+      "/commission-reference/:path*",
+      "/commissions/:path*",
+    ].map((source) => ({
       source,
       headers: [
         { key: "Referrer-Policy", value: "no-referrer" },

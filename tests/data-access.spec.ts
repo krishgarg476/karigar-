@@ -100,10 +100,14 @@ for (const [role, path, heading] of [
       await expect(page.getByRole("heading", { name: heading })).toBeVisible();
       if (role === "coordinator" || role === "artisan") {
         await expect(page.getByText("Courtyard Clay")).toBeVisible();
-        await expect(page.getByText("River Loom")).toHaveCount(0);
+        await expect(page.getByText("River Loom", { exact: true })).toHaveCount(
+          0,
+        );
       }
       if (role === "admin")
-        await expect(page.getByText("River Loom")).toBeVisible();
+        await expect(
+          page.getByText("River Loom", { exact: true }),
+        ).toBeVisible();
       if (role === "buyer")
         await expect(page.getByText("A window of cloth")).toBeVisible();
       const asset = await page.request.get("/api/media/clay-reference");

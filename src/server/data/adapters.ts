@@ -1,6 +1,7 @@
 import type { PGlite, Transaction } from "@electric-sql/pglite";
 import { audit, requireDemo } from "./database.ts";
 import { digest } from "./identity.ts";
+import { commissionTranslations } from "../../lib/commission.ts";
 
 const outcomes = {
   payment: ["simulated_authorized", "declined"],
@@ -78,12 +79,24 @@ export async function recordDemoOperation(
       source.from === "hi" &&
       source.to === "en" &&
       source.text === "मैं नमूना देखना चाहूँगा।";
-    const requiresReview = input.scenario === "failure" || !knownFixture;
+    const commissionFixture = commissionTranslations.find(
+      (entry) =>
+        entry.original === source.text &&
+        entry.from === source.from &&
+        entry.to === source.to,
+    );
+    const translated = knownFixture
+      ? "I would like to see the sample."
+      : source.from === source.to
+        ? source.text
+        : commissionFixture?.translated;
+    const requiresReview =
+      input.scenario === "failure" || translated === undefined;
     result.translation = {
       original: source.text,
       from: source.from,
       to: source.to,
-      translated: requiresReview ? null : "I would like to see the sample.",
+      translated: requiresReview ? null : translated,
       requiresReview,
     };
     if (requiresReview) result.outcome = "needs_review";

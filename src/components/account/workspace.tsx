@@ -11,6 +11,8 @@ import { PendingButton } from "@/components/commerce/pending-button";
 import { statusLabel } from "@/components/commerce/status";
 import { nameIn, translate } from "@/lib/discovery";
 import { makerCommitments, orderList } from "@/server/data/commerce";
+import { commissionList } from "@/server/data/commissions";
+import { commissionLabel } from "@/components/commission/controls";
 
 const labels = {
   en: {
@@ -44,10 +46,11 @@ export async function Workspace({ role }: { role: Role }) {
   const t = labels[locale];
   const copy = translate(locale);
   const db = await getDatabase();
-  const [records, orders, commitments] = await Promise.all([
+  const [records, orders, commitments, commissions] = await Promise.all([
     workspaceRecords(db, actor),
     orderList(db, actor.id),
     role === "artisan" ? makerCommitments(db, actor.id) : [],
+    commissionList(db, actor.id),
   ]);
   return (
     <PublicShell locale={locale} accountPath={workspacePaths[role]}>
@@ -118,6 +121,37 @@ export async function Workspace({ role }: { role: Role }) {
               />
             </form>
           ))}
+        </section>
+        <section className="commerce-workspace" id="workspace-commissions">
+          <h2>{copy("Commissions", "कमीशन")}</h2>
+          {commissions.length ? (
+            <ul>
+              {commissions.map((project) => (
+                <li key={project.id}>
+                  <Link href={"/commissions/" + project.id}>
+                    <span>
+                      {project.brief.object} · {nameIn(locale, project.maker)}
+                    </span>
+                    <span>
+                      {commissionLabel(
+                        locale,
+                        role === "coordinator"
+                          ? project.delivery_state
+                          : project.status,
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              {copy(
+                "No commission projects in this workspace yet.",
+                "इस कार्यक्षेत्र में अभी कमीशन परियोजना नहीं है।",
+              )}
+            </p>
+          )}
         </section>
         <h2>{role === "buyer" ? t.contributions : t.makers}</h2>
         {records.length ? (

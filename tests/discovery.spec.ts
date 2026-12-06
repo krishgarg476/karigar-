@@ -287,7 +287,9 @@ test("all four listing actions guard separate deferred purchase paths", async ({
     await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { name: action })).toBeVisible();
     if (path.startsWith("/commission")) {
-      await expect(page.getByText("DEMO · Planned")).toBeVisible();
+      await expect(
+        page.getByText("DEMO · A work in conversation"),
+      ).toBeVisible();
     } else {
       await expect(page.getByText("DEMO · The order atelier")).toBeVisible();
     }

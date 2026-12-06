@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { Intro, TextLink } from "@/components/public/discovery-ui";
 import { nameIn, translate } from "@/lib/discovery";
 import { orderList } from "@/server/data/commerce";
+import { commissionList } from "@/server/data/commissions";
 import { getLocale } from "@/server/i18n/preference";
 import { getActor, getDatabase } from "@/server/runtime";
 
@@ -11,22 +12,24 @@ export default async function HelpCases() {
   if (actor.role !== "buyer") notFound();
   const locale = await getLocale();
   const t = translate(locale);
-  const eligible = (await orderList(await getDatabase(), actor.id)).filter(
-    ({ state }) =>
-      ["paid", "preparing", "packed", "dispatched", "delivered"].includes(
-        state,
-      ),
+  const db = await getDatabase();
+  const [orders, projects] = await Promise.all([
+    orderList(db, actor.id),
+    commissionList(db, actor.id),
+  ]);
+  const eligible = orders.filter(({ state }) =>
+    ["paid", "preparing", "packed", "dispatched", "delivered"].includes(state),
   );
   return (
     <section className="site-width collection-page pending-page">
       <Intro
-        eyebrow={t("DEMO · Order support", "डेमो · ऑर्डर सहायता")}
+        eyebrow={t("DEMO · Buyer support", "डेमो · खरीदार सहायता")}
         title={t("Buyer Help Centre", "खरीदार सहायता केंद्र")}
       >
         <p>
           {t(
-            "Choose an order to open a demonstration case. Public Help has answers about the current demo.",
-            "डेमो मामला खोलने के लिए ऑर्डर चुनें। मौजूदा डेमो के बारे में सार्वजनिक मदद देखें।",
+            "Choose an order or commission to open a demonstration case. Public Help has answers about the current demo.",
+            "डेमो मामला खोलने के लिए ऑर्डर या कमीशन चुनें। मौजूदा डेमो के बारे में सार्वजनिक मदद देखें।",
           )}
         </p>
       </Intro>
@@ -47,6 +50,22 @@ export default async function HelpCases() {
             "अभी कोई भुगतान किया हुआ डेमो ऑर्डर नहीं है।",
           )}
         </p>
+      )}
+      {projects.some((project) => project.status !== "draft") && (
+        <ul className="access-records">
+          {projects
+            .filter((project) => project.status !== "draft")
+            .map((project) => (
+              <li key={project.id}>
+                <TextLink
+                  to={"/commissions/" + project.id + "#commission-help"}
+                >
+                  {project.brief.object} ·{" "}
+                  {t("Commission Help", "कमीशन सहायता")}
+                </TextLink>
+              </li>
+            ))}
+        </ul>
       )}
       <TextLink to="/help">{t("Return to Help", "मदद पर लौटें")}</TextLink>
     </section>

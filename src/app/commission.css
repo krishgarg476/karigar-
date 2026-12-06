@@ -1,0 +1,318 @@
+.commission-page {
+  padding-block: clamp(1.7rem, 4vw, 4rem) 5rem;
+}
+.commission-page h1 {
+  font: clamp(3rem, 7vw, 6rem)/0.98 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+.commission-page h2 {
+  font: clamp(1.9rem, 3vw, 2.8rem)/1.05 var(--font-heading);
+}
+.commission-page h3 {
+  font: 1.65rem/1.12 var(--font-heading);
+}
+.commission-intake,
+.commission-review,
+.commission-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(1.8rem, 6vw, 6rem);
+  margin-block-start: 1.5rem;
+  align-items: start;
+}
+.commission-intake-photo {
+  position: sticky;
+  top: 5.5rem;
+}
+.commission-intake-photo img {
+  max-block-size: 75svh;
+  object-fit: contain;
+  object-position: top;
+}
+.commission-form,
+.commission-form fieldset,
+.commission-operation,
+.commission-operation fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+.commission-form {
+  gap: 1.55rem;
+}
+.commission-form fieldset,
+.commission-operation fieldset {
+  border: 0;
+  border-block-start: 1px solid var(--rule);
+  padding: 1rem 0 0;
+}
+.commission-form legend,
+.commission-operation legend {
+  font: 1.55rem/1.1 var(--font-heading);
+  padding-inline-end: 0.75rem;
+}
+.commission-form .button-link,
+.commission-operation .button-link {
+  justify-self: start;
+  text-align: start;
+}
+.commission-form textarea,
+.commission-operation textarea {
+  background: #faf6ee;
+  border: 1px solid var(--rule);
+  padding: 0.6rem 0.7rem;
+  resize: vertical;
+}
+.commission-form :is(textarea, input, select),
+.commission-operation :is(textarea, input, select) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.commission-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.commission-disclosure {
+  padding: 0.55rem 0;
+  border-block-start: 1px solid var(--rule);
+}
+.commission-disclosure summary,
+.commission-proposal-card summary {
+  cursor: pointer;
+  color: var(--indigo);
+  font-weight: 750;
+}
+.commission-disclosure[open] summary {
+  margin-block-end: 0.5rem;
+}
+.commission-masthead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-block-end: 1px solid var(--rule);
+  padding-block-end: 1.35rem;
+}
+.commission-masthead h1 {
+  max-inline-size: 22ch;
+  margin: 0.45rem 0;
+}
+.commission-masthead .editorial-kicker {
+  margin-block-start: 1.25rem;
+}
+.commission-workspace {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.72fr);
+  gap: clamp(1.2rem, 5vw, 4.75rem);
+}
+.commission-main,
+.commission-side {
+  min-inline-size: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+.commission-chat {
+  background: #eee5d5;
+  border: 1px solid var(--rule);
+  min-inline-size: 0;
+}
+.commission-thread-heading,
+.commission-composer {
+  padding: clamp(0.85rem, 3vw, 1.55rem);
+  background: #f9f3e8;
+}
+.commission-thread-heading {
+  border-block-end: 1px solid var(--rule);
+}
+.commission-thread-heading p,
+.commission-message-meta,
+.commission-history time {
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+}
+.commission-thread,
+.commission-history ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.commission-thread {
+  display: grid;
+  gap: 0.95rem;
+  padding: clamp(0.65rem, 2.8vw, 1.45rem);
+}
+.commission-message {
+  justify-self: start;
+  max-inline-size: min(100%, 48ch);
+  background: #faf5eb;
+  border-inline-start: 2px solid var(--terracotta);
+  padding: 0.65rem 0.95rem;
+  overflow-wrap: anywhere;
+}
+.commission-message[data-own="true"] {
+  justify-self: end;
+  border-inline-start-color: var(--indigo);
+  background: #e0e3db;
+}
+.commission-message :is(p, details, form) + :is(p, details, form) {
+  margin-block-start: 0.4rem;
+}
+.commission-message .editorial-kicker {
+  margin-block-end: 0.35rem;
+}
+.commission-message audio {
+  max-inline-size: 100%;
+  display: block;
+  margin-block: 0.5rem;
+}
+.commission-message-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+.commission-empty {
+  padding: 1.3rem;
+  color: var(--muted-ink);
+}
+.commission-composer {
+  border-block-start: 1px solid var(--rule);
+}
+.commission-composer h3 {
+  margin-block-end: 0.5rem;
+}
+.commission-project-section,
+.commission-proposals {
+  border-block-end: 1px solid var(--rule);
+  padding-block: 0 1.15rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.commission-project-section + .commission-project-section {
+  margin-block-start: 1.25rem;
+}
+.commission-detail-list,
+.commission-terms dl {
+  margin: 0;
+}
+.commission-detail-list > div,
+.commission-terms dl:not(.commerce-price) > div {
+  padding-block: 0.38rem;
+  border-block-end: 1px solid var(--rule);
+}
+.commission-detail-list dt,
+.commission-terms dt {
+  color: var(--muted-ink);
+  font-size: 0.83rem;
+}
+.commission-detail-list dd,
+.commission-terms dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.commission-references {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.8rem;
+}
+.commission-references figure {
+  margin: 0;
+  background: #e5d9c6;
+  padding: 0.45rem;
+}
+.commission-references img {
+  width: 100%;
+  height: auto;
+  max-block-size: 23rem;
+  object-fit: contain;
+}
+.commission-references figcaption {
+  overflow-wrap: anywhere;
+}
+.commission-history li {
+  border-inline-start: 1px solid var(--rule);
+  padding: 0 0 0.85rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+.commission-history time {
+  display: block;
+}
+.commission-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.commission-proposal-card {
+  display: grid;
+  gap: 0.9rem;
+  border: 1px solid var(--rule);
+  padding: clamp(0.8rem, 3vw, 1.35rem);
+  background: #faf6ee;
+}
+.commission-proposal-card summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.commission-proposal-card summary strong {
+  white-space: nowrap;
+}
+.commission-proposal-card[open] > * + * {
+  margin-block-start: 0.8rem;
+}
+.commission-terms {
+  display: grid;
+  gap: 0.8rem;
+}
+.commission-share {
+  max-inline-size: 55rem;
+}
+.commission-share .commission-references {
+  margin-block-start: 1.5rem;
+}
+.commission-dialog {
+  position: fixed;
+  inset: 0;
+  margin-block: auto;
+  margin-inline: auto 0;
+  inline-size: min(100%, 40rem);
+  max-inline-size: none;
+  max-block-size: 100svh;
+  block-size: 100svh;
+  border: 0;
+  border-inline-start: 1px solid var(--rule);
+  padding: clamp(1rem, 5vw, 3rem);
+  color: var(--charcoal);
+  background: var(--canvas);
+  overflow: auto;
+}
+.commission-dialog::backdrop {
+  background: #28251f85;
+}
+.commission-dialog-close {
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  padding-block: 0.4rem;
+  text-align: end;
+}
+@media (max-width: 760px) {
+  .commission-intake,
+  .commission-review,
+  .commission-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+  .commission-intake-photo {
+    position: static;
+  }
+  .commission-intake-photo img {
+    max-block-size: 46svh;
+  }
+  .commission-masthead {
+    align-items: start;
+    flex-direction: column;
+  }
+  .commission-message {
+    inline-size: auto;
+  }
+}
