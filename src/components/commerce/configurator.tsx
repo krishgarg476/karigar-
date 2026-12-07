@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { charges, configuration, type OptionRules } from "@/lib/commerce";
+import {
+  charges,
+  configuration,
+  optionCombinations,
+  type OptionRules,
+} from "@/lib/commerce";
 import { priceText, translate } from "@/lib/discovery";
 import type { Locale } from "@/lib/i18n";
 import { PriceBreakdown } from "./quote";
@@ -21,10 +26,11 @@ export function Configurator({
   listing: string;
 }) {
   const t = translate(locale);
-  const [selected, setSelected] = useState(() =>
-    Object.fromEntries(
-      rules.groups.map((group) => [group.id, group.options[0].id]),
-    ),
+  const [selected, setSelected] = useState(
+    () =>
+      optionCombinations(rules).find((choice) =>
+        configuration(rules, choice),
+      ) ?? {},
   );
   const spec = configuration(rules, selected);
   const size = rules.groups
@@ -33,6 +39,11 @@ export function Configurator({
   const dimensions = size?.label.match(
     /(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*cm/i,
   );
+  const canPreview =
+    listing === "fluted-planter" &&
+    Boolean(dimensions) &&
+    rules.groups.every((group) => ["size", "finish"].includes(group.id)) &&
+    ["natural", "burnished"].includes(selected.finish);
   return (
     <form className="commerce-configurator" action={action} method="get">
       <input type="hidden" name="stage" value="review" />
@@ -52,15 +63,18 @@ export function Configurator({
               />
               <span>
                 {locale === "hi" ? option.hi : option.label}
-                {option.minor > 0 && (
-                  <small>+{priceText(locale, option.minor)}</small>
+                {option.minor !== 0 && (
+                  <small>
+                    {option.minor > 0 ? "+" : ""}
+                    {priceText(locale, option.minor)}
+                  </small>
                 )}
               </span>
             </label>
           ))}
         </fieldset>
       ))}
-      {listing === "fluted-planter" && (
+      {spec && canPreview && (
         <ObjectPreview
           model="fluted-planter"
           locale={locale}
@@ -91,7 +105,7 @@ export function Configurator({
         ) : (
           <p className="commerce-feedback">
             {t(
-              "The maker hasn’t approved this size and finish together.",
+              "The maker hasn’t approved this combination of choices.",
               "कारीगर ने आकार और सतह का यह मेल मंज़ूर नहीं किया है।",
             )}
           </p>

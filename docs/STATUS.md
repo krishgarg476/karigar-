@@ -8,17 +8,24 @@ Phase 04 Commission and communication: VERIFIED for the local demonstration on 2
 Phase 05 Workspaces and operations: VERIFIED for the local demonstration on 2026-12-06
 Phase 06 Creative lab: VERIFIED for the local demonstration on 2026-12-07
 Phase 07 Cinematic integration: VERIFIED in desktop Chrome and emulated mobile and tablet viewports on 2026-12-07. Physical-device verification is open under CRE-07.
-Next phase: 08 Beta QA
-Last verified baseline: the cinematic integration checkpoint in this repository
+Current phase: 08 Beta QA with selected Phase 09 experiences integrated
+Last verified baseline: the local beta release checkpoint and its [QA evidence](FINAL_QA_REPORT.md)
 Application: Next.js App Router 16.5.0, React 19.3.1, TypeScript 5.9.3 and Tailwind CSS 4.3.5
-Tests/build: formatting, lint, typecheck, production build, 22 database tests and 56 production browser checks passed
+Tests/build: formatting, lint, typecheck, production build, 26 database tests and the production Chrome regression passed. See the QA report for targeted checks and fixture skips.
 Assets: 20 illustrative listings, eight video sources, seven browser video and poster pairs, 48 clay frames, four procedural objects, one procedural gallery and three opt-in ambience loops. Planned production targets remain in the asset manifest.
 External services: deterministic local DEMO adapters and a local recovery outbox
 
 ## Next action
-Start Phase 08 beta QA using the roadmap and acceptance checklist. Include physical-device coverage for CRE-07, accessibility and performance measurements, Hindi copy review and the deployment rehearsal. The expanded dataset and existing four canonical journeys both have local verification fixtures.
+Run the remaining physical-device and assistive-technology checks for CRE-07 and QA-06, review the remaining Hindi copy and rehearse deployment against a separately authorized environment. See the [open release gates](FINAL_REMAINING_TASKS.md).
 
 ## Evidence log (append per phase)
+
+### 2026-12-07 · Operational showcase, public enrichment and beta QA
+
+- Added six curated Shop collections, two sourced journal features, an illustrated workshop and procedural textile controls, optional local narration and printable QR story cards. The actual development catalogue has 20 published listings, seven public maker profiles, 14 public journal entries and five crafts. Migration 010 and seed replay preserved existing accounts, sessions, orders and message contents.
+- `npm.cmd run demo:showcase -- --verification` created and reopened a separate cluster with identical counts. It contains 17 buyers, 32 orders, 12 commission projects, 106 messages, 20 tasks, 12 visits, 10 outreach candidates, 12 cases, 644 notifications and four simulated payouts. Domain services created the core operational records.
+- The clean lockfile dry-run passed with registry access. An offline dry-run could not resolve missing peer metadata. Build and 26 data tests passed. Production browser verification and final screenshots are documented in the [QA report](FINAL_QA_REPORT.md).
+- The production Chrome regression finished with no failed test IDs. Targeted Chrome runs verified the six account routes in the separate showcase, fresh maker-authored configuration, and all three temporary-fixture checks for recovery, scoped review and releasing store stock.
 
 ### 2026-12-07 · Completion stages A and B
 

@@ -53,7 +53,10 @@ test("Flower-cut vessel translation, synchronization and private attachments", a
     password,
   );
   if (!existing) {
-    await page.goto("/shop/border-cloth/request");
+    await page.goto("/shop/fluted-planter/configure");
+    await page.getByRole("radio", { name: /Compact/ }).check();
+    await page.getByRole("radio", { name: /Natural terracotta/ }).check();
+    await page.getByRole("button", { name: "Review configuration" }).click();
     await page.getByRole("checkbox", { name: /I’ve reviewed/ }).check();
     await page.getByRole("button", { name: "Send request to maker" }).click();
     await expect(page).toHaveURL(/\/orders\//);
@@ -61,12 +64,12 @@ test("Flower-cut vessel translation, synchronization and private attachments", a
   const id = existing ?? new URL(page.url()).pathname.split("/").at(-1);
   await login(
     artisan,
-    process.env.KARIGAR_MESSAGE_ARTISAN ?? "river-artisan@karigar.test",
+    process.env.KARIGAR_MESSAGE_ARTISAN ?? "artisan@karigar.test",
     password,
   );
   const path = "/order-messages/" + id;
   await Promise.all([page.goto(path), artisan.goto(path)]);
-  const title = existing ? "Flower-cut vessel" : "Border cloth";
+  const title = existing ? "Flower-cut vessel" : "Fluted planter";
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(artisan.getByRole("heading", { name: title })).toBeVisible();
   if (existing)

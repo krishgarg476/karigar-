@@ -1,5 +1,6 @@
 import type { Catalogue, Listing } from "../server/data/catalogue.ts";
 import type { Locale } from "./i18n.ts";
+import { inCollection, staffCollections } from "./collections.ts";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 export type QueryProps = { searchParams: Promise<SearchParams> };
@@ -192,6 +193,15 @@ export function priceText(locale: Locale, minor: number | null) {
   }).format(minor / 100);
 }
 
+const relatedWords = [
+  ["ceramic", "ceramics", "pottery", "मृद्भांड", "चीनी मिट्टी"],
+  ["clay", "terracotta", "earthenware", "टेराकोटा", "मिट्टी"],
+  ["textile", "textiles", "cloth", "fabric", "कपड़ा", "वस्त्र"],
+  ["weave", "woven", "weaving", "बुनाई", "बुना"],
+  ["woodwork", "carved wood", "woodcraft", "काष्ठकला", "लकड़ी"],
+  ["block printing", "block print", "hand print", "छपाई", "छापा"],
+] as const;
+
 export function matches(q: string, ...fields: (string | null | undefined)[]) {
   const text = fields
     .filter(Boolean)
@@ -204,7 +214,15 @@ export function matches(q: string, ...fields: (string | null | undefined)[]) {
     .normalize("NFKC")
     .toLowerCase()
     .split(/\s+/)
-    .every((word) => text.includes(word));
+    .every(
+      (word) =>
+        text.includes(word) ||
+        relatedWords.some(
+          (group) =>
+            group.some((term) => term === word) &&
+            group.some((term) => text.includes(term)),
+        ),
+    );
 }
 
 export function purchasePath(listing: Listing) {
@@ -231,16 +249,21 @@ export function filterListings(catalogue: Catalogue, query: SearchParams) {
       "min",
       "max",
       "sort",
+      "collection",
     ].map((key) => [key, param(query, key)]),
   );
   const min = minor(filters.min);
   const max = minor(filters.max);
+  const collection = staffCollections.find(
+    (item) => item.id === filters.collection,
+  );
   const results = catalogue.listings.filter((item) => {
     const craft = catalogue.crafts.find(({ slug }) => slug === item.craft_slug);
     const region = catalogue.regions.find(
       ({ slug }) => slug === item.region_slug,
     );
     return (
+      (!collection || inCollection(item, collection)) &&
       (!filters.craft || filters.craft === item.craft_slug) &&
       (!filters.region || filters.region === item.region_slug) &&
       (!filters.maker || filters.maker === item.maker_slug) &&
@@ -281,5 +304,5 @@ export function filterListings(catalogue: Catalogue, query: SearchParams) {
       (a, b) => order[a.type] - order[b.type] || a.title.localeCompare(b.title),
     );
   }
-  return { filters, results };
+  return { filters, results, collection };
 }

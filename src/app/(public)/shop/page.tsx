@@ -1,6 +1,12 @@
 import { CatalogueFilters } from "@/components/public/catalogue-filters";
 import { Intro, ListingGrid } from "@/components/public/discovery-ui";
-import { filterListings, translate, type QueryProps } from "@/lib/discovery";
+import { CollectionShelves } from "@/components/public/collection-shelves";
+import {
+  filterListings,
+  label,
+  translate,
+  type QueryProps,
+} from "@/lib/discovery";
 import { discoveryContext, publicMetadata } from "@/server/discovery";
 
 export const generateMetadata = publicMetadata("shop");
@@ -10,7 +16,7 @@ export default async function Shop({ searchParams }: QueryProps) {
     discoveryContext(),
     searchParams,
   ]);
-  const { filters, results } = filterListings(catalogue, query);
+  const { filters, results, collection } = filterListings(catalogue, query);
   const t = translate(locale);
   return (
     <section className="site-width collection-page shop-page">
@@ -22,6 +28,17 @@ export default async function Shop({ searchParams }: QueryProps) {
           )}
         </p>
       </Intro>
+      <CollectionShelves
+        catalogue={catalogue}
+        locale={locale}
+        selected={collection?.id}
+        compact={Boolean(collection)}
+      />
+      {collection && (
+        <h2 className="collection-heading">
+          {label(locale, collection.label)}
+        </h2>
+      )}
       <CatalogueFilters
         catalogue={catalogue}
         filters={filters}

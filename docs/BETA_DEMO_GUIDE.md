@@ -1,0 +1,12 @@
+# Karigar walkthrough
+
+1. Open Home. Let the arrival play, follow the clay study and turn on workshop sound only if wanted. Compare stills with a reduced-motion browser.
+2. Open *Clay and light* in Explore, follow Courtyard Clay into its work, then follow Low clay bowl into the Shop. Visit the textile readings, follow their sources and compare the curated shelves.
+3. Enter the 3D gallery. Move between plinths, inspect a piece, rotate it and read its dimensions. Open Fluted planter configuration, try an invalid pairing and then review an available size and finish. Use the workshop illustration to vary pattern, colour and spacing independently of checkout.
+4. Sign in as Buyer and reserve Low clay bowl. Use **Release reservation** for a reusable checkout example. A successful simulated payment consumes that unique piece in its cluster. Use a separate seeded database for a full success and fulfilment. Request Border cloth in a different exact-piece journey. River Loom can respond before the buyer is invited to pay.
+5. Review Fluted planter. The maker confirms capacity, the buyer can pay in the simulation, and any changed configuration needs a separately approved order revision.
+6. Start Woven wall study and review a brief with reference permission. Try a scoped digital reference or disclose the separate physical fee. For physical delivery, switch to the assigned River coordinator before returning to the maker for review.
+7. Open the messaging reply examples. In a phone-assisted Woven wall study project, send the sample in English, choose a missed call, retry and run the sample phone reply. The translated reply and original remain in the thread. In an ordinary order, compare a supported phrase with unsupported free text.
+8. As the maker, issue the reviewed proposal. Each role approves the same version separately before the simulated advance. Record a production or delivery event and trace Help from the buyer’s project.
+9. Open the four role workspaces. Show current orders, Studio listing decisions and capacity, an assigned coordinator visit, and Central Admin cases and notifications. Route a case-related task and open it with the named coordinator account. Confirm another coordinator lacks access.
+10. Open a story card from an artwork or journal entry. Print the card or download the QR image. Configure `KARIGAR_PUBLIC_BASE_URL` before sharing a card between machines. A loopback URL opens only on the machine hosting the app. [Account access](DEMO_ACCESS_GUIDE.md)

@@ -38,6 +38,9 @@ export function CatalogueFilters({
         role="search"
         aria-label={t("Filter artwork", "कृतियाँ छाँटें")}
       >
+        {filters.collection && (
+          <input type="hidden" name="collection" value={filters.collection} />
+        )}
         <label className="editorial-field">
           {t("Search the shop", "दुकान में खोजें")}
           <input
@@ -114,7 +117,14 @@ export function CatalogueFilters({
             label={t("Apply filters", "फ़िल्टर लागू करें")}
             pending={t("Filtering…", "छाँटा जा रहा है…")}
           />
-          <Link href="/shop" className="editorial-link">
+          <Link
+            href={
+              filters.collection
+                ? "/shop?collection=" + encodeURIComponent(filters.collection)
+                : "/shop"
+            }
+            className="editorial-link"
+          >
             {t("Clear", "साफ़ करें")}
           </Link>
         </div>

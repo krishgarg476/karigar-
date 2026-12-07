@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { journalFeatures } from "@/lib/journal-features";
 import { notFound } from "next/navigation";
 import {
   addStoryComment,
@@ -74,6 +75,9 @@ export default async function Story({ params, searchParams }: Props) {
       t("Interested in work like this", "इस तरह के काम में रुचि है"),
     ]);
   const feedback = param(query, "feedback");
+  const feature = Object.hasOwn(journalFeatures, slug)
+    ? journalFeatures[slug as keyof typeof journalFeatures]
+    : null;
   return (
     <article className="site-width collection-page story-detail">
       <div className="reading-meter" aria-hidden="true" />
@@ -86,17 +90,27 @@ export default async function Story({ params, searchParams }: Props) {
       </div>
       <Intro
         eyebrow={dictionaryLabel(locale, originLabels, story.origin)}
-        title={nameIn(locale, story.title)}
+        title={
+          locale === "hi" && feature
+            ? feature.altTitle
+            : nameIn(locale, story.title)
+        }
       >
+        {feature && <p>{feature.subtitle[locale === "hi" ? 1 : 0]}</p>}
         <p>
           {t("By", "लेखक")} {nameIn(locale, story.attribution)} ·{" "}
           {dictionaryLabel(locale, formatLabels, story.format)}
         </p>
         <p className="trust-note">
-          {story.maker_confirmed
-            ? t("Maker confirmed", "कारीगर ने पुष्टि की है")
-            : t("Maker confirmation pending", "कारीगर की पुष्टि बाकी है")}
-          {story.illustrative && (
+          {feature
+            ? t(
+                "Researched craft reading · Illustrative images",
+                "शोध पर आधारित शिल्प अध्ययन · चित्र उदाहरण हैं",
+              )
+            : story.maker_confirmed
+              ? t("Maker confirmed", "कारीगर ने पुष्टि की है")
+              : t("Maker confirmation pending", "कारीगर की पुष्टि बाकी है")}
+          {!feature && story.illustrative && (
             <> · {t("Illustrated study", "चित्रित अध्ययन")}</>
           )}
         </p>
@@ -110,6 +124,9 @@ export default async function Story({ params, searchParams }: Props) {
           <a href="#story-artwork">{t("Related artwork", "संबंधित कृतियाँ")}</a>
         )}
         <a href="#discussion">{t("Discussion", "बातचीत")}</a>
+        <Link href={"/story-card/story/" + slug}>
+          {t("Story card", "कहानी कार्ड")}
+        </Link>
       </nav>
       {feedback === "published" && (
         <p role="status" className="access-feedback">
@@ -145,10 +162,28 @@ export default async function Story({ params, searchParams }: Props) {
         {nameIn(locale, story.body)
           .split(/\n\s*\n/)
           .map((paragraph, index) => (
-            <p className="story-prose" key={index}>
-              {paragraph}
-            </p>
+            <div key={index} lang={feature ? "en" : undefined}>
+              {feature && index > 0 && <h2>{feature.sections[index - 1]}</h2>}
+              <p className="story-prose">{paragraph}</p>
+            </div>
           ))}
+        {feature && (
+          <aside
+            className="story-reading-sources"
+            aria-label={t("References", "संदर्भ")}
+          >
+            <h2>{t("Further reading", "आगे पढ़ें")}</h2>
+            <ul>
+              {feature.sources.map((source) => (
+                <li key={source.href}>
+                  <a className="editorial-link" href={source.href}>
+                    {source.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
         {story.public_maker_source && (
           <div className="maker-source">
             <p>

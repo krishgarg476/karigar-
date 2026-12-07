@@ -83,13 +83,11 @@ test("Central custody and maker terms enable a new store-held offer", async ({
   const operations = "/operations/makers/courtyard-clay";
   await page.goto(operations);
   await page.getByText("Draft store-held artwork", { exact: true }).click();
-  const form = page
-    .locator("details")
-    .filter({
-      has: page.getByText("Draft store-held artwork", { exact: true }),
-    });
-    await form.getByLabel("Craft").selectOption("ceramics");
-    await form.getByLabel("Artwork title").fill("Squared clay service plate");
+  const form = page.locator("details").filter({
+    has: page.getByText("Draft store-held artwork", { exact: true }),
+  });
+  await form.getByLabel("Craft").selectOption("ceramics");
+  await form.getByLabel("Artwork title").fill("Squared clay service plate");
   await form.getByLabel("Material").fill("Terracotta");
   await form.getByLabel("Dimensions").fill("22 × 3 cm");
   await form
@@ -128,17 +126,17 @@ test("Central custody and maker terms enable a new store-held offer", async ({
   ).toBeVisible();
   await admin.close();
   await page.reload();
-  const plate = page
-    .locator("section[id^='listing-']")
-    .filter({
-      has: page.getByRole("heading", { name: "Squared clay service plate" }),
-    });
+  const plate = page.locator("section[id^='listing-']").filter({
+    has: page.getByRole("heading", { name: "Squared clay service plate" }),
+  });
   await plate.getByRole("button", { name: "Resume approved offer" }).click();
   await expect(plate.getByText("published", { exact: true })).toBeVisible();
   if (process.env.KARIGAR_CAPTURE_SHELL === "1")
     await plate.screenshot({
       path: info.outputPath("received-store-artwork.png"),
     });
+  await plate.getByRole("button", { name: "Pause offer" }).click();
+  await expect(plate.getByText("paused", { exact: true })).toBeVisible();
 });
 
 for (const [alias, path, title, sections] of roles) {
@@ -321,6 +319,13 @@ test("Workspaces: one shared case, assignment, visit evidence and maker listing"
   await expect(
     admin.getByRole("link", { name: reference, exact: true }),
   ).toBeVisible();
+  await artisan
+    .locator("section[id^='listing-']")
+    .filter({
+      has: artisan.getByRole("heading", { name: reference, exact: true }),
+    })
+    .getByRole("button", { name: "Pause offer" })
+    .click();
   await artisan.close();
   await admin.close();
 });

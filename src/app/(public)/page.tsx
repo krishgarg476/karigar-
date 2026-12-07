@@ -203,6 +203,9 @@ export default async function Home() {
           </div>
           <FilmStudies locale={locale} />
           <MaterialFilms locale={locale} />
+          <TextLink to="/workshop">
+            {t("Explore the workshop studies", "कार्यशाला के अध्ययन देखें")}
+          </TextLink>
         </div>
       </section>
 

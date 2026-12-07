@@ -1,5 +1,6 @@
 import {
   configuration,
+  optionCombinations,
   type OptionRules,
   type Selection,
 } from "../../lib/commerce.ts";
@@ -85,12 +86,7 @@ export function listingRules(input: unknown, base: number): OptionRules | null {
     excluded.push(Object.fromEntries(entries) as Selection);
   }
   const rules = { baseDays: input.baseDays, groups, excluded };
-  let selections: Selection[] = [{}];
-  for (const group of groups)
-    selections = selections.flatMap((selection) =>
-      group.options.map(({ id }) => ({ ...selection, [group.id]: id })),
-    );
-  const quotes = selections
+  const quotes = optionCombinations(rules)
     .map((selection) => configuration(rules, selection))
     .filter((quote) => quote !== null);
   return quotes.length &&

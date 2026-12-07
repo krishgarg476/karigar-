@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AudioGuide } from "@/components/creative/audio-guide";
 import { savePiece } from "@/app/actions/workspace";
 import { notFound } from "next/navigation";
 import {
@@ -257,6 +258,20 @@ export default async function Artwork({
         <section>
           <h2>{t("About the piece", "कृति के बारे में")}</h2>
           <p>{nameIn(locale, item.summary)}</p>
+          <AudioGuide
+            text={
+              nameIn(locale, item.title) + ". " + nameIn(locale, item.summary)
+            }
+            language={
+              locale === "hi" && nameIn(locale, item.summary) !== item.summary
+                ? "hi"
+                : "en"
+            }
+            hindi={locale === "hi"}
+          />
+          <TextLink to={"/story-card/artwork/" + slug}>
+            {t("Print an artwork story card", "कृति का कहानी कार्ड छापें")}
+          </TextLink>
         </section>
         {maker && (
           <section className="piece-maker">

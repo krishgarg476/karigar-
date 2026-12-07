@@ -285,7 +285,18 @@ test("all four listing actions guard separate deferred purchase paths", async ({
   await signIn(page);
   for (const [listing, action, path] of paths) {
     await page.goto(listing);
-    await page.getByRole("link", { name: action, exact: true }).first().click();
+    const purchase = page
+      .getByRole("link", { name: action, exact: true })
+      .first();
+    if (path.endsWith("/checkout") && !(await purchase.isVisible())) {
+      await expect(
+        page.getByText("This piece is currently unavailable."),
+      ).toBeVisible();
+      await page.goto(path);
+      await expect(
+        page.getByRole("heading", { name: "Currently unavailable" }),
+      ).toBeVisible();
+    } else await purchase.click();
     await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { name: action })).toBeVisible();
     if (path.startsWith("/commission")) {

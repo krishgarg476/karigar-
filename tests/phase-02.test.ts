@@ -326,7 +326,24 @@ test("showcase adds approved, linked demo records and preserves canonical orders
     const catalogue = await publicCatalogue(expanded);
     assert.equal(catalogue.listings.length, 20);
     assert.equal(catalogue.makers.length, 7);
-    assert.equal(catalogue.stories.length, 12);
+    assert.equal(catalogue.stories.length, 14);
+    assert.ok(
+      catalogue.links.some(
+        (link) =>
+          link.story_slug === "leaving-room-for-indigo" &&
+          link.listing_slug === "woven-wall-study",
+      ),
+    );
+    const collection = filterListings(catalogue, {
+      collection: "metal-memory",
+      type: "store",
+    });
+    assert.ok(collection.results.length);
+    assert.ok(
+      collection.results.every(
+        (item) => item.craft_slug === "metalwork" && item.type === "store",
+      ),
+    );
     assert.equal(catalogue.crafts.length, 5);
     assert.deepEqual(
       catalogue.regions.map(({ slug }) => slug),

@@ -3,6 +3,35 @@
   padding-block: clamp(2.6rem, 5.2vw, 5.6rem) clamp(4rem, 9vw, 8rem);
 }
 
+.printable-story-card {
+  max-width: 44rem;
+}
+.printable-story-card figure {
+  margin: 1rem 0;
+}
+.printable-story-card img {
+  width: min(60vw, 14rem);
+  height: auto;
+}
+.printable-story-card figcaption {
+  overflow-wrap: anywhere;
+}
+.story-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.2rem;
+  margin-top: 1rem;
+}
+@media print {
+  body:has(.printable-story-card) :is(header, footer, .story-card-actions) {
+    display: none;
+  }
+  .printable-story-card {
+    color: #000;
+    padding: 1rem;
+  }
+}
+
 .editorial-intro {
   margin-block-end: clamp(1.6rem, 3.8vw, 3rem);
 }
@@ -1164,6 +1193,115 @@
   }
   .journal-grid,
   .contact-directory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.collection-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2.2vw, 1.8rem);
+  margin-block: 0 2.2rem;
+  padding-block-end: 1.35rem;
+  border-bottom: 1px solid var(--rule);
+}
+.curated-shelf {
+  display: grid;
+  align-content: start;
+  gap: 0.28rem;
+  color: var(--charcoal);
+  text-decoration: none;
+}
+.curated-shelf img {
+  width: 100%;
+  aspect-ratio: 2.5;
+  object-fit: cover;
+}
+.curated-shelf strong,
+.collection-heading {
+  font: 400 clamp(1.35rem, 3vw, 2.1rem)/1.05 var(--font-heading);
+}
+.curated-shelf span {
+  font-size: 0.8rem;
+  color: var(--muted-ink);
+}
+.curated-shelf:is(:hover, [aria-current="page"]) strong {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.collection-rail-compact {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-block-start: 1.2rem;
+}
+.collection-rail-compact .curated-shelf {
+  min-height: 44px;
+  align-content: center;
+}
+@media (max-width: 650px) {
+  .collection-rail:not(.collection-rail-compact) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.workshop-index,
+.artwork-audio-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.7rem 1.5rem;
+}
+.workshop-stations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.2rem, 3vw, 2.7rem);
+  padding-block: 2rem;
+}
+.workshop-stations img {
+  width: 100%;
+  aspect-ratio: 1.26;
+  object-fit: cover;
+}
+.workshop-stations h2,
+.workshop-study h2,
+.story-reading-sources h2 {
+  font: 400 clamp(1.8rem, 4vw, 3rem)/1.06 var(--font-heading);
+  margin-block: 0.7rem;
+}
+.workshop-study,
+.story-reading-sources {
+  border-top: 1px solid var(--rule);
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+.textile-study {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(12rem, 1fr);
+  gap: clamp(1rem, 4vw, 3.5rem);
+  padding-block: 1.2rem;
+}
+.textile-study svg {
+  display: block;
+  width: 100%;
+  box-shadow: 0 8px 18px #33271122;
+}
+.textile-study figcaption,
+.artwork-audio-guide small {
+  font-size: 0.82rem;
+  margin-top: 0.4rem;
+}
+.textile-controls,
+.textile-controls label:not(.commerce-check) {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+}
+.textile-controls select {
+  padding: 0.45rem;
+  border: 1px solid var(--rule);
+}
+@media (max-width: 680px) {
+  .workshop-stations,
+  .textile-study {
     grid-template-columns: minmax(0, 1fr);
   }
 }

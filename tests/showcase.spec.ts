@@ -15,7 +15,7 @@ test("expanded public catalogue links editorial, makers, search and filtered art
   const catalogue = await response.json();
   expect(catalogue.listings).toHaveLength(20);
   expect(catalogue.makers).toHaveLength(7);
-  expect(catalogue.stories).toHaveLength(12);
+  expect(catalogue.stories).toHaveLength(14);
   expect((await request.get("/api/media/review-study")).status()).toBe(404);
 
   await page.goto("/");

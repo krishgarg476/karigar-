@@ -13,6 +13,16 @@ export type OptionRules = {
 };
 export type Selection = Record<string, string>;
 
+export function optionCombinations(rules: OptionRules): Selection[] {
+  return rules.groups.reduce<Selection[]>(
+    (selections, group) =>
+      selections.flatMap((selection) =>
+        group.options.map(({ id }) => ({ ...selection, [group.id]: id })),
+      ),
+    [{}],
+  );
+}
+
 export function configuration(rules: OptionRules, selected: Selection) {
   if (
     Object.keys(selected).length !== rules.groups.length ||

@@ -879,7 +879,67 @@ test("Outreach and onboarding preserve independent story, profile and selling au
     await decideListing(db, maker, "paper-window", draft, true),
     true,
   );
-  assert.ok(await purchaseOffer(db, "artwork-" + draft));
+  const listing = "artwork-" + draft;
+  const offer = await purchaseOffer(db, listing);
+  assert.ok(offer);
+  const quote = reviewedQuote(offer.item, {});
+  assert.ok(quote);
+  const order = (
+    await beginPurchase(
+      db,
+      account.buyer,
+      listing,
+      randomUUID(),
+      {},
+      reviewKey(quote),
+    )
+  ).order;
+  assert.ok(order);
+  assert.equal(
+    await actOnOrder(db, account.buyer, order, {
+      type: "pay",
+      key: randomUUID(),
+      failure: false,
+      accepts: true,
+    }),
+    "blocked",
+  );
+  assert.equal(await actOnOrder(db, maker, order, { type: "accept" }), "saved");
+  assert.equal(
+    await actOnOrder(db, account.buyer, order, {
+      type: "pay",
+      key: randomUUID(),
+      failure: false,
+      accepts: true,
+    }),
+    "saved",
+  );
+  for (const from of ["paid", "preparing", "packed", "dispatched"] as const)
+    assert.equal(
+      await actOnOrder(db, maker, order, {
+        type: "advance",
+        from,
+        failure: false,
+      }),
+      "saved",
+    );
+  assert.equal(
+    (await orderDetail(db, maker, order))?.payout?.amount_minor,
+    190000,
+  );
+  assert.equal(
+    await actOnOrder(db, account.buyer, order, {
+      type: "help",
+      category: "scope",
+      detail: "Please check the sizing note on the delivered sample.",
+    }),
+    "saved",
+  );
+  assert.ok(
+    (await supportQueue(db, account.admin)).some(
+      (item) => item.order_id === order,
+    ),
+  );
 });
 
 test("Saved work, preferences and commission Help link to scoped shared records", async () => {

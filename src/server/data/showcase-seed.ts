@@ -1,5 +1,6 @@
 import type { Transaction } from "@electric-sql/pglite";
 import { registerEditorialMedia } from "./editorial-media.ts";
+import { researchedFeatures } from "./showcase-journal.ts";
 import {
   canonicalEditorial,
   showcaseCrafts,
@@ -27,6 +28,7 @@ const makerCrafts = new Map<string, string>([
 ]);
 
 export async function seedShowcase(tx: Transaction) {
+  const stories = [...showcaseStories, ...researchedFeatures];
   for (const craft of showcaseCrafts) {
     await tx.query(
       "INSERT INTO karigar.crafts(slug,name,summary) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
@@ -152,7 +154,7 @@ export async function seedShowcase(tx: Transaction) {
       [slug, before, body],
     );
   }
-  for (const story of showcaseStories) {
+  for (const story of stories) {
     const inserted = await tx.query(
       `INSERT INTO karigar.stories(slug,maker_slug,craft_slug,title,body,attribution,origin,published,subject,format,created_at)
       VALUES ($1,$2,$3,$4,$5,'Karigar demo editorial','karigar',true,$6,$7,$8)
@@ -210,7 +212,7 @@ export async function seedShowcase(tx: Transaction) {
           ]
         : [],
     ),
-    ...showcaseStories.flatMap((story) =>
+    ...stories.flatMap((story) =>
       [story.image, ...(story.extra ? [story.extra] : [])].map(
         (image, index) => ({
           id: "showcase-story-" + story.slug + (index ? "-02" : ""),

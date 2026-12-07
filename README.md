@@ -28,7 +28,9 @@ Central Admin can provision an Artisan account from a maker's operational record
 
 Run `npm run db:setup` after updating an existing database to apply workspace migration 007 and retain the commerce and River Loom demo fixtures. Seed replay preserves existing passwords, holds and orders. A successful demo payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
 
-Standard setup also loads the public showcase of twenty artworks, seven fictional maker profiles and twelve editorial stories. Run `npm run db:setup -- --canonical` with a fresh, separate `KARIGAR_DB_DIR` for browser fixtures that expect the original four-item catalogue. The canonical flag leaves previously expanded databases intact.
+Standard setup also loads the public showcase of twenty artworks, seven fictional maker profiles and fourteen journal entries. Two researched textile features include links to their sources. Run `npm run db:setup -- --canonical` with a fresh, separate `KARIGAR_DB_DIR` for browser fixtures that expect the original four-item catalogue. The canonical flag leaves previously expanded databases intact.
+
+For populated workspaces, run `npm.cmd run demo:showcase` in PowerShell. The command creates its own ignored database and preserves it when rerun. Use the [account guide](docs/DEMO_ACCESS_GUIDE.md) to start it and the [walkthrough](docs/BETA_DEMO_GUIDE.md) to present it. Configure `KARIGAR_PUBLIC_BASE_URL` when a printed story card will be scanned from another device.
 
 The homepage opens with a poster and optional silent films. **Enter the 3D gallery** loads the procedural sandstone room on demand. Use the scroll path or the gallery position buttons. On an artwork page, use **Magnify illustration** and, where available, **Inspect in 3D**. The Fluted planter configuration uses the maker's approved size and finish options. **Listen to workshop ambience** enables an original synthesized soundtrack for the current page.
 
@@ -83,6 +85,8 @@ When running suites concurrently, give each its own `KARIGAR_TEST_PORT` and PGli
 - `docs/backlog.csv`: feature, creative and QA register
 - `docs/asset-manifest.csv`: planned assets and provenance tracking
 - `docs/STATUS.md`: handoff state, current phase and evidence log
+- `docs/FINAL_COMPLETION_REPORT.md`: release scope, evidence and screenshots
+- `docs/FEATURE_TRACEABILITY.csv`: original backlog and acceptance cross-reference
 - `docs/06_PHASE_01_PLAN.md`: proposed route boundaries, migrations, authorization and demo setup for data and access
 - `src/` and `tests/`: application source and browser smoke tests
 - `agent-prompts/`: copyable prompts for phased development
