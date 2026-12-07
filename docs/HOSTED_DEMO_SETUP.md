@@ -2,6 +2,8 @@
 
 Use a dedicated Supabase project for fictional records and a personal Vercel Hobby scope for the non-commercial demonstration. The tracked Git repository supplies the application and assets. Default local development still uses `.karigar-db`, and the hosted setup never connects to that directory.
 
+The current deployment passed Supabase readiness, public browsing, six fixture sign-ins, role and assignment checks, and static asset delivery. [Open the live demonstration](https://karigar-green.vercel.app)
+
 ## Set up Supabase
 
 1. Copy the two shared-pooler PostgreSQL URIs from the Supabase **Connect** panel into `.env.supabase.setup.local` at the repository root. If the file is missing, create it with the structure below. Complete the password placeholder in both URIs. Percent-encode punctuation if preparing the URIs manually. Keep each URI on one line.

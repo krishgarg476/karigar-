@@ -16,7 +16,7 @@ Assets: 22 illustrative listings, eight video sources, seven browser video and p
 External services: deterministic local adapters, a local recovery outbox, a tested optional message-processor contract and a signed synthetic phone callback.
 
 ## Next action
-Complete the Vercel rollout and verify its public URL. Physical-device and assistive-technology checks for CRE-07 and QA-06 and Hindi copy review remain open. See the [open release gates](FINAL_REMAINING_TASKS.md).
+Physical-device and assistive-technology checks for CRE-07 and QA-06 and Hindi copy review remain open. The Vercel demonstration is available. [Live demonstration](https://karigar-green.vercel.app) · [Open release gates](FINAL_REMAINING_TASKS.md)
 
 ## Evidence log (append per phase)
 
@@ -27,6 +27,7 @@ Complete the Vercel rollout and verify its public URL. Physical-device and assis
 - All 31 data tests passed. An isolated native PostgreSQL 17 fixture also passed migrations, seeding, authentication, bytea media and role checks. The operator secrets and generated fixture passwords are ignored. [Hosted setup](HOSTED_DEMO_SETUP.md)
 - A production-mode Next.js instance connected to Supabase passed public page, catalogue and private media checks in Chrome. Six separate seeded accounts opened their assigned workspaces, respected role and assignment boundaries, and signed out in desktop and emulated mobile sessions.
 - Formatting, lint, typecheck and the production build passed. The isolated Chrome regression recorded 68 passes, zero failures and 40 opt-in or duplicate-viewport skips.
+- Published commit `26b59a2e325f6b6e5e976636e9ba926d00f315f8` on Vercel Hobby from a tracked-only export. The live application reported a ready Supabase connection and ran in Sydney (`syd1`). Live Chrome checks passed for public browsing, all six main demo logins, dashboard access, assignment-scoped media and sign-out. Catalogue WebPs, the hero MP4, workshop audio, GLB and USDZ assets also served successfully. [Live deployment](https://karigar-green.vercel.app)
 
 ### 2026-12-07 · Private GitHub release preparation
 

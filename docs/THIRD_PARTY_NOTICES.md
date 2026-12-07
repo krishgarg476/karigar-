@@ -8,6 +8,7 @@ Retain upstream copyright notices and licence text when distributing the associa
 | React Three Fiber | MIT. Local demand-driven scenes. [React Three Fiber](https://github.com/pmndrs/react-three-fiber/blob/master/LICENSE) |
 | GSAP and ScrollTrigger | GSAP Standard licence as shipped with the installed package. Current scope uses it directly in the local site. [GSAP standard licence](https://gsap.com/standard-license/) |
 | PGlite and PostgreSQL | Retain the package and embedded PostgreSQL notices. [PGlite](https://github.com/electric-sql/pglite) · [PostgreSQL licence](https://www.postgresql.org/about/licence/) |
+| node-postgres | MIT. Server-side PostgreSQL driver for hosted deployments. [node-postgres licence](https://github.com/brianc/node-postgres/blob/master/LICENSE) |
 | Instrument Serif, Manrope, Noto Sans Devanagari and Noto Serif Devanagari | SIL Open Font License 1.1 in the Fontsource packages. Retain authors and reserved font-name conditions where applicable. [Fontsource](https://fontsource.org/) · [OFL](https://openfontlicense.org/) |
 | Natural Earth | Public-domain locator geometry, adapted to a simplified two-region map. [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/) |
 | qrcode and jsQR | Retain the bundled software notices. jsQR is test-only for independent sample decoding. [qrcode](https://github.com/soldair/node-qrcode) · [jsQR](https://github.com/cozmo/jsQR) |

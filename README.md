@@ -2,6 +2,8 @@
 
 Karigar is a story-led Indian craft discovery and marketplace project. The bilingual public preview connects an editorial journal, maker profiles, the illustrative catalogue and local demo accounts. Consult [current status](docs/STATUS.md) for verified work and [the roadmap](docs/01_ROADMAP.md) for the ordered phases. Keep the original sources intact.
 
+The hosted demonstration runs on Vercel and Supabase. [Open the Karigar demonstration](https://karigar-green.vercel.app)
+
 ## Features and architecture
 
 - Browse a cinematic homepage, a craft journal, maker profiles, and 22 illustrative works. Shop links, typed search, and filters share the published catalogue. The 3D gallery, navigable workshop, audio guides, and AR previews have accessible alternatives.
