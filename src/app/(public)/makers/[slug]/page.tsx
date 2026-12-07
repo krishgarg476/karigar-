@@ -63,10 +63,10 @@ export default async function MakerProfile({ params, searchParams }: Props) {
           eyebrow={
             maker.partner
               ? t(
-                  "Official Karigar partner · DEMO",
-                  "आधिकारिक कारीगर साथी · डेमो",
+                  "Illustrative workshop profile",
+                  "आधिकारिक कारीगर साथी · उदाहरण",
                 )
-              : t("Story profile · DEMO", "कहानी की प्रोफ़ाइल · डेमो")
+              : t("Journal profile", "कहानी की प्रोफ़ाइल · उदाहरण")
           }
           title={nameIn(locale, maker.name)}
         >

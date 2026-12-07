@@ -153,7 +153,7 @@ export function WorkspaceFrame({
           <header className="work-heading">
             <div>
               <p className="editorial-kicker">
-                {local(roleLabel[actor.role])} · DEMO
+                {local(roleLabel[actor.role])} · Preview
               </p>
               <h1>{local(title)}</h1>
             </div>

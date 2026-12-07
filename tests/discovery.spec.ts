@@ -176,7 +176,7 @@ test("the planter and woven study show their own illustrations throughout public
       has: page.getByRole("heading", { name: piece.title, exact: true }),
     });
     const image = card.getByRole("img", { name: piece.alt, exact: true });
-    await expect(card.getByText("AI reference")).toBeVisible();
+    await expect(card.getByText("AI reference")).toHaveCount(0);
     await expect(image).toHaveAttribute(
       "src",
       "/assets/images/catalogue/" + piece.slug + "-thumb.webp",
@@ -218,7 +218,7 @@ test("the planter and woven study show their own illustrations throughout public
       "src",
       "/assets/images/catalogue/" + piece.slug + "-thumb.webp",
     );
-    await expect(result.getByText("AI reference")).toBeVisible();
+    await expect(result.getByText("AI reference")).toHaveCount(0);
     await result.click();
     await expect(page).toHaveURL("/shop/" + piece.slug);
     const gallery = page.locator(".piece-gallery");
@@ -235,7 +235,9 @@ test("the planter and woven study show their own illustrations throughout public
         ]),
       )
       .toEqual([1122, 1402]);
-    await expect(gallery.getByText(/DEMO · AI-generated/)).toBeVisible();
+    await expect(
+      gallery.getByText("Illustration", { exact: true }).first(),
+    ).toBeVisible();
     await expect(gallery.getByText("Illustration pending")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -247,8 +249,8 @@ test("the planter and woven study show their own illustrations throughout public
     "alt",
     /नीले और क्रीम रंग/,
   );
-  await expect(page.locator(".piece-gallery figcaption")).toContainText(
-    "एआई-निर्मित",
+  await expect(page.locator(".piece-gallery figcaption").first()).toContainText(
+    "उदाहरण चित्र",
   );
 });
 
@@ -287,11 +289,9 @@ test("all four listing actions guard separate deferred purchase paths", async ({
     await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { name: action })).toBeVisible();
     if (path.startsWith("/commission")) {
-      await expect(
-        page.getByText("DEMO · A work in conversation"),
-      ).toBeVisible();
+      await expect(page.getByText("A work in conversation")).toBeVisible();
     } else {
-      await expect(page.getByText("DEMO · The order atelier")).toBeVisible();
+      await expect(page.getByText("The order atelier")).toBeVisible();
     }
   }
 });
@@ -404,7 +404,7 @@ test("buyer journal actions and an illustrated contribution persist without expo
     .fill("Testing rights from fictional author");
   await page.getByLabel("Private contact lead").fill("TEST-PRIVATE-CONTACT");
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Publish demo story" }).click();
+  await page.getByRole("button", { name: "Publish story" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(
     page.getByText("Maker confirmation pending", { exact: false }),
@@ -413,7 +413,7 @@ test("buyer journal actions and an illustrated contribution persist without expo
     page.getByRole("img", { name: "Fictional woven lines" }),
   ).toBeVisible();
   await expect(
-    page.getByText("DEMO · Image credit: Fictional photograph credit"),
+    page.getByText("Image credit: Fictional photograph credit"),
   ).toBeVisible();
   const catalogue = await request.get("/api/catalogue");
   expect(await catalogue.text()).not.toMatch(

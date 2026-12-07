@@ -19,7 +19,7 @@ const labels = {
     send: "Request recovery",
     invalid: "Check your details and try again.",
     requested:
-      "If there is an account for that address, a reset link is queued in the local DEMO inbox.",
+      "If there is an account for that address, a reset link is queued in the local recovery inbox.",
     completed: "Password updated. Sign in with your new password.",
     passwordHint: "Use 12 to 128 characters.",
     resetInvalid: "This recovery link could not be used. Request a new link.",
@@ -33,7 +33,7 @@ const labels = {
     send: "पासवर्ड वापस पाने का अनुरोध करें",
     invalid: "अपनी जानकारी जाँचें और फिर कोशिश करें।",
     requested:
-      "यदि इस ईमेल पर कोई खाता है, तो लिंक स्थानीय डेमो इनबॉक्स में रखा गया है।",
+      "यदि इस ईमेल पर कोई खाता है, तो लिंक स्थानीय अभ्यास इनबॉक्स में रखा गया है।",
     completed: "पासवर्ड बदल गया। नए पासवर्ड से साइन इन करें।",
     passwordHint: "12 से 128 अक्षर इस्तेमाल करें।",
     resetInvalid: "यह लिंक इस्तेमाल नहीं हो सका। नया लिंक माँगें।",

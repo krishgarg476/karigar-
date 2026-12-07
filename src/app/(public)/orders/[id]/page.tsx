@@ -68,7 +68,7 @@ export default async function OrderPage({
       <TextLink to={workspacePaths[access] + "#commerce-orders"}>
         {t("Orders & requests", "ऑर्डर और अनुरोध")}
       </TextLink>
-      {access !== "coordinator" && (
+      {(access === "buyer" || access === "artisan") && (
         <TextLink to={"/order-messages/" + id}>
           {t("Order conversation", "ऑर्डर बातचीत")}
         </TextLink>
@@ -81,7 +81,7 @@ export default async function OrderPage({
           </TextLink>
         ))}
       <Intro
-        eyebrow={t("DEMO · Order record", "डेमो · ऑर्डर रिकॉर्ड")}
+        eyebrow={t("Order record", "अभ्यास · ऑर्डर रिकॉर्ड")}
         title={nameIn(locale, payload.title)}
       >
         <p>
@@ -213,8 +213,8 @@ export default async function OrderPage({
                         : state === "preparing"
                           ? t("Record packing", "पैकिंग दर्ज करें")
                           : state === "packed"
-                            ? t("Simulate dispatch", "डेमो भेजना दर्ज करें")
-                            : t("Simulate delivery", "डेमो डिलीवरी दर्ज करें")
+                            ? t("Simulate dispatch", "अभ्यास भेजना दर्ज करें")
+                            : t("Simulate delivery", "अभ्यास डिलीवरी दर्ज करें")
                     }
                   />
                 </form>
@@ -293,7 +293,7 @@ export default async function OrderPage({
                             value={change.id}
                           />
                           <p>
-                            {t("Demo adjustment", "डेमो समायोजन")} ·{" "}
+                            {t("Simulated adjustment", "अभ्यास समायोजन")} ·{" "}
                             {priceText(
                               locale,
                               change.payload.quote.total - payload.quote.total,
@@ -408,7 +408,7 @@ export default async function OrderPage({
                 </label>
                 <PendingButton
                   locale={locale}
-                  text={t("Open demo Help case", "डेमो सहायता मामला खोलें")}
+                  text={t("Open Help case", "अभ्यास सहायता मामला खोलें")}
                 />
               </form>
               {support.map((item) => (
@@ -438,7 +438,7 @@ export default async function OrderPage({
                   )}
                 </label>
                 <label className="editorial-field">
-                  {t("Payment simulation", "डेमो भुगतान")}
+                  {t("Payment simulation", "अभ्यास भुगतान")}
                   <select name="scenario">
                     <option value="success">
                       {t("Successful payment", "सफल भुगतान")}
@@ -450,13 +450,13 @@ export default async function OrderPage({
                 </label>
                 <PendingButton
                   locale={locale}
-                  text={t("Simulate payment", "डेमो भुगतान करें")}
+                  text={t("Simulate payment", "अभ्यास भुगतान करें")}
                 />
               </form>
             )}
             {payout && (
               <p>
-                {t("Simulated maker payout", "कारीगर का डेमो भुगतान")} ·{" "}
+                {t("Simulated maker payout", "कारीगर का अभ्यास भुगतान")} ·{" "}
                 {priceText(locale, payout.amount_minor)}
               </p>
             )}
@@ -472,7 +472,7 @@ export default async function OrderPage({
                   <strong>{statusLabel(locale, entry.event)}</strong>
                   {entry.event === "request_channels" && (
                     <small>
-                      {t("Simulated call language", "डेमो कॉल की भाषा")} ·{" "}
+                      {t("Simulated call language", "अभ्यास कॉल की भाषा")} ·{" "}
                       {entry.detail.language === "hi" ? "हिन्दी" : "English"} ·{" "}
                       {record.committed_slot
                         ? t("Capacity was precommitted", "क्षमता पहले से तय थी")
@@ -484,7 +484,7 @@ export default async function OrderPage({
                   )}
                   {entry.event === "dispatched" && (
                     <small>
-                      {t("Demo tracking", "डेमो ट्रैकिंग")} ·{" "}
+                      {t("Simulated tracking", "अभ्यास ट्रैकिंग")} ·{" "}
                       {id.slice(0, 8).toUpperCase()}
                     </small>
                   )}

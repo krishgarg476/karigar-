@@ -123,12 +123,21 @@ export function Caption({
   if (!media) return null;
   const caption =
     locale === "hi" ? (media.caption_hi ?? media.caption) : media.caption;
+  const suppliedCredit = caption?.match(
+    /^(?:DEMO · |डेमो · )?(?:Image credit: |तस्वीर का श्रेय: )(.+)$/u,
+  )?.[1];
   return (
     <figcaption>
-      {caption ??
-        (media.asset_path
-          ? t("DEMO · AI illustration", "डेमो · एआई उदाहरण")
-          : t("DEMO · Illustrative image", "डेमो · उदाहरण चित्र"))}
+      {suppliedCredit
+        ? t("Image credit: ", "तस्वीर का श्रेय: ") + suppliedCredit
+        : media.slug === "bowl-shape-reference"
+          ? t(
+              "Illustration of bowl profiles. The offer describes a single fictional bowl.",
+              "कटोरों के आकार का चित्रण। इस पेशकश में एक काल्पनिक कटोरा है।",
+            )
+          : media.illustrative
+            ? t("Illustration", "उदाहरण चित्र")
+            : caption}
     </figcaption>
   );
 }
@@ -179,11 +188,6 @@ export function ListingCard({
             <div className="listing-alternate" aria-hidden="true">
               <MediaPhoto media={alternate} locale={locale} missing="" />
             </div>
-          )}
-          {media && (
-            <span className="photo-credit">
-              {t("AI reference", "एआई संदर्भ")}
-            </span>
           )}
         </figure>
         <p className="editorial-kicker">
@@ -288,9 +292,22 @@ export function MakerCard({
   locale: Locale;
 }) {
   const t = translate(locale);
-  const media = catalogue.media.find(
+  const portrait = catalogue.media.find(
     (image) => image.maker_slug === maker.slug,
   );
+  const artwork = catalogue.listings.find(
+    (item) => item.maker_slug === maker.slug,
+  );
+  const story = catalogue.stories.find(
+    (item) => item.maker_slug === maker.slug,
+  );
+  const media =
+    portrait ??
+    catalogue.media.find((image) =>
+      artwork
+        ? image.piece_slug === artwork.piece_slug
+        : Boolean(story && image.story_slug === story.slug),
+    );
   const crafts = maker.crafts
     .map((slug) => catalogue.crafts.find((craft) => craft.slug === slug)?.name)
     .filter((name): name is string => Boolean(name))
@@ -311,7 +328,13 @@ export function MakerCard({
                 : t("Story-only profile", "सिर्फ़ कहानी वाला प्रोफ़ाइल")
             }
           />
-          <Caption media={media} locale={locale} />
+          <figcaption>
+            {portrait
+              ? t("Workshop illustration", "कार्यशाला का चित्र")
+              : artwork
+                ? t("From the maker’s work", "कारीगर की कृतियों से")
+                : t("From the journal", "पत्रिका से")}
+          </figcaption>
         </figure>
         <p className="editorial-kicker">
           {[nameIn(locale, maker.region), ...crafts].join(" · ")}

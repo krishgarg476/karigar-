@@ -8,8 +8,8 @@ type Detail = NonNullable<Awaited<ReturnType<typeof commissionDetail>>>;
 const charges = [
   ["artwork", "Artwork price", "कृति की कीमत"],
   ["service", "Karigar services", "कारीगर सेवा"],
-  ["shipping", "Simulated shipping", "डेमो भेजने का शुल्क"],
-  ["total", "Total · DEMO", "कुल · डेमो"],
+  ["shipping", "Simulated shipping", "अभ्यास भेजने का शुल्क"],
+  ["total", "Simulated total", "कुल · अभ्यास"],
   ["advance", "Advance due", "अग्रिम"],
   [
     "materialsAdvance",
@@ -96,7 +96,7 @@ function ProposalSpec({
       <p className="results-note">
         {t(
           "Any physical reference fee is a separate service. All amounts on this card are simulated.",
-          "भौतिक संदर्भ शुल्क अलग सेवा है। इस कार्ड की सभी रकम डेमो हैं।",
+          "भौतिक संदर्भ शुल्क अलग सेवा है। इस कार्ड की सभी रकम अभ्यास हैं।",
         )}
       </p>
     </div>
@@ -254,7 +254,7 @@ export function ProposalPanel({
                 id={project.id}
                 type="advance"
                 locale={locale}
-                label={t("Simulate advance payment", "अग्रिम का डेमो भुगतान करें")}
+                label={t("Simulate advance payment", "अग्रिम का अभ्यास भुगतान करें")}
               >
                 <input type="hidden" name="version" value={item.version} />
                 <Confirm>

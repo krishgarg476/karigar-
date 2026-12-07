@@ -11,7 +11,7 @@ test("DAT-03 accepts a pending local recovery link exactly once", async ({
   await page.goto("/recover");
   await page.getByLabel("Email").fill("unknown-recovery@karigar.test");
   await page.getByRole("button", { name: "Request recovery" }).click();
-  await expect(page.getByRole("status")).toContainText("local DEMO inbox");
+  await expect(page.getByRole("status")).toContainText("local recovery inbox");
   await page.goto(path!);
   await page
     .getByLabel("Password", { exact: true })
@@ -106,7 +106,7 @@ for (const [role, path, heading] of [
       }
       if (role === "admin")
         await expect(
-          page.getByText("River Loom", { exact: true }),
+          page.getByText("River Loom", { exact: true }).first(),
         ).toBeVisible();
       if (role === "buyer")
         await expect(page.getByText("A window of cloth")).toBeVisible();

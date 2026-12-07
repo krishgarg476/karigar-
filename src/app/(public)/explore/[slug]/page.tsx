@@ -96,7 +96,9 @@ export default async function Story({ params, searchParams }: Props) {
           {story.maker_confirmed
             ? t("Maker confirmed", "कारीगर ने पुष्टि की है")
             : t("Maker confirmation pending", "कारीगर की पुष्टि बाकी है")}
-          {story.illustrative && <> · {t("DEMO story", "डेमो कहानी")}</>}
+          {story.illustrative && (
+            <> · {t("Illustrated study", "चित्रित अध्ययन")}</>
+          )}
         </p>
       </Intro>
       <nav
@@ -112,8 +114,8 @@ export default async function Story({ params, searchParams }: Props) {
       {feedback === "published" && (
         <p role="status" className="access-feedback">
           {t(
-            "Your story is published in this local demo.",
-            "आपकी कहानी इस स्थानीय डेमो में प्रकाशित हो गई है।",
+            "Your story is published in this local preview.",
+            "आपकी कहानी इस स्थानीय अभ्यास में प्रकाशित हो गई है।",
           )}
         </p>
       )}

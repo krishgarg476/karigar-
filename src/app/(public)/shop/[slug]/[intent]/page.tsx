@@ -89,7 +89,7 @@ export default async function Purchase({
         </aside>
         <div className="commerce-flow">
           <Intro
-            eyebrow={t("DEMO · The order atelier", "डेमो · ऑर्डर कार्यशाला")}
+            eyebrow={t("The order atelier", "अभ्यास · ऑर्डर कार्यशाला")}
             title={
               reviewing
                 ? t("Review configuration", "कॉन्फ़िगरेशन की समीक्षा करें")
@@ -118,8 +118,8 @@ export default async function Purchase({
               <h2>{t("Currently unavailable", "अभी उपलब्ध नहीं")}</h2>
               <p>
                 {t(
-                  "This piece is held for another request or has sold in the demo. Once a hold ends, you can check again.",
-                  "कृति किसी और के लिए आरक्षित है या डेमो में बिक गई है। आरक्षण समाप्त होने पर फिर देखें।",
+                  "This piece is held for another request or has been reserved through the preview. Once a hold ends, you can check again.",
+                  "कृति किसी और के लिए आरक्षित है या अभ्यास में बिक गई है। आरक्षण समाप्त होने पर फिर देखें।",
                 )}
               </p>
               <TextLink to={route}>
@@ -156,8 +156,8 @@ export default async function Purchase({
                   <p>{item.condition_note}</p>
                   <p>
                     {t(
-                      "Estimated dispatch is 2–4 demo days after payment.",
-                      "भुगतान के बाद भेजने का अनुमान 2–4 डेमो दिन है।",
+                      "Estimated dispatch is 2–4 days in the simulated timeline after payment.",
+                      "भुगतान के बाद भेजने का अनुमान 2–4 अभ्यास दिन है।",
                     )}
                   </p>
                   <p>
@@ -169,8 +169,8 @@ export default async function Purchase({
               {intent === "request" && (
                 <p>
                   {t(
-                    "The maker holds the finished piece. They have 24 demo hours to confirm availability. After confirmation you have 24 demo hours to pay. Dispatch follows collection and packing.",
-                    "तैयार कृति कारीगर के पास है। पुष्टि के लिए 24 डेमो घंटे हैं। भुगतान का निमंत्रण पुष्टि के बाद आएगा।",
+                    "The maker holds the finished piece. They have 24 hours in the simulated timeline to confirm availability. After confirmation you have 24 hours in the simulated timeline to pay. Dispatch follows collection and packing.",
+                    "तैयार कृति कारीगर के पास है। पुष्टि के लिए 24 अभ्यास घंटे हैं। भुगतान का निमंत्रण पुष्टि के बाद आएगा।",
                   )}
                 </p>
               )}
@@ -184,7 +184,7 @@ export default async function Purchase({
                   <p>
                     {t(
                       "Your written request and a simulated call go to the maker. Payment follows capacity confirmation or an explicitly committed slot.",
-                      "लिखित अनुरोध और डेमो कॉल कारीगर को जाते हैं। क्षमता की पुष्टि या पहले से तय स्लॉट के बाद भुगतान करें।",
+                      "लिखित अनुरोध और अभ्यास कॉल कारीगर को जाते हैं। क्षमता की पुष्टि या पहले से तय स्लॉट के बाद भुगतान करें।",
                     )}
                   </p>
                   <TextLink to={route}>
@@ -228,8 +228,8 @@ export default async function Purchase({
                 <label className="commerce-check">
                   <input type="checkbox" name="reviewed" required />
                   {t(
-                    "I’ve reviewed this specification and the demo charges.",
-                    "मैंने विवरण और डेमो शुल्क देख लिए हैं।",
+                    "I’ve reviewed this specification and the simulated charges.",
+                    "मैंने विवरण और अभ्यास शुल्क देख लिए हैं।",
                   )}
                 </label>
                 <PendingButton

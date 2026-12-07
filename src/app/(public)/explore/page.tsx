@@ -126,24 +126,38 @@ export default async function Explore({ searchParams }: QueryProps) {
       </form>
       <h2 className="sr-only">{t("Journal stories", "पत्रिका की कहानियाँ")}</h2>
       {lead ? (
-        <div className="journal-index">
-          <div className="journal-lead">
-            <StoryCard story={lead} catalogue={catalogue} locale={locale} />
+        <>
+          <div className="journal-index">
+            <div className="journal-lead">
+              <StoryCard story={lead} catalogue={catalogue} locale={locale} />
+            </div>
+            {remaining.length > 0 && (
+              <div className="journal-side">
+                {remaining.slice(0, 2).map((story) => (
+                  <StoryCard
+                    key={story.slug}
+                    story={story}
+                    catalogue={catalogue}
+                    locale={locale}
+                    compact
+                  />
+                ))}
+              </div>
+            )}
           </div>
-          {remaining.length > 0 && (
-            <div className="journal-side">
-              {remaining.map((story) => (
+          {remaining.length > 2 && (
+            <div className="journal-grid journal-continuation">
+              {remaining.slice(2).map((story) => (
                 <StoryCard
                   key={story.slug}
                   story={story}
                   catalogue={catalogue}
                   locale={locale}
-                  compact
                 />
               ))}
             </div>
           )}
-        </div>
+        </>
       ) : (
         <p className="editorial-empty">
           {t(

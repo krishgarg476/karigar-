@@ -61,10 +61,7 @@ export default async function Commission({ searchParams }: QueryProps) {
         </aside>
         <div>
           <Intro
-            eyebrow={t(
-              "DEMO · A work in conversation",
-              "डेमो · बातचीत से बनती कृति",
-            )}
+            eyebrow={t("A work in conversation", "अभ्यास · बातचीत से बनती कृति")}
             title={t("Enquire about commission", "कमीशन के बारे में पूछें")}
           >
             <p>
@@ -191,8 +188,8 @@ export default async function Commission({ searchParams }: QueryProps) {
                   </option>
                   <option value="physical">
                     {t(
-                      "Coordinator print delivery · DEMO",
-                      "समन्वयक द्वारा प्रिंट डिलीवरी · डेमो",
+                      "Simulated coordinator print delivery",
+                      "समन्वयक द्वारा प्रिंट डिलीवरी · अभ्यास",
                     )}{" "}
                     · {priceText(locale, visualBriefFee)}
                   </option>
@@ -200,8 +197,8 @@ export default async function Commission({ searchParams }: QueryProps) {
               </label>
               <p className="results-note">
                 {t(
-                  "Print preparation and delivery have a separate demo fee. After successful delivery it applies even if the commission ends. Failed delivery returns the fee.",
-                  "प्रिंट और डिलीवरी का अलग डेमो शुल्क है। सफल डिलीवरी के बाद कमीशन रुकने पर भी शुल्क लागू है। डिलीवरी असफल होने पर शुल्क लौटेगा।",
+                  "Print preparation and delivery have a separate simulated fee. After successful delivery it applies even if the commission ends. Failed delivery returns the fee.",
+                  "प्रिंट और डिलीवरी का अलग अभ्यास शुल्क है। सफल डिलीवरी के बाद कमीशन रुकने पर भी शुल्क लागू है। डिलीवरी असफल होने पर शुल्क लौटेगा।",
                 )}
               </p>
             </fieldset>

@@ -62,7 +62,7 @@ export default async function Makers({ searchParams }: QueryProps) {
       {!q && featured.length > 0 && (
         <section className="editorial-subsection">
           <h2>{t("Featured makers", "चुने हुए कारीगर")}</h2>
-          <div className="makers-grid">
+          <div className="makers-grid makers-featured">
             {featured.map((maker) => (
               <MakerCard
                 key={maker.slug}

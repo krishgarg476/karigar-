@@ -131,7 +131,7 @@ export function PrintInspection({
           {inspect && <div style={{ width: zoom + "%" }}>{detail}</div>}
         </div>
         <p className="creative-status">
-          {t("AI illustration · DEMO", "एआई चित्र · डेमो")}
+          {t("Illustration", "उदाहरण चित्र")}
           {dimensions && " · " + dimensions}
         </p>
       </dialog>

@@ -168,7 +168,7 @@ export default async function MakerOperations({
           >
             <label>
               <input type="checkbox" name="confirm" required /> I choose to sell
-              through Karigar’s demo marketplace.
+              through the Karigar preview.
             </label>
             <button className="work-button">
               Confirm selling participation
@@ -277,7 +277,7 @@ export default async function MakerOperations({
                 <input name="missed" type="checkbox" /> Simulate missed call
               </label>
               <button className="work-button">
-                Record demo phone assistance
+                Record simulated phone assistance
               </button>
             </form>
           </Drawer>
@@ -292,7 +292,7 @@ export default async function MakerOperations({
                 </Field>
                 <p>
                   The artisan sets their password through account recovery using
-                  the demo inbox.
+                  the local recovery inbox.
                 </p>
                 <button className="work-button">Create Studio account</button>
               </form>

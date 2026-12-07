@@ -48,12 +48,11 @@ export function FilmStudies({ locale }: { locale: Locale }) {
       <div className="film-grid">
         {studies.map(({ clip, label, description }) => (
           <figure key={clip}>
-            <AtelierFilm clip={clip} locale={locale} title={label[i]} />
+            <AtelierFilm clip={clip} />
             <figcaption>
               <strong>{label[i]}</strong>
               <br />
-              {description[i]}{" "}
-              <small>{["AI film · DEMO", "एआई फ़िल्म · डेमो"][i]}</small>
+              {description[i]}
             </figcaption>
           </figure>
         ))}
@@ -68,17 +67,8 @@ export function MaterialFilms({ locale }: { locale: Locale }) {
     <div className="material-films">
       {surfaces.map(({ clip, label }) => (
         <figure key={clip}>
-          <AtelierFilm
-            clip={clip}
-            locale={locale}
-            title={label[i]}
-            ambient
-            widescreenOnly
-          />
-          <figcaption>
-            {label[i]}{" "}
-            <small>{["AI material study", "एआई सामग्री अध्ययन"][i]}</small>
-          </figcaption>
+          <AtelierFilm clip={clip} scrub />
+          <figcaption>{label[i]}</figcaption>
         </figure>
       ))}
     </div>

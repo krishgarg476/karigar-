@@ -23,7 +23,7 @@ export default async function Contribute({ searchParams }: QueryProps) {
     <section className="site-width collection-page contribution-page">
       <div className="contribution-intro">
         <Intro
-          eyebrow={t("Community journal · DEMO", "समुदाय की पत्रिका · डेमो")}
+          eyebrow={t("Community journal", "समुदाय की पत्रिका · अभ्यास")}
           title={t("Contribute a story", "कहानी साझा करें")}
         >
           <p>
@@ -182,13 +182,13 @@ export default async function Contribute({ searchParams }: QueryProps) {
           <input type="checkbox" name="consent" required />
           <span>
             {t(
-              "Publish my story, display name and any permitted photo in this local demo.",
-              "इस स्थानीय डेमो में मेरी कहानी, प्रदर्शन नाम और अनुमति वाली तस्वीर प्रकाशित करें।",
+              "Publish my story, display name and any permitted photo in this local preview.",
+              "इस स्थानीय अभ्यास में मेरी कहानी, प्रदर्शन नाम और अनुमति वाली तस्वीर प्रकाशित करें।",
             )}
           </span>
         </label>
         <button className="button-link">
-          {t("Publish demo story", "डेमो कहानी प्रकाशित करें")}
+          {t("Publish story", "अभ्यास कहानी प्रकाशित करें")}
         </button>
       </form>
     </section>

@@ -1138,3 +1138,58 @@
     pointer-events: none;
   }
 }
+.journal-continuation {
+  margin-block-start: clamp(1.7rem, 4vw, 4rem);
+  padding-block-start: clamp(1.7rem, 3vw, 3rem);
+  border-block-start: 1px solid var(--rule);
+}
+.makers-page .makers-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.3rem, 3vw, 2.8rem);
+  max-inline-size: none;
+}
+.makers-page .makers-featured {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-inline-size: 57rem;
+}
+.makers-page .maker-photo[data-reference="true"] {
+  max-inline-size: none;
+}
+.makers-page .maker-photo img,
+.makers-page .maker-photo .photo-placeholder {
+  aspect-ratio: 4/4.65;
+  width: 100%;
+  object-fit: cover;
+}
+.makers-page .maker-photo figcaption {
+  min-height: 2rem;
+}
+.makers-page .editorial-kicker {
+  min-height: 2em;
+}
+.material-films {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.atelier-film[data-scroll-film="true"] video {
+  opacity: 0;
+}
+.atelier-film[data-scroll-film="true"][data-seen="true"] video {
+  opacity: 1;
+}
+.film-motion-toggle {
+  min-height: 44px;
+}
+@media (max-width: 760px) {
+  .makers-page .makers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .makers-page .editorial-kicker {
+    min-height: 3.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-motion-toggle {
+    display: none;
+  }
+}

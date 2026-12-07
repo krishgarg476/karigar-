@@ -66,7 +66,7 @@ test("Commerce: store checkout release, payment, admin fulfilment and Buyer Help
     .getByRole("button", { name: "Simulate payment", exact: true })
     .click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
-    "demo payment was declined",
+    "simulated payment was declined",
   );
   await page.goto("/shop/low-clay-bowl/checkout");
   await reviewed(page, "Reserve for checkout");
@@ -76,7 +76,9 @@ test("Commerce: store checkout release, payment, admin fulfilment and Buyer Help
   await login(admin, "admin");
   await admin.goto("/admin");
   await expect(
-    admin.getByRole("link", { name: /Low clay bowl.*Demo payment accepted/ }),
+    admin.getByRole("link", {
+      name: /Low clay bowl.*Simulated payment accepted/,
+    }),
   ).toBeVisible();
   await admin.goto(order);
   for (const button of [
@@ -95,7 +97,7 @@ test("Commerce: store checkout release, payment, admin fulfilment and Buyer Help
   await page
     .getByLabel("Describe the issue")
     .fill("Fictional browser test case");
-  await page.getByRole("button", { name: "Open demo Help case" }).click();
+  await page.getByRole("button", { name: "Open Help case" }).click();
   await expect(page.getByText(/Case recorded/)).toBeVisible();
   await expect(page.getByText(/Simulated maker payout/)).toHaveCount(0);
   await page.goto("/buyer");

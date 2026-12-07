@@ -35,23 +35,52 @@ test("cinematic home preserves readable chapters while playing at most one film"
     await expect(clay.locator('[data-clay-caption="3"]')).toBeVisible();
   }
   await expect(hero).toHaveJSProperty("paused", true);
-  const loom = page.getByRole("button", { name: "Play · Across the warp" });
-  await loom.click();
+  const loom = page.locator(".film-grid figure:nth-child(1) video");
+  await loom.scrollIntoViewIfNeeded();
   await expect(
-    page.getByRole("button", { name: "Pause · Across the warp" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Play · Lift the block" }).click();
-  await expect(
-    page.getByRole("button", { name: "Pause · Lift the block" }),
-  ).toBeVisible();
-  expect(
-    await page
-      .locator("video")
-      .evaluateAll(
-        (videos: HTMLVideoElement[]) =>
-          videos.filter((video) => !video.paused).length,
-      ),
-  ).toBe(1);
+    page.getByRole("button", { name: /Play film|Pause film/ }),
+  ).toHaveCount(0);
+  if (reduced) await expect(loom).not.toHaveAttribute("src");
+  else {
+    await expect
+      .poll(() => loom.evaluate((video: HTMLVideoElement) => video.currentTime))
+      .toBeGreaterThan(0.1);
+    expect(
+      await page
+        .locator("video")
+        .evaluateAll(
+          (videos: HTMLVideoElement[]) =>
+            videos.filter((video) => !video.paused).length,
+        ),
+    ).toBe(1);
+    const material = page.locator(".material-films");
+    await material.scrollIntoViewIfNeeded();
+    const fractions = () =>
+      material
+        .locator("video")
+        .evaluateAll((videos: HTMLVideoElement[]) =>
+          videos.map((video) => video.currentTime / video.duration),
+        );
+    await expect
+      .poll(async () =>
+        (await fractions()).every((value) => value > 0 && value < 1),
+      )
+      .toBe(true);
+    await expect
+      .poll(async () => {
+        const [a, b] = await fractions();
+        return Math.abs(a - b);
+      })
+      .toBeLessThan(0.05);
+    await page.locator("#arrival").scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => loom.evaluate((video: HTMLVideoElement) => video.currentTime))
+      .toBeLessThan(0.1);
+    await loom.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => loom.evaluate((video: HTMLVideoElement) => video.currentTime))
+      .toBeGreaterThan(0.1);
+  }
   await page.locator("#closing").scrollIntoViewIfNeeded();
   const closing = page.locator("#closing video");
   if (reduced) await expect(closing).not.toHaveAttribute("src");

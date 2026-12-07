@@ -22,7 +22,7 @@ export function LanguageRelay({ locale }: { locale: Locale }) {
       </li>
       <li>
         <strong>
-          {t("Simulated readout · Hindi", "सुनाया गया डेमो संदेश · हिंदी")}
+          {t("Simulated readout · Hindi", "सुनाया गया अभ्यास संदेश · हिंदी")}
         </strong>
         <svg
           className="relay-wave"

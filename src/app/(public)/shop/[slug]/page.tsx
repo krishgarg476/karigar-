@@ -117,10 +117,10 @@ export default async function Artwork({
     store: t(
       item.demo_stock_available
         ? "A single finished piece in simulated Karigar custody. Checkout would reserve it before payment."
-        : "This demo piece is currently unavailable.",
+        : "This piece is currently unavailable.",
       item.demo_stock_available
-        ? "एक तैयार कृति डेमो में कारीगर स्टोर के पास है। भुगतान से पहले इसे आरक्षित किया जाएगा।"
-        : "यह डेमो कृति अभी उपलब्ध नहीं है।",
+        ? "एक तैयार कृति अभ्यास में कारीगर स्टोर के पास है। भुगतान से पहले इसे आरक्षित किया जाएगा।"
+        : "यह अभ्यास कृति अभी उपलब्ध नहीं है।",
     ),
     artisan: t(
       "A finished piece held by the artisan. Availability needs confirmation before payment.",
@@ -221,7 +221,10 @@ export default async function Artwork({
           </p>
           <p className="piece-price">{priceText(locale, item.price_minor)}</p>
           <p className="results-note">
-            {t("DEMO offer · Fictional work", "डेमो ऑफ़र · काल्पनिक कृति")}
+            {t(
+              "Illustrative work · Simulated purchase",
+              "उदाहरण कृति · अभ्यास खरीदारी",
+            )}
           </p>
           <p>{purchaseNotes[item.type]}</p>
           {actor?.role === "buyer" && (
@@ -343,7 +346,7 @@ export default async function Artwork({
           <p>
             {t(
               "Charges, dispatch estimates and any applicable terms will be shown before a future commitment. Delivery, custody and payment are simulated in this project.",
-              "भविष्य में किसी प्रतिबद्धता से पहले शुल्क, भेजने का अनुमान और लागू शर्तें दिखाई जाएँगी। इस परियोजना में डिलीवरी, वस्तु की अभिरक्षा और भुगतान डेमो हैं।",
+              "भविष्य में किसी प्रतिबद्धता से पहले शुल्क, भेजने का अनुमान और लागू शर्तें दिखाई जाएँगी। इस परियोजना में डिलीवरी, वस्तु की अभिरक्षा और भुगतान अभ्यास हैं।",
             )}
           </p>
           <TextLink to="/help">

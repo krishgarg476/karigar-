@@ -9,7 +9,9 @@ test("anonymous visitors can navigate the public shell", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Every piece begins with a pair of hands.",
   );
-  await expect(page.getByText("DEMO • Project preview")).toBeVisible();
+  await expect(
+    page.getByText("Project preview · Illustrative collection"),
+  ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

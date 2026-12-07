@@ -23,13 +23,13 @@ export default async function HelpCases() {
   return (
     <section className="site-width collection-page pending-page">
       <Intro
-        eyebrow={t("DEMO · Buyer support", "डेमो · खरीदार सहायता")}
+        eyebrow={t("Buyer support", "अभ्यास · खरीदार सहायता")}
         title={t("Buyer Help Centre", "खरीदार सहायता केंद्र")}
       >
         <p>
           {t(
-            "Choose an order or commission to open a demonstration case. Public Help has answers about the current demo.",
-            "डेमो मामला खोलने के लिए ऑर्डर या कमीशन चुनें। मौजूदा डेमो के बारे में सार्वजनिक मदद देखें।",
+            "Choose an order or commission to open a support case. Public Help explains how the preview works.",
+            "अभ्यास मामला खोलने के लिए ऑर्डर या कमीशन चुनें। मौजूदा अभ्यास के बारे में सार्वजनिक मदद देखें।",
           )}
         </p>
       </Intro>
@@ -46,8 +46,8 @@ export default async function HelpCases() {
       ) : (
         <p>
           {t(
-            "You don’t have a paid demo order yet.",
-            "अभी कोई भुगतान किया हुआ डेमो ऑर्डर नहीं है।",
+            "You don’t have a order with a simulated payment yet.",
+            "अभी कोई भुगतान किया हुआ अभ्यास ऑर्डर नहीं है।",
           )}
         </p>
       )}

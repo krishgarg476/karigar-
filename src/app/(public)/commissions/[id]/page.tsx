@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { CommissionSync } from "@/components/commission/commission-sync";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { CommissionChat } from "@/components/commission/chat";
@@ -68,7 +70,7 @@ export default async function CommissionProject({
       {project.route === "physical" && (
         <p>
           {t("Separate visual-brief fee", "दृश्य ब्रीफ़ का अलग शुल्क")} ·{" "}
-          {priceText(locale, project.fee_minor)} · DEMO
+          {priceText(locale, project.fee_minor)} · Preview
         </p>
       )}
       {assets.length && showAssets ? (
@@ -161,7 +163,7 @@ export default async function CommissionProject({
         <p>
           {t(
             "Use the buyer-approved images and notes above. Record the simulated handoff and ask the maker to confirm review in their project.",
-            "ऊपर के मंज़ूर चित्र और नोट इस्तेमाल करें। डेमो हस्तांतरण दर्ज करें और कारीगर से समीक्षा की पुष्टि कराएँ।",
+            "ऊपर के मंज़ूर चित्र और नोट इस्तेमाल करें। अभ्यास हस्तांतरण दर्ज करें और कारीगर से समीक्षा की पुष्टि कराएँ।",
           )}
         </p>
         <Operation
@@ -171,7 +173,7 @@ export default async function CommissionProject({
           label={
             project.delivery_state === "queued"
               ? t("Mark pack prepared", "पैक तैयार दर्ज करें")
-              : t("Record simulated delivery", "डेमो डिलीवरी दर्ज करें")
+              : t("Record simulated delivery", "अभ्यास डिलीवरी दर्ज करें")
           }
         >
           <label className="editorial-field">
@@ -214,8 +216,7 @@ export default async function CommissionProject({
             {t("Commissions", "कमीशन")}
           </TextLink>
           <p className="editorial-kicker">
-            {t("DEMO · Commission", "डेमो · कमीशन")} /{" "}
-            {id.slice(0, 8).toUpperCase()}
+            {t("Commission", "अभ्यास · कमीशन")} / {id.slice(0, 8).toUpperCase()}
           </p>
           <h1>
             {draft
@@ -274,8 +275,8 @@ export default async function CommissionProject({
             {project.route === "physical" && (
               <p>
                 {t(
-                  "The demo print fee covers preparation and delivery. Successful delivery keeps the fee even if no commission follows. Failed delivery refunds it.",
-                  "डेमो प्रिंट शुल्क में तैयारी और डिलीवरी हैं। सफल डिलीवरी पर कमीशन न होने के बाद भी शुल्क रहेगा। असफलता पर शुल्क लौटेगा।",
+                  "The simulated print fee covers preparation and delivery. Successful delivery keeps the fee even if no commission follows. Failed delivery refunds it.",
+                  "अभ्यास प्रिंट शुल्क में तैयारी और डिलीवरी हैं। सफल डिलीवरी पर कमीशन न होने के बाद भी शुल्क रहेगा। असफलता पर शुल्क लौटेगा।",
                 )}
               </p>
             )}
@@ -285,7 +286,7 @@ export default async function CommissionProject({
               locale={locale}
               label={
                 project.route === "physical"
-                  ? t("Simulate fee and send brief", "शुल्क का डेमो देकर ब्रीफ़ भेजें")
+                  ? t("Simulate fee and send brief", "शुल्क का अभ्यास देकर ब्रीफ़ भेजें")
                   : t("Send reviewed brief", "समीक्षित ब्रीफ़ भेजें")
               }
             >
@@ -336,12 +337,27 @@ export default async function CommissionProject({
                 />
               </div>
             )}
-            <CommissionChat
-              project={project}
-              messages={data.messages}
-              locale={locale}
-              viewer={actor.id}
-            />
+            {(buyer || maker) && (
+              <>
+                <Link
+                  className="editorial-link"
+                  href={workspacePaths[actor.role] + "/messages"}
+                >
+                  ← Messages
+                </Link>
+                <CommissionSync
+                  id={id}
+                  latest={data.messages.at(-1)?.id}
+                  event={events.at(-1)?.id?.toString()}
+                />
+                <CommissionChat
+                  project={project}
+                  messages={data.messages}
+                  locale={locale}
+                  viewer={actor.id}
+                />
+              </>
+            )}
             <ProposalPanel data={data} locale={locale} />
           </div>
           <aside className="commission-side">
@@ -431,8 +447,8 @@ export default async function CommissionProject({
                       project.status === "making"
                         ? t("Mark ready", "तैयार दर्ज करें")
                         : project.status === "ready"
-                          ? t("Simulate dispatch", "डेमो डिस्पैच दर्ज करें")
-                          : t("Simulate delivery", "डेमो डिलीवरी दर्ज करें")
+                          ? t("Simulate dispatch", "अभ्यास डिस्पैच दर्ज करें")
+                          : t("Simulate delivery", "अभ्यास डिलीवरी दर्ज करें")
                     }
                   >
                     <input type="hidden" name="from" value={project.status} />
@@ -465,7 +481,7 @@ export default async function CommissionProject({
                 id={id}
                 type="help"
                 locale={locale}
-                label={t("Open demo Help request", "डेमो सहायता अनुरोध खोलें")}
+                label={t("Open Help request", "अभ्यास सहायता अनुरोध खोलें")}
                 quiet
               >
                 <label className="editorial-field">

@@ -1,13 +1,11 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { audit } from "./database.ts";
-import {
-  activeRole,
-  calendarDate,
-  fieldEvent,
-  useful,
-  uuid,
-} from "./operations.ts";
+import { activeRole, calendarDate, fieldEvent, useful } from "./operations.ts";
 import { channels } from "./maker-operations.ts";
+import {
+  isMessageLanguage,
+  type MessageLanguage,
+} from "../../lib/message-language.ts";
 
 export async function accountSettings(db: PGlite, id: string) {
   return (
@@ -16,13 +14,14 @@ export async function accountSettings(db: PGlite, id: string) {
       display_name: string;
       mobile: string | null;
       locale: "en" | "hi";
+      communication_language: MessageLanguage | null;
       maker_slug: string | null;
       phone: string | null;
       language: string | null;
       channel: string | null;
     }>(
       `
-    SELECT a.email,a.display_name,a.mobile,a.locale,m.slug AS maker_slug,p.phone,p.language,p.channel
+    SELECT a.email,a.display_name,a.mobile,a.locale,a.communication_language,m.slug AS maker_slug,p.phone,p.language,p.channel
     FROM karigar.accounts a LEFT JOIN karigar.makers m ON m.account_id=a.id
     LEFT JOIN karigar.maker_private p ON p.maker_slug=m.slug WHERE a.id=$1 AND NOT a.disabled`,
       [id],
@@ -40,6 +39,7 @@ export async function updateSettings(
     channel: string;
     language: string;
     phone: string;
+    messageLanguage?: string;
   },
 ) {
   if (
@@ -53,14 +53,26 @@ export async function updateSettings(
     const role = await activeRole(tx, id);
     if (!role) return false;
     if (
+      input.messageLanguage &&
+      (!isMessageLanguage(input.messageLanguage) ||
+        !["buyer", "artisan"].includes(role))
+    )
+      return false;
+    if (
       role === "artisan" &&
       (!channels.some((v) => v === input.channel) ||
         !["en", "hi"].includes(input.language))
     )
       return false;
     await tx.query(
-      "UPDATE karigar.accounts SET display_name=$2,mobile=$3,locale=$4 WHERE id=$1",
-      [id, input.name, input.mobile || null, input.locale],
+      "UPDATE karigar.accounts SET display_name=$2,mobile=$3,locale=$4,communication_language=COALESCE($5,communication_language) WHERE id=$1",
+      [
+        id,
+        input.name,
+        input.mobile || null,
+        input.locale,
+        input.messageLanguage || null,
+      ],
     );
     if (role === "artisan")
       await tx.query(
@@ -132,65 +144,7 @@ export async function contributions(db: PGlite, actor: string) {
   ).rows;
 }
 
-const orderParticipants = `FROM karigar.orders o JOIN karigar.makers m ON m.slug=o.maker_slug
-    JOIN karigar.accounts a ON a.id=$1 AND NOT a.disabled WHERE o.id=$2 AND
-    (a.role='buyer' AND o.buyer_id=a.id OR a.role='artisan' AND m.account_id=a.id OR a.role='admin')`;
-
-export async function orderConversation(
-  db: PGlite,
-  actor: string,
-  order: string,
-) {
-  if (!uuid.test(order)) return null;
-  return db.transaction(async (tx) => {
-    const record = (
-      await tx.query<{ id: string; role: string; title: string }>(
-        `SELECT o.id,a.role,
-      (SELECT payload->>'title' FROM karigar.order_snapshots s WHERE s.order_id=o.id AND revision=1) AS title ${orderParticipants}`,
-        [actor, order],
-      )
-    ).rows[0];
-    if (!record) return null;
-    const messages = (
-      await tx.query<{
-        id: string;
-        author: string;
-        body: string;
-        created_at: Date;
-      }>(
-        `
-      SELECT p.id,a.display_name AS author,p.body,p.created_at FROM karigar.order_messages p
-      JOIN karigar.accounts a ON a.id=p.actor_id WHERE p.order_id=$1 ORDER BY p.id`,
-        [order],
-      )
-    ).rows;
-    return { record, messages };
-  });
-}
-
-export async function sendOrderMessage(
-  db: PGlite,
-  actor: string,
-  order: string,
-  body: string,
-) {
-  if (!uuid.test(order) || !useful(body)) return false;
-  return db.transaction(async (tx) => {
-    const access = (
-      await tx.query<{ role: string }>(`SELECT a.role ${orderParticipants}`, [
-        actor,
-        order,
-      ])
-    ).rows[0];
-    if (!access || !["buyer", "artisan"].includes(access.role)) return false;
-    await tx.query(
-      "INSERT INTO karigar.order_messages(order_id,actor_id,body) VALUES ($1,$2,$3)",
-      [order, actor, body],
-    );
-    await audit(tx, actor, "order.message", order);
-    return true;
-  });
-}
+export { orderConversation, sendOrderMessage } from "./order-communication.ts";
 
 export async function financeOverview(db: PGlite, actor: string) {
   return db.transaction(async (tx) => {

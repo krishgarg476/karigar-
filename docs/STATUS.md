@@ -20,6 +20,17 @@ Start Phase 08 beta QA using the roadmap and acceptance checklist. Include physi
 
 ## Evidence log (append per phase)
 
+### 2026-12-07 · Private messaging and editorial playback follow-up
+
+- Added a unified Buyer and Artisan inbox and a private order conversation with original text, recipient-language preferences, separate translation records, translation concerns, read receipts, private voice and image attachments, and foreground synchronization. Central Admin retains operational status and Help. Coordinators retain assigned delivery and case work. Neither role gains general access to message bodies or recordings.
+- Added explicit missed-call, retry and scripted reply journeys for eligible phone-assisted orders and the fixed English-to-Hindi River Loom commission example. Commission messages, reference review, commercial approvals and historical terms retain their existing workflows. See [communication traceability and provider boundaries](07_COMMUNICATION.md).
+- Removed the public film controls and repeated reference and preview badges. Films start muted in view, rewind when they leave and respect reduced motion. The two material clips follow the same scroll fraction. Explore continues below the lead across the full column width, and the maker directory uses consistent portrait proportions. Illustrative provenance remains recorded and simulated transactions are identified as such.
+- `npm.cmd run db:migrate` applied 008 and 009 to the existing development cluster. A before-and-after check matched the exact Flower-cut vessel message content and counts for accounts (14), sessions (5), orders (3), order messages (5), commissions (0) and order snapshots (3). New browser test messages use isolated copies or fixtures.
+- `npm.cmd run format:check`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test:data` (25 passed) and `npm.cmd run build` passed. Chrome verified viewport film playback, offscreen rewind, synchronized material scenes and the reduced-motion poster fallback.
+- Two independently authenticated Chrome sessions exercised the existing Flower-cut vessel order on a copy of the development database at 1440 × 900 and emulated 320 × 800. Both passed four-language sample messages in both directions, original text, unavailable arbitrary Bengali, private attachments and persisted read receipts. Desktop Chrome used a controlled microphone device to record and play a private voice message and exercised denied-permission and unavailable-recorder states. Reviewed the real browser layouts at both widths. The local development database received the migrations without any test messages or test password changes.
+- Isolated production Chrome runs verified 27 public and access checks, 4 expanded-catalogue and layout checks, 2 expanded-motion checks, and all 9 eligible commerce and commission checks across the main run and targeted reruns. These included the maker-reviewed configuration and the separate scripted commission reply without Studio. Review confirmed that the maker portraits align and that the images below the Explore lead load as visitors reach them. Chrome mobile coverage used emulation.
+- The final messaging and workspace suite passed 13 Chrome checks with one repeated mobile case skipped. It released the unique Border cloth fixture after the desktop test so that mobile could create its own independent conversation.
+
 ### 2026-12-07 · Local demo operator password reset (DAT-03)
 
 - `npm.cmd run demo:reset-passwords` updates the six main seeded account hashes in one transaction using the existing scrypt hashing function. It opens only an existing local PGlite cluster, requires a terminal and confirmation, rejects other modes, and records an operator audit per account. Existing sessions and recovery records are retained and invalidated for those accounts. The login cooldown window is cleared.
@@ -93,6 +104,9 @@ Phase 01 gates passed with `npm.cmd run format:check`, `npm.cmd run lint`, `npm.
 - The non-demo configuration check exited with `KARIGAR_MODE must be demo during Phase 00.` Git ignore checks covered local environment files, dependencies and generated output. `.env.example` stays tracked.
 
 ## Decision log
+
+- Ordinary order translation starts with a small reviewed phrasebook and conservative language classification. It preserves the original and records unavailability for unsupported wording. A separate provider evaluation is required before accepting open-ended text or automatic transcripts.
+- Buyer and maker are the private message participants. Central Admin uses statuses, issued terms and Help records for oversight. Coordinator scope follows existing maker assignments and visual-brief delivery records.
 - Creative direction and stack proposed in docs, not approved business policy.
 - Architecture v1.0 takes precedence over historical v0.1; v0.4 primary requirements. Moderation UI deferred; safeguards retained.
 - Course beta simulation mode; no real operational commitments. All OD-01–13 open.

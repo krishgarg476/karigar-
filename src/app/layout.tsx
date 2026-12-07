@@ -8,6 +8,7 @@ import "./creative.css";
 import "./commerce.css";
 import "./commission.css";
 import "./workspace.css";
+import "./messaging.css";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";

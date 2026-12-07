@@ -52,7 +52,7 @@ export function Simulation({
   const t = translate(locale);
   return (
     <label className="editorial-field">
-      {t("Demo outcome", "डेमो परिणाम")}
+      {t("Simulation outcome", "अभ्यास परिणाम")}
       <select name="scenario">
         <option value="success">{good}</option>
         <option value="failure">{bad}</option>
@@ -73,8 +73,8 @@ const labels: Record<string, readonly [string, string]> = {
   withdrawn: ["Withdrawn", "वापस लिया गया"],
   making: ["In production", "बन रही है"],
   ready: ["Ready to dispatch", "भेजने के लिए तैयार"],
-  dispatched: ["Dispatched · DEMO", "भेजी गई · डेमो"],
-  delivered: ["Delivered · DEMO", "पहुंच गई · डेमो"],
+  dispatched: ["Dispatch simulated", "भेजी गई · अभ्यास"],
+  delivered: ["Delivery simulated", "पहुंच गई · अभ्यास"],
   pending: ["Pending", "बाकी"],
   queued: ["Queued", "कतार में"],
   prepared: ["Prepared", "तैयार"],
@@ -103,20 +103,20 @@ const labels: Record<string, readonly [string, string]> = {
   ],
   "operation-failed": [
     "The simulated handoff failed. Retry after reviewing the record.",
-    "डेमो हस्तांतरण असफल रहा। रिकॉर्ड देखकर फिर कोशिश करें।",
+    "अभ्यास हस्तांतरण असफल रहा। रिकॉर्ड देखकर फिर कोशिश करें।",
   ],
   draft_saved: ["Brief saved for review", "ब्रीफ़ समीक्षा के लिए सहेजा गया"],
   brief_sent: ["Reviewed brief sent", "समीक्षित ब्रीफ़ भेजा गया"],
   fee_collected: [
     "Simulated visual-brief fee collected",
-    "दृश्य ब्रीफ़ का डेमो शुल्क लिया गया",
+    "दृश्य ब्रीफ़ का अभ्यास शुल्क लिया गया",
   ],
   print_prepared: ["Print pack prepared", "प्रिंट पैक तैयार"],
   print_delivered: ["Print pack delivered", "प्रिंट पैक दिया गया"],
   print_failed: ["Visual-brief delivery failed", "दृश्य ब्रीफ़ की डिलीवरी असफल"],
   fee_refunded: [
     "Simulated visual-brief fee refunded",
-    "दृश्य ब्रीफ़ का डेमो शुल्क वापस",
+    "दृश्य ब्रीफ़ का अभ्यास शुल्क वापस",
   ],
   link_issued: [
     "Scoped digital reference link issued",
@@ -134,8 +134,8 @@ const labels: Record<string, readonly [string, string]> = {
     "अनुवाद पर सवाल उठाया गया",
   ],
   translation_confirmed: ["Sender confirmed wording", "प्रेषक ने शब्दों की पुष्टि की"],
-  call_missed: ["Simulated call missed", "डेमो कॉल छूट गई"],
-  call_queued: ["Simulated call queued", "डेमो कॉल कतार में"],
+  call_missed: ["Simulated call missed", "अभ्यास कॉल छूट गई"],
+  call_queued: ["Simulated call queued", "अभ्यास कॉल कतार में"],
   call_heard: ["Maker reviewed call readout", "कारीगर ने कॉल विवरण देखा"],
   voice_received: [
     "Maker voice reply recorded",
@@ -150,9 +150,9 @@ const labels: Record<string, readonly [string, string]> = {
   buyer_revision: ["Buyer requested a revision", "खरीदार ने बदलाव माँगा"],
   buyer_approved: ["Buyer approved version", "खरीदार ने संस्करण मंज़ूर किया"],
   maker_approved: ["Maker approved version", "कारीगर ने संस्करण मंज़ूर किया"],
-  advance_declined: ["Simulated advance declined", "डेमो अग्रिम अस्वीकार"],
-  advance_paid: ["Simulated advance recorded", "डेमो अग्रिम दर्ज"],
-  progress_failed: ["Simulated handoff failed", "डेमो हस्तांतरण असफल"],
+  advance_declined: ["Simulated advance declined", "अभ्यास अग्रिम अस्वीकार"],
+  advance_paid: ["Simulated advance recorded", "अभ्यास अग्रिम दर्ज"],
+  progress_failed: ["Simulated handoff failed", "अभ्यास हस्तांतरण असफल"],
   help_open: ["Project Help request recorded", "परियोजना सहायता अनुरोध दर्ज"],
 };
 

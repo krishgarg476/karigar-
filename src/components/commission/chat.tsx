@@ -2,6 +2,7 @@ import { sampleBuyerMessage, sampleMakerReply } from "@/lib/commission";
 import { translate } from "@/lib/discovery";
 import type { Locale } from "@/lib/i18n";
 import type { Message, Project } from "@/server/data/commissions";
+import { ReadAloud } from "@/components/account/message-audio";
 import { Operation, Simulation } from "./controls";
 
 const lang = (value: string) => (value === "hi" ? "हिन्दी" : "English");
@@ -41,7 +42,7 @@ export function CommissionChat({
         <p>
           {t(
             "Written messages and simulated calls · asynchronous",
-            "लिखित संदेश और डेमो कॉल · अलग-अलग समय पर",
+            "लिखित संदेश और अभ्यास कॉल · अलग-अलग समय पर",
           )}
         </p>
       </div>
@@ -67,12 +68,34 @@ export function CommissionChat({
                     ? t("Buyer", "खरीदार")
                     : t("Maker", "कारीगर")}{" "}
                   ·{" "}
-                  {msg.channel === "voice"
-                    ? t("Simulated voice reply", "डेमो वॉइस जवाब")
-                    : msg.channel === "revision"
-                      ? t("Revision request", "संशोधन अनुरोध")
-                      : t("Written", "लिखित")}
+                  {msg.simulated_by
+                    ? t(
+                        "Simulated spoken reply · sample transcript",
+                        "अभ्यास कॉल की प्रतिलिपि",
+                      )
+                    : msg.channel === "voice"
+                      ? t(
+                          "Spoken reply · simulated call",
+                          "अभ्यास कॉल का मौखिक जवाब",
+                        )
+                      : msg.channel === "revision"
+                        ? t("Revision request", "संशोधन अनुरोध")
+                        : t("Written", "लिखित")}
                 </p>
+                <time
+                  className="commission-message-meta"
+                  dateTime={msg.created_at.toISOString()}
+                >
+                  {msg.created_at.toLocaleString(
+                    locale === "hi" ? "hi-IN" : "en-IN",
+                    {
+                      timeZone: "Asia/Kolkata",
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    },
+                  )}{" "}
+                  IST
+                </time>
                 <p
                   lang={
                     recipientDisplay === msg.original
@@ -88,7 +111,10 @@ export function CommissionChat({
                     <>
                       {msg.resolution
                         ? t("Sender-confirmed wording", "प्रेषक की पुष्टि वाले शब्द")
-                        : t("DEMO translation from", "डेमो अनुवाद, मूल भाषा")}{" "}
+                        : t(
+                            "Sample translation from",
+                            "उदाहरण अनुवाद, मूल भाषा",
+                          )}{" "}
                       · {lang(msg.source_locale)}
                     </>
                   ) : (
@@ -114,8 +140,8 @@ export function CommissionChat({
                           className="commission-message-meta"
                           lang={msg.target_locale}
                         >
-                          {t("Earlier demo translation", "पहला डेमो अनुवाद")} ·{" "}
-                          {msg.translation}
+                          {t("Earlier sample translation", "पहला अभ्यास अनुवाद")}{" "}
+                          · {msg.translation}
                         </p>
                       )}
                     </details>
@@ -129,6 +155,12 @@ export function CommissionChat({
                       "अनुमति वाला कारीगर ऑडियो",
                     )}
                     src={"/api/commissions/" + project.id + "/audio/" + msg.id}
+                  />
+                )}
+                {visibleTranslation && msg.call_state === "queued" && (
+                  <ReadAloud
+                    text={visibleTranslation}
+                    language={msg.target_locale}
                   />
                 )}
                 {(msg.needs_review || msg.concern) && (
@@ -194,7 +226,7 @@ export function CommissionChat({
                           id={project.id}
                           type="retry"
                           locale={locale}
-                          label={t("Retry simulated call", "डेमो कॉल फिर करें")}
+                          label={t("Retry simulated call", "अभ्यास कॉल फिर करें")}
                           quiet
                         >
                           <input type="hidden" name="message" value={msg.id} />
@@ -237,6 +269,28 @@ export function CommissionChat({
                         </label>
                       </Operation>
                     )}
+                    {buyer &&
+                      project.phone_assisted &&
+                      project.maker_language === "hi" &&
+                      project.buyer_language === "en" &&
+                      own &&
+                      msg.call_state === "queued" &&
+                      msg.original === sampleBuyerMessage &&
+                      !msg.needs_review &&
+                      !msg.concern && (
+                        <Operation
+                          id={project.id}
+                          type="simulate-phone-reply"
+                          locale={locale}
+                          label={t(
+                            "Run sample phone reply",
+                            "कॉल का नमूना जवाब चलाएँ",
+                          )}
+                          quiet
+                        >
+                          <input type="hidden" name="message" value={msg.id} />
+                        </Operation>
+                      )}
                     {!own &&
                       !msg.concern &&
                       msg.source_locale !== msg.target_locale && (
@@ -291,7 +345,7 @@ export function CommissionChat({
         <div className="commission-composer">
           <h3>
             {callOpen
-              ? t("Respond to the simulated call", "डेमो कॉल का जवाब दें")
+              ? t("Respond to the simulated call", "अभ्यास कॉल का जवाब दें")
               : t("Write a message", "संदेश लिखें")}
           </h3>
           <Operation
@@ -333,12 +387,12 @@ export function CommissionChat({
                 <input type="checkbox" name="relay" defaultChecked />
                 {t(
                   "Relay this message in a simulated maker call",
-                  "यह संदेश कारीगर की डेमो कॉल में पढ़ें",
+                  "यह संदेश कारीगर की अभ्यास कॉल में पढ़ें",
                 )}
               </label>
             )}
             <details className="commission-disclosure">
-              <summary>{t("Simulation options", "डेमो विकल्प")}</summary>
+              <summary>{t("Simulation options", "अभ्यास विकल्प")}</summary>
               {buyer && (
                 <Simulation
                   locale={locale}
@@ -377,8 +431,8 @@ export function CommissionChat({
               )}
               <p className="results-note">
                 {t(
-                  "Sample line with a built-in demo translation",
-                  "तैयार डेमो अनुवाद वाली पंक्ति",
+                  "Sample line with a built-in translation",
+                  "तैयार अभ्यास अनुवाद वाली पंक्ति",
                 )}
               </p>
               <p lang={buyer ? "en" : "hi"}>

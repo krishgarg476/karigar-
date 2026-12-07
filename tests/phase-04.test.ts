@@ -136,6 +136,38 @@ const message = (
 const detail = (id: string, who = "buyer") =>
   commissionDetail(db, actor[who], id);
 
+test("A phone-assisted commission can exercise a labelled scripted response without maker sign-in", async () => {
+  const id = await create();
+  await change(id, "buyer", send);
+  await change(
+    id,
+    "buyer",
+    message(sampleBuyerMessage, "en", { failure: true }),
+  );
+  const first = (await detail(id))?.messages[0];
+  assert.ok(first);
+  const simulate = { type: "simulate-phone-reply", message: first.id } as const;
+  await change(id, "buyer", simulate, "blocked");
+  await change(id, "buyer", {
+    type: "retry",
+    message: first.id,
+    failure: false,
+  });
+  await change(id, maker, simulate, "blocked");
+  await change(id, "buyer", simulate);
+  await change(id, "buyer", simulate, "blocked");
+  const project = await detail(id);
+  assert.equal(project?.messages[0].call_state, "responded");
+  assert.equal(project?.messages[1].original, sampleMakerReply);
+  assert.equal(project?.messages[1].simulated_by, actor.buyer);
+  assert.equal(
+    project?.messages[1].translation,
+    "Yes, I can make a wall hanging in indigo and natural cotton.",
+  );
+  assert.equal((await detail(id, "admin"))?.messages.length, 0);
+  assert.equal(project?.approvals.length, 0);
+});
+
 test("COM-01–06 reviewed brief, image security, expiring reference links, physical delivery and refund", async () => {
   const id = await create();
   assert.equal((await detail(id))?.project.status, "draft");

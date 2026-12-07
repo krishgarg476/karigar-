@@ -119,6 +119,9 @@ export async function commissionAction(
     case "heard":
       action = { type, message: field(data, "message"), failure };
       break;
+    case "simulate-phone-reply":
+      action = { type, message: field(data, "message") };
+      break;
     case "concern":
     case "resolve":
       action = {

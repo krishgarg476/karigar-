@@ -8,11 +8,11 @@ const labels: Record<string, readonly [string, string]> = {
   rejected: ["Declined by maker", "कारीगर ने मना किया"],
   expired: ["Window expired", "समय समाप्त"],
   released: ["Released", "आरक्षण या अनुरोध छोड़ा गया"],
-  paid: ["Demo payment accepted", "डेमो भुगतान स्वीकार"],
+  paid: ["Simulated payment accepted", "अभ्यास भुगतान स्वीकार"],
   preparing: ["Preparing the piece", "कृति तैयार हो रही है"],
   packed: ["Packed", "पैक हो गई"],
-  dispatched: ["Dispatched · DEMO", "भेजी गई · डेमो"],
-  delivered: ["Delivered · DEMO", "पहुंच गई · डेमो"],
+  dispatched: ["Dispatched · Simulated", "भेजी गई · अभ्यास"],
+  delivered: ["Delivered · Simulated", "पहुंच गई · अभ्यास"],
   reserved: [
     "Store custody confirmed and piece reserved",
     "स्टोर की अभिरक्षा और आरक्षण की पुष्टि",
@@ -54,7 +54,7 @@ const labels: Record<string, readonly [string, string]> = {
     "इस चरण में यह काम नहीं हो सकता। ऑर्डर देखकर फिर कोशिश करें।",
   ],
   declined: [
-    "The demo payment was declined. No funds moved.",
+    "The simulated payment was declined. No funds moved.",
     "डेमो भुगतान अस्वीकार हुआ। कोई पैसा नहीं गया।",
   ],
   invalid: ["Review the fields and try again.", "जानकारी जाँच कर फिर कोशिश करें।"],

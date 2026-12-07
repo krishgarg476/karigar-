@@ -182,9 +182,6 @@ export default async function Search({ searchParams }: QueryProps) {
                                   <span aria-hidden="true">↗</span>
                                 </span>
                                 <p>{nameIn(locale, item.description)}</p>
-                                <span className="editorial-kicker">
-                                  {t("AI reference", "एआई संदर्भ")}
-                                </span>
                               </div>
                             </Link>
                           ) : (

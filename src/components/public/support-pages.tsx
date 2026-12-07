@@ -34,8 +34,8 @@ function contactOptions(locale: Locale) {
     general: {
       title: t("General enquiries", "सामान्य पूछताछ"),
       description: t(
-        "Find information about the project and how to use this demo.",
-        "परियोजना के बारे में और डेमो इस्तेमाल करने की जानकारी पाएँ।",
+        "Find information about the project and how to use this preview.",
+        "परियोजना के बारे में और अभ्यास इस्तेमाल करने की जानकारी पाएँ।",
       ),
       link: "/faq",
       action: t("Read the FAQs", "अक्सर पूछे जाने वाले सवाल पढ़ें"),
@@ -97,8 +97,8 @@ function FAQs({ locale }: { locale: Locale }) {
     [
       t("How do commissions work?", "नई कृति कैसे बनवाई जाती है?"),
       t(
-        "You will share a brief and references. The maker responds in writing or through an asynchronous demo call. Both sides approve the same proposal before an advance.",
-        "आप ब्रीफ़ और संदर्भ साझा करेंगे। कारीगर लिखकर या बाद में डेमो कॉल से जवाब देंगे। अग्रिम से पहले दोनों पक्ष एक ही प्रस्ताव को मंज़ूरी देंगे।",
+        "You will share a brief and references. The maker responds in writing or through an asynchronous simulated call. Both sides approve the same proposal before an advance.",
+        "आप ब्रीफ़ और संदर्भ साझा करेंगे। कारीगर लिखकर या बाद में अभ्यास कॉल से जवाब देंगे। अग्रिम से पहले दोनों पक्ष एक ही प्रस्ताव को मंज़ूरी देंगे।",
       ),
     ],
     [
@@ -107,15 +107,15 @@ function FAQs({ locale }: { locale: Locale }) {
         "इस झलक में डिलीवरी कैसे काम करती है?",
       ),
       t(
-        "Stock, custody, shipping and payments are designated as demo operations. Terms and timing belong to the specific offer.",
-        "स्टॉक, अभिरक्षा, भेजना और भुगतान डेमो प्रक्रियाएँ हैं। शर्तें और समय हर ऑफ़र में अलग होंगे।",
+        "Stock, custody, shipping and payments are simulated. Terms and timing belong to the specific offer.",
+        "स्टॉक, अभिरक्षा, भेजना और भुगतान अभ्यास प्रक्रियाएँ हैं। शर्तें और समय हर ऑफ़र में अलग होंगे।",
       ),
     ],
     [
       t("How do I recover my account?", "मैं अपना खाता कैसे वापस पाऊँ?"),
       t(
-        "Request recovery with your registration email. The local operator can retrieve the expiring link from the demo outbox.",
-        "रजिस्ट्रेशन वाले ईमेल से अनुरोध करें। स्थानीय ऑपरेटर डेमो आउटबॉक्स से सीमित समय वाला लिंक ले सकते हैं।",
+        "Request recovery with your registration email. The local operator can retrieve the expiring link from the local recovery inbox.",
+        "रजिस्ट्रेशन वाले ईमेल से अनुरोध करें। स्थानीय ऑपरेटर अभ्यास आउटबॉक्स से सीमित समय वाला लिंक ले सकते हैं।",
       ),
     ],
   ];
@@ -177,8 +177,8 @@ export function SupportPage({
             </p>
             <p>
               {t(
-                "This local demonstration uses fictional workshop records and illustrative imagery to show how discovery and assisted selling could work.",
-                "स्थानीय डेमो में काल्पनिक कार्यशालाओं और उदाहरण चित्रों से खोज और बिक्री में सहायता की प्रक्रिया दिखाई गई है।",
+                "This project preview uses fictional workshop records and illustrative imagery to show how discovery and assisted selling could work.",
+                "स्थानीय अभ्यास में काल्पनिक कार्यशालाओं और उदाहरण चित्रों से खोज और बिक्री में सहायता की प्रक्रिया दिखाई गई है।",
               )}
             </p>
             <TextLink to="/explore">
@@ -187,9 +187,7 @@ export function SupportPage({
           </div>
           <figure>
             <StaticPhoto image={imagePack.clay} locale={locale} />
-            <figcaption>
-              {t("DEMO · AI illustration", "डेमो · एआई उदाहरण")}
-            </figcaption>
+            <figcaption>{t("Illustration", "चित्रण")}</figcaption>
           </figure>
         </div>
       )}
@@ -245,7 +243,7 @@ export function SupportPage({
               </div>
             </dl>
             <TextLink to="/shop">
-              {t("See the demo collection", "डेमो संग्रह देखें")}
+              {t("See the collection", "अभ्यास संग्रह देखें")}
             </TextLink>
           </section>
           <section id="for-makers">
@@ -322,8 +320,8 @@ export function SupportPage({
                 <h2>{t("Accounts and contributions", "खाते और योगदान")}</h2>
                 <p>
                   {t(
-                    "The local demo stores account data, submitted stories and public comments. Public text and attribution appear in the journal. Contact leads and reports are stored separately with restricted access.",
-                    "स्थानीय डेमो खाते, कहानियाँ और टिप्पणियाँ रखता है। सार्वजनिक पाठ और श्रेय पत्रिका में दिखते हैं। संपर्क और रिपोर्ट सीमित पहुँच में अलग रखे जाते हैं।",
+                    "This local preview stores account data, submitted stories and public comments. Public text and attribution appear in the journal. Contact leads and reports are stored separately with restricted access.",
+                    "स्थानीय अभ्यास खाते, कहानियाँ और टिप्पणियाँ रखता है। सार्वजनिक पाठ और श्रेय पत्रिका में दिखते हैं। संपर्क और रिपोर्ट सीमित पहुँच में अलग रखे जाते हैं।",
                   )}
                 </p>
               </section>
@@ -331,8 +329,8 @@ export function SupportPage({
                 <h2>{t("Language and sign-in", "भाषा और साइन इन")}</h2>
                 <p>
                   {t(
-                    "This demo uses cookies to remember your language and verify your session.",
-                    "यह डेमो भाषा याद रखने और सत्र की पुष्टि के लिए कुकीज़ का उपयोग करता है।",
+                    "This site uses cookies to remember your language and verify your session.",
+                    "यह अभ्यास भाषा याद रखने और सत्र की पुष्टि के लिए कुकीज़ का उपयोग करता है।",
                   )}
                 </p>
               </section>
@@ -340,7 +338,7 @@ export function SupportPage({
           ) : (
             <>
               <section>
-                <h2>{t("Demonstration offers", "डेमो ऑफ़र")}</h2>
+                <h2>{t("Simulated offers", "अभ्यास ऑफ़र")}</h2>
                 <p>
                   {t(
                     "The sample offers, prices, custody and shipment details illustrate how the marketplace could work. Checkout, payment and commission agreements belong to later stages.",

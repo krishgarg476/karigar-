@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { conversationExamples } from "../src/lib/message-language.ts";
+import { messagingInbox } from "../src/server/data/messaging-inbox.ts";
+import {
+  acknowledgeOrder,
+  orderAttachment,
+  orderMessageAction,
+  updateCommunicationLanguage,
+} from "../src/server/data/order-communication.ts";
 import { after, before, test } from "node:test";
 import type { PGlite } from "@electric-sql/pglite";
 import {
@@ -311,6 +319,161 @@ test("Shared orders, inbox and case ownership enforce buyer, artisan and coordin
     ),
     /permission denied/,
   );
+});
+
+test("Order communication scopes private media, translates phrasebook examples, and records missed phone attempts", async () => {
+  const offer = await purchaseOffer(db, "border-cloth");
+  assert.ok(offer);
+  const quote = reviewedQuote(offer.item, {});
+  assert.ok(quote);
+  const result = await beginPurchase(
+    db,
+    account.buyer,
+    "border-cloth",
+    randomUUID(),
+    {},
+    reviewKey(quote),
+  );
+  assert.ok(result.order);
+  const order = result.order;
+  const maker = account["river-artisan"];
+  const buyer = account.buyer;
+  const [question, reply] = conversationExamples;
+  assert.equal(await updateCommunicationLanguage(db, buyer, "en"), true);
+  assert.equal(await updateCommunicationLanguage(db, maker, "hi"), true);
+  assert.equal(
+    await updateCommunicationLanguage(db, account.admin, "bn"),
+    false,
+  );
+  for (const [language, original] of Object.entries(question)) {
+    assert.equal(await sendOrderMessage(db, buyer, order, original), true);
+    const last = (await orderConversation(db, maker, order))?.messages.at(-1);
+    assert.equal(last?.body, original);
+    assert.equal(last?.source, language);
+    assert.equal(last?.status, language === "hi" ? "original" : "translated");
+    if (language !== "hi") assert.equal(last?.rendered, question.hi);
+  }
+  for (const [language, original] of Object.entries(reply)) {
+    assert.equal(await sendOrderMessage(db, maker, order, original), true);
+    const last = (await orderConversation(db, buyer, order))?.messages.at(-1);
+    assert.equal(last?.body, original);
+    assert.equal(last?.source, language);
+    if (language !== "en") assert.equal(last?.rendered, reply.en);
+  }
+  const unsupported = "বিকেলে আলো বদলে যায়।";
+  assert.equal(
+    await sendOrderMessage(db, maker, order, unsupported, {
+      mime: "image/png",
+      bytes: image,
+    }),
+    true,
+  );
+  const last = (await orderConversation(db, buyer, order))?.messages.at(-1);
+  assert.ok(last);
+  assert.equal(last.source, "bn");
+  assert.equal(last.status, "unavailable");
+  assert.equal(last.rendered, null);
+  assert.equal(last.body, unsupported);
+  assert.equal(
+    (await messagingInbox(db, buyer)).find((entry) => entry.id === order)
+      ?.unread,
+    5,
+  );
+  assert.equal(await acknowledgeOrder(db, buyer, order, last.id), true);
+  assert.equal(
+    (await messagingInbox(db, buyer)).find((entry) => entry.id === order)
+      ?.unread,
+    0,
+  );
+  assert.equal(
+    (await orderConversation(db, maker, order))?.messages.at(-1)?.seen,
+    true,
+  );
+  assert.equal(
+    (await orderAttachment(db, buyer, order, last.id))?.mime,
+    "image/png",
+  );
+  for (const outsider of [
+    account.admin,
+    account["river-coordinator"],
+    account.artisan,
+    account.reader,
+  ]) {
+    assert.equal(await orderConversation(db, outsider, order), null);
+    assert.equal(await orderAttachment(db, outsider, order, last.id), null);
+    assert.equal(
+      await orderMessageAction(db, outsider, order, last.id, "translate", ""),
+      false,
+    );
+  }
+  assert.equal(
+    await sendOrderMessage(db, maker, order, "Delivery in 4 days."),
+    true,
+  );
+  const wording = (await orderConversation(db, buyer, order))?.messages.at(-1);
+  assert.ok(wording?.needs_confirmation);
+  assert.equal(
+    await orderMessageAction(
+      db,
+      buyer,
+      order,
+      wording.id,
+      "confirm",
+      "Four days from dispatch",
+    ),
+    false,
+  );
+  assert.equal(
+    await orderMessageAction(
+      db,
+      buyer,
+      order,
+      wording.id,
+      "concern",
+      "From which date?",
+    ),
+    true,
+  );
+  assert.equal(
+    await orderMessageAction(
+      db,
+      maker,
+      order,
+      wording.id,
+      "confirm",
+      "Four days from dispatch",
+    ),
+    true,
+  );
+  assert.equal(
+    (await orderConversation(db, buyer, order))?.messages.at(-1)?.confirmation,
+    "Four days from dispatch",
+  );
+  const relay = (await orderConversation(db, buyer, order))?.messages[0];
+  assert.ok(relay);
+  assert.equal(
+    await orderMessageAction(db, buyer, order, relay.id, "relay", "missed"),
+    true,
+  );
+  assert.equal(
+    await orderMessageAction(db, buyer, order, relay.id, "respond", ""),
+    false,
+  );
+  assert.equal(
+    await orderMessageAction(db, buyer, order, relay.id, "retry", "success"),
+    true,
+  );
+  assert.equal(
+    await orderMessageAction(db, buyer, order, relay.id, "respond", ""),
+    true,
+  );
+  const completed = await orderConversation(db, buyer, order);
+  assert.deepEqual(
+    completed?.messages[0].relays.map((attempt) => attempt.state),
+    ["missed", "responded"],
+  );
+  assert.equal(completed?.messages.at(-1)?.simulated, true);
+  assert.equal(completed?.messages.at(-1)?.rendered, reply.en);
 });
 
 test("Outreach and onboarding preserve independent story, profile and selling authority", async () => {

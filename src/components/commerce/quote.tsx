@@ -13,8 +13,8 @@ export function PriceBreakdown({
   const rows = [
     [t("Artwork", "कृति"), quote.artwork],
     [t("Karigar service", "कारीगर सेवा"), quote.service],
-    [t("Simulated delivery", "डेमो डिलीवरी"), quote.shipping],
-    [t("Tax in this simulation", "इस डेमो में कर"), quote.tax],
+    [t("Simulated delivery", "अभ्यास डिलीवरी"), quote.shipping],
+    [t("Tax in this simulation", "इस अभ्यास में कर"), quote.tax],
   ] as const;
   return (
     <dl className="commerce-price">
@@ -25,7 +25,7 @@ export function PriceBreakdown({
         </div>
       ))}
       <div className="commerce-total">
-        <dt>{t("Total · DEMO", "कुल · डेमो")}</dt>
+        <dt>{t("Simulated total", "कुल · अभ्यास")}</dt>
         <dd>{priceText(locale, quote.total)}</dd>
       </div>
     </dl>

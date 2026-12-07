@@ -102,6 +102,40 @@ async function proposal(page: Page, version: number) {
   ).toBeVisible();
 }
 
+test("Commission: phone-assisted sample reply without a maker sign-in", async ({
+  page,
+}, info) => {
+  test.setTimeout(90000);
+  await login(page, "buyer");
+  await makeBrief(page, "Phone-assisted wall hanging " + info.project.name);
+  await checkedForm(page, "Send reviewed brief");
+  const composer = page.locator(".commission-composer");
+  await composer.locator('textarea[name="body"]').fill(sampleBuyerMessage);
+  await composer.getByText("Simulation options", { exact: true }).click();
+  await composer.locator('select[name="scenario"]').selectOption("failure");
+  await composer.getByRole("button", { name: "Send message" }).click();
+  await expect(
+    page.locator(".commission-message-meta").getByText(/Missed call/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Run sample phone reply" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Retry simulated call" }).click();
+  await page.getByRole("button", { name: "Run sample phone reply" }).click();
+  await expect(
+    page.getByText(/Simulated spoken reply · sample transcript/),
+  ).toBeVisible();
+  await expect(
+    page.locator('.commission-message > p[lang="en"]').filter({
+      hasText: "Yes, I can make a wall hanging in indigo and natural cotton.",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Run sample phone reply" }),
+  ).toHaveCount(0);
+  await capture(page, info, "phone-assisted-commission");
+});
+
 test("Commission: bilingual conversations and exact proposal advance on desktop and mobile", async ({
   page,
   browser,
@@ -270,7 +304,7 @@ test("Commission: bilingual conversations and exact proposal advance on desktop 
   await page
     .getByLabel("Describe the issue")
     .fill("Fictional commission delivery question");
-  await page.getByRole("button", { name: "Open demo Help request" }).click();
+  await page.getByRole("button", { name: "Open Help request" }).click();
   await expect(
     page
       .getByRole("complementary")

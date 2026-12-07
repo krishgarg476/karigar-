@@ -16,7 +16,7 @@ const labels = {
     details: "Details",
     send: "Send request",
     sent: "Your request was recorded for review.",
-    illustrative: "DEMO • Illustrative story and images",
+    illustrative: "Illustrative story and images",
   },
   hi: {
     heading: "निजी कहानी समीक्षा",
@@ -27,7 +27,7 @@ const labels = {
     details: "विवरण",
     send: "अनुरोध भेजें",
     sent: "आपका अनुरोध समीक्षा के लिए दर्ज कर लिया गया है।",
-    illustrative: "डेमो • उदाहरण की कहानी और चित्र",
+    illustrative: "अभ्यास • उदाहरण की कहानी और चित्र",
   },
 };
 

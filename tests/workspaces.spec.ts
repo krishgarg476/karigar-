@@ -120,7 +120,15 @@ test("Workspaces: one shared case, assignment, visit evidence and maker listing"
   const reference = "Workspace demo " + randomUUID().slice(0, 6);
   await login(page, "buyer");
   await page.goto("/shop/low-clay-bowl");
-  await page.getByRole("button", { name: "Save artwork", exact: true }).click();
+  const saved = page.getByRole("button", {
+    name: "Remove saved artwork",
+    exact: true,
+  });
+  if (!(await saved.isVisible()))
+    await page
+      .getByRole("button", { name: "Save artwork", exact: true })
+      .click();
+  await expect(saved).toBeVisible();
   await page.goto("/buyer/saved");
   await expect(
     page.getByRole("link", { name: "Low clay bowl", exact: true }),
@@ -149,7 +157,12 @@ test("Workspaces: one shared case, assignment, visit evidence and maker listing"
     page.getByRole("link", { name: "Help case updated", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Mark all as read" }).click();
-  await expect(page.getByText("read", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("row", { name: /Help case updated/ })
+      .first()
+      .getByText("read", { exact: true }),
+  ).toBeVisible();
 
   await admin.goto("/admin/coordinator-management");
   const taskForm = admin

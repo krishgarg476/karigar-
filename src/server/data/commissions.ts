@@ -4,6 +4,8 @@ import {
   briefFields,
   proposalFields,
   referenceLimit,
+  sampleBuyerMessage,
+  sampleMakerReply,
   visualBriefFee,
   type Brief,
   type ProposalInput,
@@ -35,6 +37,7 @@ export type Project = {
   maker: string;
   buyer_language: Language;
   maker_language: Language;
+  phone_assisted: boolean;
   brief: Brief;
   status: State;
   route: ReferenceRoute;
@@ -69,6 +72,7 @@ export type Message = {
   call_attempts: number;
   concern: string | null;
   has_audio: boolean;
+  simulated_by: string | null;
   created_at: Date;
 };
 type Draft = { edit: number; terms: ProposalTerms };
@@ -110,7 +114,9 @@ async function scoped(
 ) {
   return (
     await tx.query<Project>(
-      `SELECT p.*,m.name AS maker,a.role AS access ${participant} AND p.id=$2 ${lock ? "FOR UPDATE OF p" : ""}`,
+      `SELECT p.*,m.name AS maker,a.role AS access,
+        EXISTS(SELECT 1 FROM karigar.maker_private s WHERE s.maker_slug=p.maker_slug AND s.channel IN ('phone','mixed')) AS phone_assisted
+        ${participant} AND p.id=$2 ${lock ? "FOR UPDATE OF p" : ""}`,
       [actor, id],
     )
   ).rows[0];
@@ -279,7 +285,7 @@ const messagesFor = (tx: Transaction, id: string) =>
   tx.query<Message>(
     `
   SELECT m.id,m.actor_id,m.author,m.channel,m.source_locale,m.target_locale,m.original,m.translation,
-    m.resolution,m.needs_review,m.call_state,m.call_attempts,m.audio IS NOT NULL AS has_audio,m.created_at,
+    m.resolution,m.needs_review,m.call_state,m.call_attempts,m.audio IS NOT NULL AS has_audio,m.created_at,m.simulated_by,
     (SELECT c.detail FROM karigar.commission_concerns c WHERE c.message_id=m.id AND c.resolved_at IS NULL) AS concern
   FROM karigar.commission_messages m WHERE m.project_id=$1 ORDER BY m.created_at,m.id`,
     [id],
@@ -322,7 +328,8 @@ export async function commissionDetail(db: PGlite, actor: string, id: string) {
         approvals: [],
         draft: undefined,
       };
-    const messages = (await messagesFor(tx, id)).rows;
+    const messages =
+      project.access === "admin" ? [] : (await messagesFor(tx, id)).rows;
     const proposals = (await latestFor(tx, id)).rows;
     const approvals = (await approvalsFor(tx, id)).rows;
     const draft =
@@ -377,7 +384,9 @@ export async function commissionMedia(
       const project = await scoped(tx, input.actor, input.project);
       if (
         project &&
-        (!audio || project.access !== "coordinator") &&
+        (!audio ||
+          project.access === "buyer" ||
+          project.access === "artisan") &&
         (audio ||
           project.access !== "artisan" ||
           project.route === "digital" ||
@@ -416,6 +425,7 @@ export type CommissionCommand =
       audio?: Audio;
     }
   | { type: "retry" | "heard"; message: string; failure: boolean }
+  | { type: "simulate-phone-reply"; message: string }
   | { type: "concern" | "resolve"; message: string; detail: string }
   | { type: "draft"; edit: number; input: ProposalInput }
   | { type: "issue"; edit: number; confirmed: boolean }
@@ -452,6 +462,7 @@ async function post(
   actor: string,
   cmd: Extract<CommissionCommand, { type: "post" }>,
   revision = false,
+  simulatedBy?: string,
 ) {
   const buyer = p.access === "buyer";
   if (
@@ -493,8 +504,8 @@ async function post(
     : "written";
   await tx.query(
     `INSERT INTO karigar.commission_messages
-    (id,project_id,actor_id,author,channel,source_locale,target_locale,original,translation,needs_review,call_state,call_attempts,response_to,audio_mime,audio,audio_consent_at)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,CASE WHEN $14::text IS NULL THEN NULL ELSE now() END)`,
+    (id,project_id,actor_id,author,channel,source_locale,target_locale,original,translation,needs_review,call_state,call_attempts,response_to,audio_mime,audio,audio_consent_at,simulated_by)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,CASE WHEN $14::text IS NULL THEN NULL ELSE now() END,$16)`,
     [
       id,
       p.id,
@@ -511,6 +522,7 @@ async function post(
       cmd.reply || null,
       cmd.audio?.mime ?? null,
       cmd.audio?.bytes ?? null,
+      simulatedBy ?? null,
     ],
   );
   if (cmd.reply)
@@ -520,17 +532,19 @@ async function post(
     );
   await event(
     tx,
-    actor,
+    simulatedBy ?? actor,
     p.id,
-    needs
-      ? "translation_held"
-      : state === "missed"
-        ? "call_missed"
-        : state === "queued"
-          ? "call_queued"
-          : cmd.voice
-            ? "voice_received"
-            : "message_sent",
+    simulatedBy
+      ? "voice_simulated"
+      : needs
+        ? "translation_held"
+        : state === "missed"
+          ? "call_missed"
+          : state === "queued"
+            ? "call_queued"
+            : cmd.voice
+              ? "voice_received"
+              : "message_sent",
   );
   return true;
 }
@@ -788,6 +802,59 @@ export async function actOnCommission(
         return result();
       case "post":
         return result((await post(tx, p, actor, cmd)) ? "saved" : "invalid");
+      case "simulate-phone-reply": {
+        if (
+          !buyer ||
+          !uuid.test(cmd.message) ||
+          p.maker_language !== "hi" ||
+          p.buyer_language !== "en"
+        )
+          return result("blocked");
+        const makerAccount = (
+          await tx.query<{ id: string }>(
+            `
+          SELECT a.id FROM karigar.makers m JOIN karigar.accounts a ON a.id=m.account_id AND a.role='artisan' AND NOT a.disabled
+          JOIN karigar.maker_private s ON s.maker_slug=m.slug AND s.channel IN ('phone','mixed') WHERE m.slug=$1`,
+            [p.maker_slug],
+          )
+        ).rows[0];
+        const outbound = (await messagesFor(tx, id)).rows.find(
+          (entry) => entry.id === cmd.message,
+        );
+        if (
+          !makerAccount ||
+          outbound?.actor_id !== actor ||
+          outbound.call_state !== "queued" ||
+          outbound.needs_review ||
+          outbound.concern ||
+          outbound.original !== sampleBuyerMessage
+        )
+          return result("blocked");
+        await tx.query(
+          "UPDATE karigar.commission_messages SET call_state='heard' WHERE id=$1",
+          [outbound.id],
+        );
+        const saved = await post(
+          tx,
+          { ...p, access: "artisan" },
+          makerAccount.id,
+          {
+            type: "post",
+            body: sampleMakerReply,
+            source: "hi",
+            voice: true,
+            reply: outbound.id,
+            relay: false,
+            failure: false,
+            ambiguous: false,
+          },
+          false,
+          actor,
+        );
+        if (!saved)
+          throw new Error("Could not record the scripted phone response");
+        return result();
+      }
       case "retry":
       case "heard":
       case "concern":

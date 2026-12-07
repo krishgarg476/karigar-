@@ -149,7 +149,8 @@ const terms: Record<string, string> = {
 };
 
 export function nameIn(locale: Locale, value: string) {
-  return locale === "hi" ? (terms[value] ?? value) : value;
+  const rendered = locale === "hi" ? (terms[value] ?? value) : value;
+  return rendered.replace(/^(?:DEMO\. |डेमो। )/u, "");
 }
 
 export function label(locale: Locale, values: readonly [string, string]) {

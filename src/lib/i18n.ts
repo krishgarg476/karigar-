@@ -46,7 +46,7 @@ export const copy: Record<Locale, Copy> = {
     supportNavigation: "Support and information",
     language: "Site language",
     account: "Account",
-    demo: "DEMO • Project preview",
+    demo: "Project preview · Illustrative collection",
     planned: "Planned",
     policyDraft: "Draft policy",
     home: {
@@ -140,7 +140,7 @@ export const copy: Record<Locale, Copy> = {
     supportNavigation: "सहायता और जानकारी",
     language: "साइट की भाषा",
     account: "खाता",
-    demo: "डेमो • परियोजना की झलक",
+    demo: "परियोजना की झलक · उदाहरण संग्रह",
     planned: "योजनाबद्ध",
     policyDraft: "नीति का मसौदा",
     home: {

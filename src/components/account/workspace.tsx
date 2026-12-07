@@ -1,3 +1,6 @@
+import { ConversationInbox } from "./conversation-inbox";
+import { messagingInbox } from "@/server/data/messaging-inbox";
+import { messageLanguages } from "@/lib/message-language";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -305,7 +308,20 @@ export async function Workspace({
   const notificationRows = notifications.map((n) => ({
     key: n.id,
     values: [
-      <Link key="record" href={targetPaths[n.entity] + n.target}>
+      <Link
+        key="record"
+        href={
+          (actor.role === "buyer" || actor.role === "artisan") &&
+          n.entity === "order" &&
+          [
+            "message",
+            "Translation concern",
+            "Message wording confirmed",
+          ].includes(n.kind)
+            ? "/order-messages/" + n.target
+            : targetPaths[n.entity] + n.target
+        }
+      >
         {n.kind}
       </Link>,
       n.entity,
@@ -427,7 +443,7 @@ export async function Workspace({
           </Panel>
         )}
         {finance && (
-          <Panel title="Recorded demo payouts">
+          <Panel title="Recorded simulated payouts">
             <Metrics
               items={[
                 [
@@ -546,29 +562,25 @@ export async function Workspace({
       </Panel>
     );
   } else if (current === "messages") {
-    content = (
-      <>
-        <Panel title="Order conversations">
-          <Table
-            columns={["Thread", "Order status"]}
-            rows={orders.map((o) => ({
-              key: o.id,
-              values: [
-                <Link key="thread" href={"/order-messages/" + o.id}>
-                  {o.title}
-                </Link>,
-                <Status key="state" value={o.state} />,
-              ],
-            }))}
-          />
-        </Panel>
-        <Panel title="Commission conversations">
-          <Table
-            columns={["Project", "Artisan", "Status", "Route"]}
-            rows={projectRows}
-          />
-        </Panel>
-      </>
+    content = admin ? (
+      <Panel title="Communication oversight">
+        <p>
+          Order and project status, delivery events and assigned Help cases
+          appear in their operational records. Conversation text and recordings
+          are private to participants.
+        </p>
+        <Table
+          columns={["Project", "Artisan", "Status", "Route"]}
+          rows={projectRows}
+        />
+      </Panel>
+    ) : (
+      <ConversationInbox
+        threads={await messagingInbox(db, actor.id)}
+        path={path}
+        query={q}
+        filter={typeof query?.thread === "string" ? query.thread : ""}
+      />
     );
   } else if (current === "saved") {
     content = (
@@ -712,6 +724,18 @@ export async function Workspace({
                 ]}
               />
             </Field>
+            {(actor.role === "buyer" || studio) && (
+              <Field label="Order message language">
+                <Select
+                  name="messageLanguage"
+                  value={
+                    account.communication_language ??
+                    (account.language === "hi" ? "hi" : "en")
+                  }
+                  items={Object.entries(messageLanguages)}
+                />
+              </Field>
+            )}
             {studio && (
               <>
                 <Field label="Maker contact language">
@@ -829,7 +853,7 @@ export async function Workspace({
     const finance = await financeOverview(db, actor.id);
     content = (
       <>
-        <Panel title="Order payouts · DEMO">
+        <Panel title="Simulated order payouts">
           <Table
             columns={["Order", "Artisan", "Payout", "Date"]}
             rows={finance.payouts.map((item) => ({
@@ -845,7 +869,7 @@ export async function Workspace({
             }))}
           />
         </Panel>
-        <Panel title="Commission materials advances · DEMO">
+        <Panel title="Simulated commission materials advances">
           <Table
             columns={["Commission", "Artisan", "Advance"]}
             rows={finance.materials.map((item) => ({

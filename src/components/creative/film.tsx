@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { translate } from "@/lib/discovery";
 import type { Locale } from "@/lib/i18n";
+import { translate } from "@/lib/discovery";
 
 export function acceptsAmbientMotion() {
   const connection = (
@@ -18,111 +18,153 @@ export function acceptsAmbientMotion() {
   );
 }
 
+const motionChange = "karigar-film-motion";
+let pausedByVisitor = false;
 let foreground: HTMLVideoElement | undefined;
+const nextFilm = "karigar-next-film";
 
-type FilmProps = {
-  clip: string;
-  locale: Locale;
-  title: string;
-  ambient?: boolean;
-  widescreenOnly?: boolean;
-  loop?: boolean;
-  decorative?: boolean;
-};
+export function FilmMotionControl({ locale }: { locale: Locale }) {
+  const [paused, setPaused] = useState(false);
+  const t = translate(locale);
+  return (
+    <button
+      type="button"
+      className="film-motion-toggle editorial-link"
+      aria-pressed={paused}
+      onClick={() => {
+        pausedByVisitor = !pausedByVisitor;
+        setPaused(pausedByVisitor);
+        window.dispatchEvent(new Event(motionChange));
+      }}
+    >
+      {paused
+        ? t("Resume motion", "दृश्य फिर चलाएँ")
+        : t("Pause motion", "दृश्य रोकें")}
+    </button>
+  );
+}
 
 export function AtelierFilm({
   clip,
-  locale,
-  title,
-  ambient = false,
-  widescreenOnly = false,
-  loop = false,
   decorative = false,
-}: FilmProps) {
-  const t = translate(locale);
+  loop = false,
+  scrub = false,
+}: {
+  clip: string;
+  decorative?: boolean;
+  loop?: boolean;
+  scrub?: boolean;
+}) {
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const userPaused = useRef(false);
-  const finished = useRef(false);
-  const [playing, setPlaying] = useState(false);
   const [seen, setSeen] = useState(false);
-  const [failed, setFailed] = useState(false);
   const source = "/assets/videos/web/" + clip;
-
-  function start(film: HTMLVideoElement, explicit: boolean) {
-    if (foreground && foreground !== film) {
-      const bounds = foreground.getBoundingClientRect();
-      const visibleHeight =
-        Math.min(innerHeight, bounds.bottom) - Math.max(0, bounds.top);
-      if (
-        !explicit &&
-        !foreground.paused &&
-        visibleHeight > bounds.height * 0.35
-      )
-        return;
-      foreground.pause();
-    }
-    foreground = film;
-    if (!film.hasAttribute("src")) film.src = source + ".mp4";
-    void film.play().catch(() => {
-      if (foreground === film && film.paused) foreground = undefined;
-      if (explicit && film.error) setFailed(true);
-    });
-  }
-
   useEffect(() => {
     const film = video.current;
     const panel = frame.current;
     if (!film || !panel) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const size = matchMedia("(min-width: 641px)");
-    function refresh() {
+    let done = false;
+    let raf = 0;
+    const allow = () =>
+      visible && !document.hidden && !pausedByVisitor && acceptsAmbientMotion();
+    const rewind = () => {
+      if (film.readyState > 0) film.currentTime = 0;
+      setSeen(false);
+    };
+    function advance() {
+      if (!film || !panel || !allow() || !film.duration) return;
+      const group =
+        panel.closest(".material-films")?.getBoundingClientRect() ??
+        panel.getBoundingClientRect();
+      const from = innerHeight * 0.88;
+      const length = group.height + innerHeight * 0.36;
+      const progress = Math.max(0, Math.min(1, (from - group.top) / length));
+      film.currentTime = Math.max(
+        0,
+        Math.min(
+          film.duration - 0.04,
+          (Math.round(progress * 40) / 40) * film.duration,
+        ),
+      );
+    }
+    const seek = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(advance);
+    };
+    function release() {
       if (!film) return;
-      if (document.hidden || !visible) film.pause();
-      else if (
-        ambient &&
-        !userPaused.current &&
-        !finished.current &&
-        acceptsAmbientMotion() &&
-        (!widescreenOnly || size.matches)
-      )
-        start(film, false);
+      film.pause();
+      if (foreground === film) {
+        foreground = undefined;
+        queueMicrotask(() => window.dispatchEvent(new Event(nextFilm)));
+      }
+    }
+    function refresh() {
+      if (!film || !allow()) {
+        release();
+        return;
+      }
+      if (scrub) {
+        if (!film.hasAttribute("src")) film.src = source + ".mp4";
+        seek();
+        return;
+      }
+      if (done || (foreground && foreground !== film)) return;
+      foreground = film;
+      if (!film.hasAttribute("src")) film.src = source + ".mp4";
+      void film.play().catch(() => {
+        done = true;
+        release();
+      });
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        visible = Boolean(
-          entry?.isIntersecting && entry.intersectionRatio >= 0.35,
+        const appeared = Boolean(
+          entry?.isIntersecting && entry.intersectionRatio >= 0.3,
         );
+        if (visible && !appeared) {
+          done = false;
+          release();
+          rewind();
+        }
+        visible = appeared;
         refresh();
       },
-      { threshold: [0, 0.35] },
+      { threshold: [0, 0.3] },
     );
-    observer.observe(panel);
-    document.addEventListener("visibilitychange", refresh);
-    const preferences = () => {
-      if (reduced.matches || (widescreenOnly && !size.matches)) film.pause();
-      else refresh();
+    const finish = () => {
+      done = true;
+      release();
     };
-    reduced.addEventListener("change", preferences);
-    size.addEventListener("change", preferences);
+    observer.observe(panel);
+    film.addEventListener("ended", finish);
+    film.addEventListener("loadedmetadata", seek);
+    document.addEventListener("visibilitychange", refresh);
+    reduce.addEventListener("change", refresh);
+    window.addEventListener(motionChange, refresh);
+    window.addEventListener(nextFilm, refresh);
+    if (scrub) window.addEventListener("scroll", seek, { passive: true });
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(raf);
+      film.removeEventListener("ended", finish);
+      film.removeEventListener("loadedmetadata", seek);
       document.removeEventListener("visibilitychange", refresh);
-      reduced.removeEventListener("change", preferences);
-      size.removeEventListener("change", preferences);
-      film.pause();
-      if (foreground === film) foreground = undefined;
+      reduce.removeEventListener("change", refresh);
+      window.removeEventListener(motionChange, refresh);
+      window.removeEventListener(nextFilm, refresh);
+      window.removeEventListener("scroll", seek);
+      release();
     };
-    // A chapter's source and playback policy are stable until navigation.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, ambient, widescreenOnly]);
-
+  }, [source, scrub]);
   return (
     <div
       ref={frame}
       className={"atelier-film" + (decorative ? " atelier-film-ambient" : "")}
       data-seen={seen}
+      data-scroll-film={scrub}
     >
       {!decorative && (
         <Image
@@ -138,60 +180,15 @@ export function AtelierFilm({
         ref={video}
         muted
         playsInline
-        preload="none"
+        preload={scrub ? "auto" : "none"}
         loop={loop}
         aria-hidden="true"
-        onPlaying={() => {
-          setPlaying(true);
-          setSeen(true);
+        onPlaying={() => setSeen(true)}
+        onSeeked={() => {
+          if (scrub) setSeen(true);
         }}
-        onPause={() => setPlaying(false)}
-        onEnded={() => {
-          setPlaying(false);
-          finished.current = true;
-        }}
-        onError={() => {
-          setPlaying(false);
-          setSeen(false);
-          setFailed(true);
-        }}
+        onError={() => setSeen(false)}
       />
-      <button
-        type="button"
-        className="film-control"
-        aria-label={
-          (playing ? t("Pause", "रोकें") : t("Play", "चलाएँ")) + " · " + title
-        }
-        onClick={() => {
-          const film = video.current;
-          if (!film) return;
-          if (!film.paused) {
-            userPaused.current = true;
-            film.pause();
-          } else {
-            userPaused.current = false;
-            if (failed) {
-              film.removeAttribute("src");
-              film.load();
-              setFailed(false);
-            }
-            start(film, true);
-          }
-        }}
-      >
-        <span aria-hidden="true">{playing ? "Ⅱ" : "▷"}</span>{" "}
-        <span>
-          {playing ? t("Pause film", "फ़िल्म रोकें") : t("Play film", "फ़िल्म चलाएँ")}
-        </span>
-      </button>
-      {failed && (
-        <span className="sr-only" role="status">
-          {t(
-            "Film unavailable. Try playing again.",
-            "फ़िल्म उपलब्ध नहीं। फिर चलाकर देखें।",
-          )}
-        </span>
-      )}
     </div>
   );
 }

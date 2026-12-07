@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ClayStudy } from "@/components/creative/clay-study";
-import { AtelierFilm } from "@/components/creative/film";
+import { AtelierFilm, FilmMotionControl } from "@/components/creative/film";
 import { FilmStudies, MaterialFilms } from "@/components/creative/film-studies";
 import { CraftAtlas } from "@/components/creative/craft-atlas";
 import { GalleryExperience } from "@/components/creative/model-preview";
@@ -130,19 +130,8 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          <p className="atelier-credit">
-            {t("DEMO · AI illustration", "डेमो · एआई उदाहरण")}
-          </p>
         </div>
-        <AtelierFilm
-          clip="video-01-hero-pottery"
-          title={t("Pottery at the wheel", "चाक पर मिट्टी का काम")}
-          locale={locale}
-          ambient
-          widescreenOnly
-          decorative
-          loop
-        />
+        <AtelierFilm clip="video-01-hero-pottery" decorative loop />
       </section>
 
       <nav
@@ -154,6 +143,7 @@ export default async function Home() {
         <a href="#living-gallery">{t("The gallery", "दीर्घा")}</a>
         <a href="#collection">{t("The collection", "संग्रह")}</a>
         <a href="#craft-atlas">{t("Craft atlas", "शिल्प का भूगोल")}</a>
+        <FilmMotionControl locale={locale} />
         <AtelierSound locale={locale} />
       </nav>
       <section
@@ -167,8 +157,8 @@ export default async function Home() {
           <h2>{t("Earth takes form.", "मिट्टी आकार लेती है।")}</h2>
           <p>
             {t(
-              "Follow four moments on the wheel, from centred clay to the finished wet form. An AI process study.",
-              "चाक पर तैयार मिट्टी से बनी गीली कृति तक चार चरण देखें। यह एआई प्रक्रिया अध्ययन है।",
+              "Follow four moments on the wheel, from centred clay to the finished wet form. An illustrated process study.",
+              "चाक पर तैयार मिट्टी से बनी गीली कृति तक चार चरण देखें। यह प्रक्रिया का उदाहरण है।",
             )}
           </p>
         </div>
@@ -243,10 +233,7 @@ export default async function Home() {
             <figure>
               <StaticPhoto image={imagePack.gallery} locale={locale} />
               <figcaption>
-                {t(
-                  "Imagined gallery · AI concept still",
-                  "काल्पनिक दीर्घा · एआई उदाहरण चित्र",
-                )}
+                {t("Gallery concept illustration", "काल्पनिक दीर्घा का चित्र")}
               </figcaption>
             </figure>
           }
@@ -326,8 +313,8 @@ export default async function Home() {
           <h2>{t("Discover by place.", "जगह के ज़रिए खोजें।")}</h2>
           <p>
             {t(
-              "Browse the collection by region. Jaipur and Prayagraj are example locations in this demo.",
-              "क्षेत्र के अनुसार संग्रह देखें। जयपुर और प्रयागराज इस डेमो में उदाहरण के तौर पर हैं।",
+              "Browse the collection by region. The collection covers Jaipur and Prayagraj, the two regions featured in this preview.",
+              "क्षेत्र के अनुसार संग्रह देखें। जयपुर और प्रयागराज इस अभ्यास में उदाहरण के तौर पर हैं।",
             )}
           </p>
         </div>
@@ -396,20 +383,7 @@ export default async function Home() {
             </TextLink>
           </div>
         </div>
-        <AtelierFilm
-          clip="video-07-closing"
-          title={t(
-            "Clay and cloth in the evening light",
-            "शाम की रोशनी में मिट्टी और कपड़ा",
-          )}
-          locale={locale}
-          ambient
-          widescreenOnly
-          decorative
-        />
-        <p className="atelier-credit">
-          {t("DEMO · AI illustration", "डेमो · एआई उदाहरण")}
-        </p>
+        <AtelierFilm clip="video-07-closing" decorative />
       </section>
     </div>
   );

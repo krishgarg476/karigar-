@@ -351,6 +351,7 @@ export async function saveWorkspaceSettings(form: FormData) {
     channel: field(form, "channel"),
     language: field(form, "language"),
     phone: field(form, "phone"),
+    messageLanguage: field(form, "messageLanguage"),
   });
   if (ok && (locale === "en" || locale === "hi"))
     (await cookies()).set(localeCookie, locale, {

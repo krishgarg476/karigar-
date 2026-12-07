@@ -16,7 +16,7 @@ export default async function ReferencePage({
   const t = translate(locale);
   return (
     <main className="site-width commission-page commission-share">
-      <p className="editorial-kicker">KARIGAR · DEMO</p>
+      <p className="editorial-kicker">KARIGAR · Preview</p>
       <h1>{t("Visual references", "दृश्य संदर्भ")}</h1>
       <p>
         {t(

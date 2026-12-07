@@ -147,7 +147,7 @@ export function AtelierSound({ locale }: { locale: Locale }) {
             : t("Listen to workshop ambience", "कार्यशाला की ध्वनि सुनें")}
       </button>
       {state === "on" && (
-        <span>{t("Synthesised sound · DEMO", "संश्लेषित ध्वनि · डेमो")}</span>
+        <span>{t("Workshop-inspired sound", "कार्यशाला से प्रेरित ध्वनि")}</span>
       )}
       {state === "unavailable" && (
         <span role="status">{t("Ambience unavailable", "ध्वनि उपलब्ध नहीं")}</span>
