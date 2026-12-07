@@ -8,6 +8,7 @@ import { GalleryExperience } from "@/components/creative/model-preview";
 import { MakerRail } from "@/components/creative/maker-rail";
 import { AtelierSound } from "@/components/creative/atelier-sound";
 import { LanguageRelay } from "@/components/creative/language-relay";
+import { AudioGuide } from "@/components/creative/audio-guide";
 import { BlockMark, LoomThread } from "@/components/creative/loom-motifs";
 import {
   ListingCard,
@@ -20,7 +21,7 @@ import { href, nameIn, translate } from "@/lib/discovery";
 import { imagePack } from "@/lib/editorial-assets";
 import { discoveryContext } from "@/server/discovery";
 
-export default async function Home() {
+export async function HomeView() {
   const { locale, catalogue } = await discoveryContext();
   const t = translate(locale);
   const exhibits = [
@@ -400,4 +401,3 @@ export default async function Home() {
     </div>
   );
 }
-import { AudioGuide } from "@/components/creative/audio-guide";

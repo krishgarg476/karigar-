@@ -1,0 +1,180 @@
+/* Independently scoped styles for the Karigar cinematic landing module.
+ * All selectors stay confined to `.karigar-landing` so global application
+ * typography, layout, and design tokens remain untouched. */
+
+.karigar-landing {
+  --landing-canvas: var(--canvas, #f5f0e6);
+  --landing-sandstone: var(--sandstone, #e5d5bc);
+  --landing-tint: #ece2d0;
+  --landing-card: #faf7f1;
+  --landing-charcoal: var(--charcoal, #272820);
+  --landing-muted: var(--muted-ink, #575346);
+  --landing-terracotta: var(--terracotta, #a65339);
+  --landing-terracotta-ink: var(--terracotta-ink, #813a27);
+  --landing-indigo: var(--indigo, #263e53);
+  --landing-olive: #4c543a;
+  --landing-brass: var(--brass, #ac8956);
+  --landing-rule: var(--rule, #c9baa4);
+
+  background-color: var(--landing-canvas);
+  color: var(--landing-charcoal);
+  font-family: var(--font-body);
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+.karigar-landing-heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -0.017em;
+}
+
+.karigar-landing-note {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.karigar-landing-kicker {
+  color: var(--landing-terracotta-ink);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-weight: 750;
+  letter-spacing: 0.135em;
+  text-transform: uppercase;
+}
+
+.karigar-landing-paper {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+}
+
+.karigar-landing-stamp {
+  border: 1px dashed rgba(129, 58, 39, 0.5);
+  background-color: var(--landing-card);
+  color: var(--landing-terracotta-ink);
+  box-shadow: 1px 2px 0 rgba(39, 40, 32, 0.08);
+}
+
+.karigar-landing-nav {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.karigar-landing-nav[data-scrolled="false"] {
+  background-color: rgba(245, 240, 230, 0.74);
+  border-bottom: 1px solid rgba(201, 186, 164, 0.45);
+}
+
+.karigar-landing-nav[data-scrolled="true"] {
+  background-color: var(--landing-canvas);
+  border-bottom: 1px solid var(--landing-rule);
+}
+
+.karigar-landing-btn-primary {
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 2.85rem;
+  border: 1px solid var(--landing-indigo);
+  padding: 0.55rem 1.25rem;
+  background-color: var(--landing-indigo);
+  color: var(--landing-canvas);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 0.28em;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.karigar-landing-btn-primary:hover {
+  background-color: var(--landing-charcoal);
+  border-color: var(--landing-charcoal);
+  text-decoration: underline;
+}
+
+.karigar-landing-btn-outline {
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 2.85rem;
+  border: 1px solid var(--landing-indigo);
+  padding: 0.55rem 1.25rem;
+  background-color: rgba(245, 240, 230, 0.78);
+  color: var(--landing-indigo);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 0.28em;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.karigar-landing-btn-outline:hover {
+  background-color: var(--landing-indigo);
+  color: var(--landing-canvas);
+}
+
+.karigar-landing-closing .karigar-landing-btn-primary {
+  background-color: var(--landing-canvas);
+  border-color: var(--landing-canvas);
+  color: var(--landing-terracotta-ink);
+}
+
+.karigar-landing-closing .karigar-landing-btn-primary:hover {
+  background-color: var(--landing-sandstone);
+  border-color: var(--landing-sandstone);
+  color: var(--landing-charcoal);
+}
+
+.karigar-landing-closing .karigar-landing-btn-outline {
+  background-color: transparent;
+  border-color: var(--landing-canvas);
+  color: var(--landing-canvas);
+}
+
+.karigar-landing-closing .karigar-landing-btn-outline:hover {
+  background-color: var(--landing-canvas);
+  color: var(--landing-terracotta-ink);
+}
+
+.karigar-landing-closing a:focus-visible,
+.karigar-landing-closing button:focus-visible {
+  outline: 2px solid var(--landing-canvas);
+  outline-offset: 4px;
+}
+
+.karigar-landing-transition-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: var(--landing-canvas);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.karigar-landing-transition-curtain[data-active="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .karigar-landing {
+    scroll-behavior: auto;
+  }
+
+  .karigar-landing-transition-curtain {
+    transition: none;
+  }
+}
