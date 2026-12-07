@@ -8,5 +8,6 @@ export default async function Page({
 }: {
   searchParams: AccountQuery;
 }) {
-  return <AccountPage page="sign-in" status={(await searchParams).status} />;
+  const { status, next } = await searchParams;
+  return <AccountPage page="sign-in" status={status} returnTo={next} />;
 }

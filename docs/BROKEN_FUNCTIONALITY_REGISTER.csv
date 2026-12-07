@@ -1,0 +1,8 @@
+id,severity,status,workflow,reproduction_or_scope
+LIVE-01,P1,FIXED,Checkout loses intent,Open a valid purchase URL signed out and sign in. Account forms now preserve the allowlisted path through retries and signup.
+LIVE-02,P1,OPEN,Hosted commission actions stall,"Start a fictional digital commission; send the missed-call sample and retry; as the linked maker review references and mark the call heard. Two runs remained in Saving at different steps. Full hosted proposal and advance unverified."
+LIVE-03,P1,MISSING,Dynamic artisan and contributor registration,Open Register. Buyer is the available self-service account. Artisan provisioning remains an operator workflow and contributor is an existing buyer capability.
+LIVE-04,P1,MISSING,Owner bootstrap staff invitation and story claims,The proposed owner allowlist and invitation lifecycle and end-to-end story claim workflow have no implemented UI to test.
+LIVE-05,P2,INTERMITTENT,Hosted navigation delays,"During the parallel sweep Shop and some artwork navigations exceeded the browser wait. The flagged artwork routes worked when rechecked individually."
+LIVE-06,P2,OPEN,Generic account validation,Submit an invalid or duplicate registration. The existing generic status does not identify which validation the buyer can correct.
+LIVE-07,P2,DEVICE-DEPENDENT,Speech availability,Try reading aloud on a device without a compatible installed voice. Actual Hindi and Bengali speech varies by device.

@@ -43,6 +43,70 @@ async function signIn(page: Page, name: string) {
   await expect(page).toHaveURL("/");
 }
 
+test("checkout resumes after a failed sign-in and a fresh buyer registration", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(65_000);
+  const checkout = "/shop/low-clay-bowl/checkout";
+  const email = "return-qa-" + crypto.randomUUID() + "@karigar.test";
+  const signup = await browser.newPage({ baseURL });
+  try {
+    await signup.goto("/register");
+    await signup.getByLabel("Name").fill("Return QA Buyer");
+    await signup.getByLabel("Email").fill(email);
+    await signup.getByLabel("Password").fill("karigar-fixture-only-29");
+    await signup.getByRole("button", { name: "Create an account" }).click();
+    await expect(signup).toHaveURL("/");
+  } finally {
+    await signup.close();
+  }
+  await page.goto(checkout);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("incorrect-fixture-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/sign-in\?status=invalid&next=/);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("karigar-fixture-only-29");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(checkout);
+
+  const fresh = await browser.newPage({ baseURL });
+  try {
+    await fresh.goto("/commission/new?listing=woven-wall-study");
+    await fresh.locator('.account-links a[href^="/register"]').click();
+    await fresh.getByLabel("Name").fill("Checkout QA Buyer");
+    await fresh
+      .getByLabel("Email")
+      .fill("checkout-qa-" + crypto.randomUUID() + "@karigar.test");
+    await fresh.getByLabel("Password").fill("karigar-fixture-only-29");
+    await fresh.getByRole("button", { name: "Create an account" }).click();
+    await expect(fresh).toHaveURL("/commission/new?listing=woven-wall-study");
+  } finally {
+    await fresh.close();
+  }
+});
+
+test("account forms ignore an external checkout return URL", async ({
+  page,
+}) => {
+  await page.goto(
+    "/sign-in?next=" + encodeURIComponent("//example.test/checkout"),
+  );
+  await page.getByLabel("Email").fill("buyer@karigar.test");
+  await page.getByLabel("Password").fill("karigar-fixture-only-29");
+  await page.locator("form.access-form").evaluate((form) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "next";
+    input.value = "//example.test/checkout";
+    form.append(input);
+  });
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/");
+});
+
 test("DAT-03/04 registration returns home and starts a buyer session", async ({
   page,
 }, info) => {

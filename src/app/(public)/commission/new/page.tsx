@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { purchaseAccountPath } from "@/lib/purchase-return";
 import { saveBrief } from "@/app/actions/commission";
 import { PendingButton } from "@/components/commerce/pending-button";
 import {
@@ -12,6 +13,7 @@ import {
   nameIn,
   param,
   priceText,
+  purchasePath,
   translate,
   type QueryProps,
 } from "@/lib/discovery";
@@ -36,7 +38,7 @@ export default async function Commission({ searchParams }: QueryProps) {
           : false),
   );
   if (!listing) notFound();
-  if (!actor) redirect("/sign-in");
+  if (!actor) redirect(purchaseAccountPath("sign-in", purchasePath(listing)));
   if (actor.role !== "buyer") notFound();
   const t = translate(locale);
   const image = catalogue.media.find(

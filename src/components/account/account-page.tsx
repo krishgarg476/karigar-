@@ -6,6 +6,7 @@ import {
   recoverAccount,
 } from "@/app/actions/account";
 import { copy } from "@/lib/i18n";
+import { purchaseAccountPath, purchaseReturn } from "@/lib/purchase-return";
 import { getLocale } from "@/server/i18n/preference";
 
 type Page = "sign-in" | "register" | "recover" | "reset";
@@ -40,20 +41,26 @@ const labels = {
   },
 };
 
-export type AccountQuery = Promise<{ status?: string }>;
+export type AccountQuery = Promise<{
+  status?: string;
+  next?: string | string[];
+}>;
 
 export async function AccountPage({
   page,
   status,
   token,
+  returnTo,
 }: {
   page: Page;
   status?: string;
   token?: string;
+  returnTo?: string | string[];
 }) {
   const locale = await getLocale();
   const t = labels[locale];
   const sections = copy[locale].sections;
+  const nextPurchase = purchaseReturn(returnTo);
   const title = page === "reset" ? t.reset : sections[page].title;
   const action =
     page === "register"
@@ -89,6 +96,9 @@ export async function AccountPage({
         </p>
       )}
       <form className="access-form" action={action}>
+        {nextPurchase && (page === "sign-in" || page === "register") && (
+          <input type="hidden" name="next" value={nextPurchase} />
+        )}
         {page === "register" && (
           <label>
             {t.name}
@@ -146,7 +156,15 @@ export async function AccountPage({
           : (["sign-in"] as const)
         ).map((next) => (
           <li key={next}>
-            <Link href={"/" + next}>{sections[next].title}</Link>
+            <Link
+              href={
+                next === "recover"
+                  ? "/recover"
+                  : purchaseAccountPath(next, nextPurchase)
+              }
+            >
+              {sections[next].title}
+            </Link>
           </li>
         ))}
       </ul>

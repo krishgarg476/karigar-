@@ -279,7 +279,9 @@ test("all four listing actions guard separate deferred purchase paths", async ({
   for (const [, , path] of paths) {
     const result = await request.get(path, { maxRedirects: 0 });
     expect(result.status()).toBe(307);
-    expect(result.headers().location).toBe("/sign-in");
+    const location = new URL(result.headers().location, "http://localhost");
+    expect(location.pathname).toBe("/sign-in");
+    expect(location.searchParams.get("next")).toBe(path);
   }
   expect((await request.get("/shop/border-cloth/checkout")).status()).toBe(404);
   await signIn(page);

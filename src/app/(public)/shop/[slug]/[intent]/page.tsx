@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { notFound, redirect } from "next/navigation";
+import { purchaseAccountPath } from "@/lib/purchase-return";
 import { startPurchase } from "@/app/actions/commerce";
 import { Configurator } from "@/components/commerce/configurator";
 import { PendingButton } from "@/components/commerce/pending-button";
@@ -42,13 +43,13 @@ export default async function Purchase({
     offerTypes[listing.type].intent !== intent
   )
     notFound();
-  if (!actor) redirect("/sign-in");
+  const route = "/shop/" + slug + "/" + intent;
+  if (!actor) redirect(purchaseAccountPath("sign-in", route));
   if (actor.role !== "buyer") notFound();
   const details = await purchaseOffer(await getDatabase(), slug);
   if (!details) notFound();
   const { item, unavailable } = details;
   const t = translate(locale);
-  const route = "/shop/" + slug + "/" + intent;
   const image = catalogue.media.find(
     (asset) => asset.piece_slug === listing.piece_slug,
   );

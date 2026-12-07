@@ -20,6 +20,11 @@ Physical-device and assistive-technology checks for CRE-07 and QA-06 and Hindi c
 
 ## Evidence log (append per phase)
 
+### Hosted functionality audit
+
+- Verified fresh buyer registration and password-hash persistence in Supabase, six demo accounts, the published catalogue, private order messaging and the asynchronous buyer-only call simulation on the deployed site.
+- Fixed the purchase handoff through sign-in and registration. Tracked intermittent hosted navigation, a stalled live commission workflow and feature gaps separately. [Integration audit](INTEGRATION_AUDIT.md) · [Bug register](BROKEN_FUNCTIONALITY_REGISTER.csv)
+
 ### 2026-12-07 · Hosted PostgreSQL demonstration
 
 - Added node-postgres and forward migration 014. Vercel uses a restricted runtime login with a dedicated password through the Supabase transaction pooler. The operator uses verified TLS and the privileged session pooler for setup. The PGlite implementation and existing local records remain separate.

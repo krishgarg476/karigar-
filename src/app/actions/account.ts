@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { purchaseAccountPath, purchaseReturn } from "@/lib/purchase-return";
 import { getLocale } from "@/server/i18n/preference";
 import {
   clearSession,
@@ -13,6 +14,7 @@ import {
   register,
   requestRecovery,
   resetPassword,
+  sessionActor,
   signIn,
   signOut,
 } from "@/server/data/identity";
@@ -23,15 +25,19 @@ function field(data: FormData, name: string) {
 }
 
 export async function authenticate(data: FormData) {
+  const next = purchaseReturn(field(data, "next"));
   const db = await getDatabase();
   const token = await signIn(db, field(data, "email"), field(data, "password"));
-  if (!token) redirect("/sign-in?status=invalid");
+  if (!token) redirect(purchaseAccountPath("sign-in", next, true));
   await signOut(db, await readSession());
   await writeSession(token);
-  redirect("/");
+  redirect(
+    next && (await sessionActor(db, token))?.role === "buyer" ? next : "/",
+  );
 }
 
 export async function createAccount(data: FormData) {
+  const next = purchaseReturn(field(data, "next"));
   const db = await getDatabase();
   const token = await register(db, {
     email: field(data, "email"),
@@ -40,10 +46,10 @@ export async function createAccount(data: FormData) {
     mobile: field(data, "mobile"),
     locale: await getLocale(),
   });
-  if (!token) redirect("/register?status=invalid");
+  if (!token) redirect(purchaseAccountPath("register", next, true));
   await signOut(db, await readSession());
   await writeSession(token);
-  redirect("/");
+  redirect(next || "/");
 }
 
 export async function recoverAccount(data: FormData) {
