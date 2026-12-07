@@ -78,6 +78,9 @@ export function PublicShell({
           </div>
           <nav aria-label={content.supportNavigation}>
             <ul>
+              <li>
+                <Link href="/landing">{t("Our Story", "हमारी कहानी")}</Link>
+              </li>
               {supportSections.map((section) => (
                 <li key={section}>
                   <Link href={`/${section}`}>

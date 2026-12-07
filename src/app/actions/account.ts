@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { APP_RETURN_COOKIE } from "@/landing/lib/firstVisit";
 import { purchaseAccountPath, purchaseReturn } from "@/lib/purchase-return";
 import { getLocale } from "@/server/i18n/preference";
 import {
@@ -71,5 +73,12 @@ export async function changePassword(token: string, data: FormData) {
 export async function leaveAccount() {
   await signOut(await getDatabase(), await readSession());
   await clearSession();
+  (await cookies()).set(APP_RETURN_COOKIE, "1", {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60,
+  });
   redirect("/");
 }
