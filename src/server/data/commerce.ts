@@ -154,18 +154,25 @@ async function expire(tx: DatabaseTransaction) {
       SELECT 'commerce.expired',id::text FROM expired`);
 }
 
-export async function purchaseOffer(db: Database, slug: string) {
+export async function purchaseOffer(
+  db: Database,
+  slug: string,
+  buyerId?: ActorId,
+) {
   return db.transaction(async (tx) => {
     await expire(tx);
     const item = await offer(tx, slug);
     if (!item) return null;
-    const occupied = await tx.query(
-      `SELECT 1 FROM karigar.orders
+    const occupied = await tx.query<{ resume_order: string | null }>(
+      `SELECT CASE WHEN buyer_id=$2::uuid AND listing_slug=$3 AND kind='store'
+        AND state='held' THEN id::text END AS resume_order
+      FROM karigar.orders
       WHERE piece_slug=$1 AND kind IN ('store','artisan') AND state NOT IN ('expired','released','rejected')`,
-      [item.piece_slug],
+      [item.piece_slug, buyerId ?? null, slug],
     );
     return {
       item,
+      resumeOrder: occupied.rows[0]?.resume_order ?? null,
       unavailable: Boolean(
         occupied.rows.length ||
         (item.type === "store" &&

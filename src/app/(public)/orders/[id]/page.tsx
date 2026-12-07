@@ -101,6 +101,11 @@ export default async function OrderPage({
           {statusLabel(locale, feedback)}
         </p>
       )}
+      {canPay && (
+        <a className="button-link" href="#order-payment">
+          {t("Continue to simulated payment", "अभ्यास भुगतान पर जाएँ")}
+        </a>
+      )}
       <div className="commerce-order-grid">
         <div className="commerce-flow">
           <section className="commerce-panel">
@@ -421,7 +426,11 @@ export default async function OrderPage({
           )}
         </div>
         <aside className="commerce-flow">
-          <section className="commerce-panel">
+          <section
+            className="commerce-panel"
+            id={canPay ? "order-payment" : undefined}
+            tabIndex={canPay ? -1 : undefined}
+          >
             <h2>{t("Order total", "ऑर्डर का कुल")}</h2>
             <PriceBreakdown quote={payload.quote} locale={locale} />
             {canPay && (
@@ -429,6 +438,12 @@ export default async function OrderPage({
                 className="commerce-form"
                 action={orderAction.bind(null, id, "pay")}
               >
+                <p>
+                  {t(
+                    "This payment updates your demo order. No money is charged.",
+                    "इस अभ्यास भुगतान से ऑर्डर अपडेट होगा। कोई राशि नहीं कटेगी।",
+                  )}
+                </p>
                 <input type="hidden" name="key" value={randomUUID()} />
                 <label className="commerce-check">
                   <input name="terms" type="checkbox" required />

@@ -20,6 +20,11 @@ Physical-device and assistive-technology checks for CRE-07 and QA-06 and Hindi c
 
 ## Evidence log (append per phase)
 
+### Store checkout and payment follow-up
+
+- On the hosted Round shoulder vessel listing, verified the reservation and simulated decline against the new QA buyer. Supabase recorded the reservation, the declined payment and release of the piece.
+- Opening the same checkout URL during your own active store reservation now takes you to your order. The order links directly to the simulated payment form, and checkout explains when that form becomes available. Other buyers still see the current availability state.
+
 ### Hosted functionality audit
 
 - Verified fresh buyer registration and password-hash persistence in Supabase, six demo accounts, the published catalogue, private order messaging and the asynchronous buyer-only call simulation on the deployed site.

@@ -46,8 +46,9 @@ export default async function Purchase({
   const route = "/shop/" + slug + "/" + intent;
   if (!actor) redirect(purchaseAccountPath("sign-in", route));
   if (actor.role !== "buyer") notFound();
-  const details = await purchaseOffer(await getDatabase(), slug);
+  const details = await purchaseOffer(await getDatabase(), slug, actor.id);
   if (!details) notFound();
+  if (details.resumeOrder) redirect("/orders/" + details.resumeOrder);
   const { item, unavailable } = details;
   const t = translate(locale);
   const image = catalogue.media.find(
@@ -164,6 +165,12 @@ export default async function Purchase({
                   <p>
                     {item.reference} ·{" "}
                     {t("15-minute checkout hold", "15 मिनट का आरक्षण")}
+                  </p>
+                  <p>
+                    {t(
+                      "Reserve this piece to open your order and run a simulated payment. You won’t need card or UPI details.",
+                      "ऑर्डर खोलने और अभ्यास भुगतान के लिए कृति आरक्षित करें। कार्ड या यूपीआई विवरण की आवश्यकता नहीं है।",
+                    )}
                   </p>
                 </div>
               )}

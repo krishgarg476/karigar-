@@ -70,6 +70,15 @@ test("ORD-01–03/11/13–14 custody, concurrent reservation, expiry, release, d
   const held = a.order ?? b.order!;
   const owner = a.order ? actors.buyer : actors.reader;
   const stranger = a.order ? actors.reader : actors.buyer;
+  assert.equal(
+    (await purchaseOffer(db, "low-clay-bowl", owner))?.resumeOrder,
+    held,
+  );
+  assert.equal(
+    (await purchaseOffer(db, "low-clay-bowl", stranger))?.resumeOrder,
+    null,
+  );
+  assert.equal((await purchaseOffer(db, "low-clay-bowl"))?.resumeOrder, null);
   assert.equal(await orderDetail(db, stranger, held), null);
   assert.equal(await actOnOrder(db, stranger, held, pay()), "forbidden");
   assert.equal(
@@ -81,6 +90,10 @@ test("ORD-01–03/11/13–14 custody, concurrent reservation, expiry, release, d
     [held],
   );
   assert.equal((await orderDetail(db, owner, held))?.record.state, "expired");
+  assert.equal(
+    (await purchaseOffer(db, "low-clay-bowl", owner))?.resumeOrder,
+    null,
+  );
   const cancelled = await order("low-clay-bowl");
   assert.equal(
     await actOnOrder(db, actors.buyer, cancelled, { type: "release" }),

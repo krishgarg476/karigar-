@@ -58,6 +58,13 @@ test("Commerce: store checkout release, payment, admin fulfilment and Buyer Help
   ).toBeVisible();
   await screenshot(page, info, "bowl-checkout");
   await reviewed(page, "Reserve for checkout");
+  const reservedOrder = page.url();
+  await page.goto("/shop/low-clay-bowl/checkout");
+  await expect(page).toHaveURL(reservedOrder);
+  await page
+    .getByRole("link", { name: "Continue to simulated payment" })
+    .click();
+  await expect(page).toHaveURL(reservedOrder + "#order-payment");
   await page
     .getByRole("checkbox", { name: /I accept the order terms/ })
     .check();
