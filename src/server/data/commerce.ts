@@ -47,6 +47,7 @@ type Offer = {
   reference: string | null;
   available: boolean | null;
   rules: OptionRules | null;
+  rule_version: number | null;
 };
 export type Order = {
   id: string;
@@ -80,11 +81,11 @@ async function offer(tx: Transaction, slug: string) {
   return (
     await tx.query<Offer>(
       `
-    SELECT l.*, s.received_at,s.available,c.condition_note,c.reference,o.rules
+    SELECT l.*, s.received_at,s.available,c.condition_note,c.reference,o.rules,o.rule_version
     FROM catalogue.listings l
     LEFT JOIN karigar.demo_stock s ON s.listing_slug=l.slug
     LEFT JOIN karigar.custody_receipts c ON c.listing_slug=l.slug
-    LEFT JOIN karigar.option_sets o ON o.listing_slug=l.slug
+    LEFT JOIN karigar.listing_configuration o ON o.listing_slug=l.slug
     WHERE l.slug=$1 AND l.type <> 'commission' AND l.price_minor IS NOT NULL`,
       [slug],
     )
@@ -225,10 +226,10 @@ export async function beginPurchase(
               `
       SELECT s.id FROM karigar.committed_slots s JOIN karigar.makers m ON m.slug=$2 AND m.account_id=s.maker_id
       JOIN karigar.accounts a ON a.id=s.maker_id AND NOT a.disabled
-      WHERE s.listing_slug=$1 AND s.expires_at > now() AND s.count > (
+      WHERE s.listing_slug=$1 AND s.rule_version=$3 AND s.expires_at > now() AND s.count > (
         SELECT count(*) FROM karigar.orders WHERE committed_slot=s.id AND state NOT IN ('expired','released','rejected')
       ) ORDER BY s.created_at LIMIT 1`,
-              [slug, item.maker_slug],
+              [slug, item.maker_slug, item.rule_version],
             )
           ).rows[0]
         : undefined;
@@ -670,8 +671,8 @@ export async function commitSlots(
   if (!Number.isInteger(count) || count < 1 || count > 5) return false;
   return db.transaction(async (tx) => {
     const result = await tx.query<{ id: string }>(
-      `INSERT INTO karigar.committed_slots(listing_slug,maker_id,count)
-      SELECT o.listing_slug,a.id,$3 FROM karigar.option_sets o JOIN karigar.listings l ON l.slug=o.listing_slug
+      `INSERT INTO karigar.committed_slots(listing_slug,maker_id,count,rule_version)
+      SELECT o.listing_slug,a.id,$3,o.rule_version FROM karigar.listing_configuration o JOIN karigar.listings l ON l.slug=o.listing_slug
       JOIN karigar.makers m ON m.slug=l.maker_slug JOIN karigar.accounts a ON a.id=m.account_id
       WHERE a.id=$1 AND a.role='artisan' AND NOT a.disabled AND l.published AND l.type='made_for_you'
         AND o.listing_slug=$2 RETURNING id`,
@@ -689,9 +690,9 @@ export async function makerCommitments(db: PGlite, id: ActorId) {
       `
     SELECT l.slug,p.title,coalesce((
       SELECT sum(s.count-(SELECT count(*) FROM karigar.orders WHERE committed_slot=s.id AND state NOT IN ('expired','released','rejected')))
-      FROM karigar.committed_slots s WHERE s.maker_id=$1 AND s.listing_slug=l.slug AND s.expires_at > now()
+      FROM karigar.committed_slots s WHERE s.maker_id=$1 AND s.listing_slug=l.slug AND s.rule_version=o.rule_version AND s.expires_at > now()
     ),0)::int AS remaining
-    FROM karigar.option_sets o JOIN karigar.listings l ON l.slug=o.listing_slug
+    FROM karigar.listing_configuration o JOIN karigar.listings l ON l.slug=o.listing_slug
     JOIN karigar.pieces p ON p.slug=l.piece_slug JOIN karigar.makers m ON m.slug=l.maker_slug
     JOIN karigar.accounts a ON a.id=m.account_id AND NOT a.disabled AND a.role='artisan' WHERE a.id=$1`,
       [id],

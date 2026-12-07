@@ -2,7 +2,8 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { OptionRules } from "../../lib/commerce.ts";
 import { randomUUID } from "node:crypto";
 import { recordDemoOperation } from "./adapters.ts";
-import { audit } from "./database.ts";
+import { audit, requireDemo } from "./database.ts";
+import { listingRules } from "./listing-rules.ts";
 import { hashPassword, normalizedEmail, secret } from "./identity.ts";
 import {
   activeRole,
@@ -81,6 +82,8 @@ export type ListingRow = {
   terms: string;
   rules: OptionRules | null;
   stock: boolean | null;
+  dimensions: string | null;
+  custody_reference: string | null;
 };
 export type ListingDraft = {
   id: string;
@@ -92,6 +95,8 @@ export type ListingDraft = {
   description: string;
   price_minor: number | null;
   terms: string;
+  dimensions: string | null;
+  rules: OptionRules | null;
   state: string;
   created_at: Date;
 };
@@ -256,10 +261,11 @@ export async function assistedPhone(
 
 const listingSql = `
   SELECT l.slug,l.maker_slug,m.name AS maker,l.piece_slug,p.title,p.material,p.summary,p.craft_slug,l.type,l.published,
-    v.version,v.price_minor,v.terms,o.rules,d.available AS stock
+    v.version,v.price_minor,v.terms,o.rules,d.available AS stock,p.dimensions,c.reference AS custody_reference
   FROM karigar.listings l JOIN karigar.pieces p ON p.slug=l.piece_slug JOIN karigar.makers m ON m.slug=l.maker_slug
   JOIN LATERAL (SELECT version,price_minor,terms FROM karigar.listing_versions WHERE listing_slug=l.slug ORDER BY version DESC LIMIT 1) v ON true
-  LEFT JOIN karigar.option_sets o ON o.listing_slug=l.slug LEFT JOIN karigar.demo_stock d ON d.listing_slug=l.slug`;
+  LEFT JOIN karigar.listing_configuration o ON o.listing_slug=l.slug LEFT JOIN karigar.demo_stock d ON d.listing_slug=l.slug
+  LEFT JOIN karigar.custody_receipts c ON c.listing_slug=l.slug`;
 export async function allListings(db: PGlite, actor: string) {
   if (!uuid.test(actor)) return [];
   return (
@@ -491,6 +497,8 @@ type ListingInput = {
   type: string;
   price: number | null;
   terms: string;
+  dimensions?: string;
+  rules?: unknown;
 };
 export async function draftListing(
   db: PGlite,
@@ -504,6 +512,8 @@ export async function draftListing(
     !useful(input.description) ||
     !useful(input.terms) ||
     !offerTypes.some((v) => v === input.type) ||
+    (input.dimensions?.length ?? 0) > 100 ||
+    (input.rules != null && input.type !== "made_for_you") ||
     (input.type === "commission"
       ? input.price !== null
       : input.price === null ||
@@ -525,7 +535,15 @@ export async function draftListing(
     if (
       (input.existing && !existing) ||
       (existing && existing.type !== input.type) ||
-      (!existing && !(input.type === "artisan" || input.type === "commission"))
+      (!existing && input.type === "store" && !input.dimensions?.trim())
+    )
+      return false;
+    const rules =
+      input.rules == null ? null : listingRules(input.rules, input.price!);
+    if (
+      input.type === "made_for_you" &&
+      (!listingRules(rules ?? existing?.rules, input.price!) ||
+        (input.rules != null && !rules))
     )
       return false;
     const craft = existing?.craft_slug ?? input.craft;
@@ -541,8 +559,8 @@ export async function draftListing(
     const result = (
       await tx.query<{ id: string }>(
         `
-      INSERT INTO karigar.listing_drafts(maker_slug,listing_slug,base_version,craft_slug,title,material,description,type,price_minor,terms,authored_by)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      INSERT INTO karigar.listing_drafts(maker_slug,listing_slug,base_version,craft_slug,title,material,description,type,price_minor,terms,authored_by,dimensions,rules)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
         [
           maker,
           existing?.slug ?? null,
@@ -555,6 +573,8 @@ export async function draftListing(
           input.price,
           input.terms,
           actor,
+          input.dimensions?.trim() || null,
+          rules ? JSON.stringify(rules) : null,
         ],
       )
     ).rows[0];
@@ -630,13 +650,19 @@ export async function decideListing(
       if (!current || current.version !== draft.base_version) return false;
       version = current.version + 1;
       await tx.query(
-        "UPDATE karigar.pieces SET title=$2,material=$3,summary=$4 WHERE slug=$1",
-        [current.piece_slug, draft.title, draft.material, draft.description],
+        "UPDATE karigar.pieces SET title=$2,material=$3,summary=$4,dimensions=COALESCE($5,dimensions) WHERE slug=$1",
+        [
+          current.piece_slug,
+          draft.title,
+          draft.material,
+          draft.description,
+          draft.dimensions,
+        ],
       );
     } else {
       listing = "artwork-" + id;
       await tx.query(
-        "INSERT INTO karigar.pieces(slug,maker_slug,craft_slug,title,material,summary) VALUES ($1,$2,$3,$4,$5,$6)",
+        "INSERT INTO karigar.pieces(slug,maker_slug,craft_slug,title,material,summary,dimensions) VALUES ($1,$2,$3,$4,$5,$6,$7)",
         [
           listing,
           maker,
@@ -644,11 +670,12 @@ export async function decideListing(
           draft.title,
           draft.material,
           draft.description,
+          draft.dimensions,
         ],
       );
       await tx.query(
-        "INSERT INTO karigar.listings(slug,piece_slug,maker_slug,type,published) VALUES ($1,$1,$2,$3,true)",
-        [listing, maker, draft.type],
+        "INSERT INTO karigar.listings(slug,piece_slug,maker_slug,type,published) VALUES ($1,$1,$2,$3,$4)",
+        [listing, maker, draft.type, draft.type !== "store"],
       );
     }
     if (draft.type === "commission")
@@ -662,6 +689,19 @@ export async function decideListing(
       "INSERT INTO karigar.listing_versions(listing_slug,version,price_minor,terms,approved_at) VALUES ($1,$2,$3,$4,now())",
       [listing, version, draft.price_minor, draft.terms],
     );
+    if (draft.type === "made_for_you" && draft.rules) {
+      const values = [listing, actor, JSON.stringify(draft.rules)];
+      if (version === 1)
+        await tx.query(
+          "INSERT INTO karigar.option_sets(listing_slug,approved_by,approved_at,rules) VALUES ($1,$2,now(),$3)",
+          values,
+        );
+      else
+        await tx.query(
+          "INSERT INTO karigar.configuration_versions(listing_slug,approved_by,rules,version) VALUES ($1,$2,$3,$4)",
+          [...values, version],
+        );
+    }
     await tx.query("UPDATE karigar.makers SET featured=true WHERE slug=$1", [
       maker,
     ]);
@@ -698,7 +738,11 @@ export async function listingAvailability(
     )
       return false;
     const changed = await tx.query(
-      "UPDATE karigar.listings SET published=$3 WHERE slug=$1 AND maker_slug=$2 RETURNING slug",
+      `UPDATE karigar.listings l SET published=$3 WHERE l.slug=$1 AND l.maker_slug=$2 AND (
+        NOT $3 OR l.type<>'store' OR EXISTS (
+          SELECT 1 FROM karigar.demo_stock s JOIN karigar.custody_receipts c USING(listing_slug) WHERE s.listing_slug=l.slug AND s.available
+        )
+      ) RETURNING l.slug`,
       [listing, maker, available],
     );
     if (!changed.rows.length) return false;
@@ -708,6 +752,60 @@ export async function listingAvailability(
       available ? "listing.resumed" : "listing.paused",
       listing,
     );
+    return true;
+  });
+}
+
+export async function receiveStoreArtwork(
+  db: PGlite,
+  actor: string,
+  maker: string,
+  listing: string,
+  reference: string,
+  condition: string,
+) {
+  requireDemo();
+  if (
+    !slug.test(listing) ||
+    !/^[A-Za-z0-9][A-Za-z0-9-]{2,69}$/.test(reference) ||
+    !useful(condition, 500)
+  )
+    return false;
+  return db.transaction(async (tx) => {
+    if ((await makerAccess(tx, actor, maker)) !== "admin") return false;
+    const found = (
+      await tx.query<{ account_id: string | null }>(
+        `
+      SELECT m.account_id FROM karigar.listings l JOIN karigar.makers m ON m.slug=l.maker_slug
+      WHERE l.slug=$1 AND l.maker_slug=$2 AND l.type='store' AND EXISTS (
+        SELECT 1 FROM karigar.listing_versions WHERE listing_slug=l.slug
+      ) FOR UPDATE OF l`,
+        [listing, maker],
+      )
+    ).rows[0];
+    if (!found) return false;
+    const reserved = await tx.query(
+      "SELECT 1 FROM karigar.custody_receipts WHERE listing_slug=$1 OR reference=$2",
+      [listing, reference],
+    );
+    if (reserved.rows.length) return false;
+    await tx.query(
+      "INSERT INTO karigar.demo_stock(listing_slug,received_at,available) VALUES ($1,now(),true)",
+      [listing],
+    );
+    await tx.query(
+      "INSERT INTO karigar.custody_receipts(listing_slug,condition_note,reference,recorded_by) VALUES ($1,$2,$3,$4)",
+      [listing, condition.trim(), reference, actor],
+    );
+    if (found.account_id)
+      await notify(
+        tx,
+        found.account_id,
+        "Store custody recorded",
+        "maker",
+        maker,
+      );
+    await audit(tx, actor, "listing.custody_received", listing);
     return true;
   });
 }

@@ -14,6 +14,9 @@ import type { PGlite } from "@electric-sql/pglite";
 import {
   actOnOrder,
   beginPurchase,
+  commitSlots,
+  makerCommitments,
+  orderDetail,
   purchaseOffer,
   reviewedQuote,
   reviewKey,
@@ -34,6 +37,8 @@ import {
   assistedPhone,
   decideListing,
   draftListing,
+  receiveStoreArtwork,
+  listingAvailability,
   makerConsent,
   makerDetail,
   onboarding,
@@ -43,6 +48,7 @@ import {
   saveArtwork,
   storyDraft,
 } from "../src/server/data/maker-operations.ts";
+import type { OptionRules } from "../src/lib/commerce.ts";
 import {
   assignment,
   assignTask,
@@ -93,6 +99,173 @@ before(async () => {
     account[row.email.split("@")[0]] = row.id;
 });
 after(async () => db?.close());
+
+test("Studio authoring separates custody and maker approvals and versions configurations", async () => {
+  const maker = "courtyard-clay";
+  const base = {
+    existing: "",
+    craft: "ceramics",
+    title: "Footed clay bowl study",
+    material: "Terracotta",
+    dimensions: "16 × 7 cm",
+    description: "A broad foot supports the shallow bowl.",
+    type: "store",
+    price: 180000,
+    terms: "Simulated delivery follows successful payment.",
+  };
+  assert.equal(await draftListing(db, account.coordinator, maker, base), true);
+  const pending = (await makerDetail(db, account.artisan, maker))?.drafts.find(
+    (item) => item.title === base.title,
+  );
+  assert.ok(pending);
+  assert.equal(
+    await decideListing(db, account.admin, maker, pending.id, true),
+    false,
+  );
+  assert.equal(
+    await decideListing(db, account.artisan, maker, pending.id, true),
+    true,
+  );
+  const listing = "artwork-" + pending.id;
+  assert.equal(await purchaseOffer(db, listing), null);
+  assert.equal(
+    await listingAvailability(db, account.artisan, maker, listing, true),
+    false,
+  );
+  assert.equal(
+    await receiveStoreArtwork(
+      db,
+      account.coordinator,
+      maker,
+      listing,
+      "STUDIO-RCPT-01",
+      "Inspected once.",
+    ),
+    false,
+  );
+  assert.equal(
+    await receiveStoreArtwork(
+      db,
+      account.admin,
+      maker,
+      listing,
+      "STUDIO-RCPT-01",
+      "Inspected once.",
+    ),
+    true,
+  );
+  assert.equal(
+    await receiveStoreArtwork(
+      db,
+      account.admin,
+      maker,
+      listing,
+      "STUDIO-RCPT-02",
+      "Duplicate.",
+    ),
+    false,
+  );
+  assert.equal(await purchaseOffer(db, listing), null);
+  assert.equal(
+    await listingAvailability(db, account.artisan, maker, listing, true),
+    true,
+  );
+  const store = await purchaseOffer(db, listing);
+  assert.ok(store && !store.unavailable);
+  const quote = reviewedQuote(store.item, {});
+  assert.ok(quote);
+  const claims = await Promise.all(
+    [account.buyer, account.reader].map((actor) =>
+      beginPurchase(db, actor, listing, randomUUID(), {}, reviewKey(quote)),
+    ),
+  );
+  assert.equal(claims.filter((item) => item.order).length, 1);
+
+  const rules: OptionRules = {
+    baseDays: 8,
+    groups: [
+      {
+        id: "size",
+        label: "Size",
+        hi: "आकार",
+        options: [
+          { id: "small", label: "Small", hi: "छोटा", minor: 0, days: 0 },
+          { id: "large", label: "Large", hi: "बड़ा", minor: 25000, days: 4 },
+        ],
+      },
+    ],
+    excluded: [],
+  };
+  const custom = {
+    ...base,
+    type: "made_for_you",
+    title: "Footed form design",
+    rules,
+  };
+  assert.equal(
+    await draftListing(db, account.artisan, maker, {
+      ...custom,
+      rules: { ...rules, excluded: [{ size: "small" }, { size: "large" }] },
+    }),
+    false,
+  );
+  assert.equal(await draftListing(db, account.artisan, maker, custom), true);
+  const design = (await makerDetail(db, account.artisan, maker))?.drafts.find(
+    (item) => item.title === custom.title,
+  );
+  assert.ok(design);
+  assert.equal(
+    await decideListing(db, account.artisan, maker, design.id, true),
+    true,
+  );
+  const key = "artwork-" + design.id;
+  assert.equal(await commitSlots(db, account.artisan, key, 2), true);
+  const original = await purchaseOffer(db, key);
+  assert.ok(original);
+  const chosen = { size: "large" };
+  const former = reviewedQuote(original.item, chosen);
+  assert.ok(former);
+  const booked = await beginPurchase(
+    db,
+    account.buyer,
+    key,
+    randomUUID(),
+    chosen,
+    reviewKey(former),
+  );
+  assert.ok(booked.order);
+  assert.equal(
+    (await orderDetail(db, account.buyer, booked.order))?.record.state,
+    "invited",
+  );
+  const revision = {
+    ...custom,
+    existing: key,
+    rules: { ...rules, baseDays: 10, excluded: [chosen] },
+  };
+  assert.equal(await draftListing(db, account.artisan, maker, revision), true);
+  const current = (await makerDetail(db, account.artisan, maker))?.drafts.find(
+    (item) => item.listing_slug === key && item.state === "pending",
+  );
+  assert.ok(current);
+  assert.equal(
+    await decideListing(db, account.artisan, maker, current.id, true),
+    true,
+  );
+  const revised = await purchaseOffer(db, key);
+  assert.ok(revised);
+  assert.equal(reviewedQuote(revised.item, chosen), null);
+  assert.equal(
+    (await makerCommitments(db, account.artisan)).find(
+      (item) => item.slug === key,
+    )?.remaining,
+    0,
+  );
+  assert.deepEqual(
+    (await orderDetail(db, account.buyer, booked.order))?.quote.payload,
+    former,
+  );
+});
 
 async function buyBowl() {
   const offer = await purchaseOffer(db, "low-clay-bowl");

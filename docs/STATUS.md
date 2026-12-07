@@ -20,6 +20,12 @@ Start Phase 08 beta QA using the roadmap and acceptance checklist. Include physi
 
 ## Evidence log (append per phase)
 
+### 2026-12-07 · Completion stages A and B
+
+- Reconciled the architecture baseline and the 162 original backlog entries, three messaging follow-ups, 18 functional requirements and 20 acceptance checks in the [master audit](MASTER_COMPLETENESS_AUDIT.md).
+- Migration 010 adds maker-approved configuration revisions and a separate Central Admin custody receipt. New store listings stay private until the exact piece is received in the simulation and the maker publishes the offer. Changes to configuration options close the prior rule version to fresh slot reservations and preserve accepted quotes.
+- All 26 data checks passed. Production Chrome verified that a maker can approve new store terms, a separately signed-in administrator can receive the piece and the maker can then expose the offer. Inspected the resulting listing status in the Studio browser screenshot.
+
 ### 2026-12-07 · Private messaging and editorial playback follow-up
 
 - Added a unified Buyer and Artisan inbox and a private order conversation with original text, recipient-language preferences, separate translation records, translation concerns, read receipts, private voice and image attachments, and foreground synchronization. Central Admin retains operational status and Help. Coordinators retain assigned delivery and case work. Neither role gains general access to message bodies or recordings.

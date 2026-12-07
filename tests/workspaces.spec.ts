@@ -73,6 +73,74 @@ async function login(page: Page, alias: string) {
   await expect(page).toHaveURL("/");
 }
 
+test("Central custody and maker terms enable a new store-held offer", async ({
+  page,
+  browser,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Custody write is covered once.");
+  test.setTimeout(70_000);
+  await login(page, "artisan");
+  const operations = "/operations/makers/courtyard-clay";
+  await page.goto(operations);
+  await page.getByText("Draft store-held artwork", { exact: true }).click();
+  const form = page
+    .locator("details")
+    .filter({
+      has: page.getByText("Draft store-held artwork", { exact: true }),
+    });
+    await form.getByLabel("Craft").selectOption("ceramics");
+    await form.getByLabel("Artwork title").fill("Squared clay service plate");
+  await form.getByLabel("Material").fill("Terracotta");
+  await form.getByLabel("Dimensions").fill("22 × 3 cm");
+  await form
+    .getByLabel("Description")
+    .fill("A square clay plate with softened corners and a low rim.");
+  await form.getByLabel(/Artwork price/).fill("2100");
+  await form
+    .getByLabel(/Terms, availability/)
+    .fill("Simulated store dispatch follows accepted payment.");
+  await form.getByRole("button", { name: "Save listing draft" }).click();
+  await page
+    .getByText("Squared clay service plate · pending", { exact: true })
+    .click();
+  await page.getByLabel(/Approve the artwork/).check();
+  await page.getByRole("button", { name: "Approve store terms" }).click();
+  await expect(
+    page.getByText("Waiting for a simulated central custody receipt"),
+  ).toBeVisible();
+
+  const admin = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  await login(admin, "admin");
+  await admin.goto(operations);
+  await admin.getByText("Record simulated custody", { exact: true }).click();
+  await admin.getByLabel("Public receipt reference").fill("STUDIO-PLATE-01");
+  await admin
+    .getByLabel("Condition shown at checkout")
+    .fill("Received with an intact, shallow rim.");
+  await admin
+    .getByLabel(/Record simulated receipt of this exact finished piece/)
+    .check();
+  await admin
+    .getByRole("button", { name: "Confirm simulated receipt" })
+    .click();
+  await expect(
+    admin.getByText(/Simulated custody received · STUDIO-PLATE-01/),
+  ).toBeVisible();
+  await admin.close();
+  await page.reload();
+  const plate = page
+    .locator("section[id^='listing-']")
+    .filter({
+      has: page.getByRole("heading", { name: "Squared clay service plate" }),
+    });
+  await plate.getByRole("button", { name: "Resume approved offer" }).click();
+  await expect(plate.getByText("published", { exact: true })).toBeVisible();
+  if (process.env.KARIGAR_CAPTURE_SHELL === "1")
+    await plate.screenshot({
+      path: info.outputPath("received-store-artwork.png"),
+    });
+});
+
 for (const [alias, path, title, sections] of roles) {
   test(
     "Workspaces: " + alias + " can open every assigned section",

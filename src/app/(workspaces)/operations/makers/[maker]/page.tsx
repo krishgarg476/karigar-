@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { makerAction } from "@/app/actions/workspace";
+import { ListingOptionEditor } from "@/components/account/listing-option-editor";
 import {
   Drawer,
   Feedback,
@@ -23,15 +24,18 @@ import {
 } from "@/server/data/maker-operations";
 import { getLocale } from "@/server/i18n/preference";
 import { getActor, getDatabase } from "@/server/runtime";
+import type { OptionRules } from "@/lib/commerce";
 
 function ListingForm({
   maker,
   listing,
   crafts,
+  kind,
 }: {
   maker: string;
   listing?: ListingRow;
   crafts: readonly (readonly [string, string])[];
+  kind?: "store" | "made_for_you";
 }) {
   return (
     <form
@@ -45,16 +49,20 @@ function ListingForm({
         </>
       ) : (
         <div className="work-grid">
-          <Field label="Offer">
-            <Select
-              name="offer"
-              value="artisan"
-              items={[
-                ["artisan", "Maker-held artwork"],
-                ["commission", "Commission enquiry"],
-              ]}
-            />
-          </Field>
+          {kind ? (
+            <input type="hidden" name="offer" value={kind} />
+          ) : (
+            <Field label="Offer">
+              <Select
+                name="offer"
+                value="artisan"
+                items={[
+                  ["artisan", "Maker-held artwork"],
+                  ["commission", "Commission enquiry"],
+                ]}
+              />
+            </Field>
+          )}
           <Field label="Craft">
             <Select name="craft" items={crafts} />
           </Field>
@@ -74,6 +82,14 @@ function ListingForm({
           defaultValue={listing?.material}
           maxLength={140}
           required
+        />
+      </Field>
+      <Field label="Dimensions">
+        <input
+          name="dimensions"
+          maxLength={100}
+          defaultValue={listing?.dimensions ?? undefined}
+          required={kind === "store"}
         />
       </Field>
       <Field label="Description">
@@ -105,8 +121,46 @@ function ListingForm({
           required
         />
       </Field>
+      {(kind === "made_for_you" || listing?.type === "made_for_you") && (
+        <ListingOptionEditor approved={listing?.rules} />
+      )}
       <button className="work-button">Save listing draft</button>
     </form>
+  );
+}
+
+function ConfigurationReview({ rules }: { rules: OptionRules }) {
+  return (
+    <>
+      <p>Base making time · {rules.baseDays} days</p>
+      {rules.groups.map((group) => (
+        <Table
+          key={group.id}
+          columns={[group.label, "Price adjustment", "Additional days"]}
+          rows={group.options.map((option) => ({
+            key: option.id,
+            values: [option.label, amount(option.minor), option.days + " days"],
+          }))}
+        />
+      ))}
+      {rules.excluded.length > 0 && (
+        <p>
+          Unavailable combinations ·{" "}
+          {rules.excluded
+            .map((pair) =>
+              rules.groups
+                .map(
+                  (group) =>
+                    group.options.find((option) => option.id === pair[group.id])
+                      ?.label,
+                )
+                .filter(Boolean)
+                .join(" + "),
+            )
+            .join(", ")}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -418,44 +472,49 @@ export default async function MakerOperations({
               · {amount(l.price_minor)} · Terms v{l.version}
             </p>
             <p>{l.terms}</p>
+            {l.type === "store" && (
+              <p>
+                {l.custody_reference
+                  ? `Simulated custody received · ${l.custody_reference}`
+                  : "Waiting for a simulated central custody receipt"}
+              </p>
+            )}
             {l.rules && (
               <Drawer label="Approved configuration">
-                <p>Base making time · {l.rules.baseDays} days</p>
-                {l.rules.groups.map((group) => (
-                  <Table
-                    key={group.id}
-                    columns={[group.label, "Price adjustment", "Making time"]}
-                    rows={group.options.map((option) => ({
-                      key: option.id,
-                      values: [
-                        option.label,
-                        amount(option.minor),
-                        option.days + " days",
-                      ],
-                    }))}
-                  />
-                ))}
-                {l.rules.excluded.length > 0 && (
-                  <p>
-                    Unavailable combinations ·{" "}
-                    {l.rules.excluded
-                      .map((pair) =>
-                        l.rules?.groups
-                          .map(
-                            (group) =>
-                              group.options.find(
-                                (option) => option.id === pair[group.id],
-                              )?.label,
-                          )
-                          .filter(Boolean)
-                          .join(" + "),
-                      )
-                      .join(", ")}
-                  </p>
-                )}
+                <ConfigurationReview rules={l.rules} />
               </Drawer>
             )}
-            {artisan && (
+            {access === "admin" &&
+              l.type === "store" &&
+              !l.custody_reference && (
+                <Drawer label="Record simulated custody">
+                  <form
+                    action={makerAction.bind(null, maker, "receive-custody")}
+                    className="work-form"
+                  >
+                    <input type="hidden" name="listing" value={l.slug} />
+                    <Field label="Public receipt reference">
+                      <input
+                        name="reference"
+                        pattern="[A-Za-z0-9][A-Za-z0-9\-]{2,69}"
+                        maxLength={70}
+                        required
+                      />
+                    </Field>
+                    <Field label="Condition shown at checkout">
+                      <textarea name="condition" maxLength={500} required />
+                    </Field>
+                    <label>
+                      <input type="checkbox" name="confirm" required /> Record
+                      simulated receipt of this exact finished piece
+                    </label>
+                    <button className="work-button">
+                      Confirm simulated receipt
+                    </button>
+                  </form>
+                </Drawer>
+              )}
+            {artisan && (l.published || l.type !== "store" || l.stock) && (
               <form
                 action={makerAction.bind(
                   null,
@@ -477,6 +536,16 @@ export default async function MakerOperations({
         <Drawer label="Draft a new listing">
           <ListingForm maker={maker} crafts={crafts} />
         </Drawer>
+        <Drawer label="Draft store-held artwork">
+          <p>
+            The maker approves the offer. A simulated custody receipt is
+            recorded separately before the maker can publish it.
+          </p>
+          <ListingForm maker={maker} crafts={crafts} kind="store" />
+        </Drawer>
+        <Drawer label="Draft a configurable design">
+          <ListingForm maker={maker} crafts={crafts} kind="made_for_you" />
+        </Drawer>
         {drafts.map((l) => (
           <Drawer key={l.id} label={l.title + " · " + l.state}>
             <p>{l.description}</p>
@@ -484,6 +553,8 @@ export default async function MakerOperations({
               {l.material} · {amount(l.price_minor)}
             </p>
             <p className="work-notes">{l.terms}</p>
+            {l.dimensions && <p>Dimensions · {l.dimensions}</p>}
+            {l.rules && <ConfigurationReview rules={l.rules} />}
             {artisan && profile.selling && l.state === "pending" && (
               <form
                 action={makerAction.bind(null, maker, "publish")}
@@ -495,7 +566,9 @@ export default async function MakerOperations({
                   artwork, price, proceeds and terms shown
                 </label>
                 <button className="work-button">
-                  Approve and publish listing
+                  {l.type === "store" && !l.listing_slug
+                    ? "Approve store terms"
+                    : "Approve and publish listing"}
                 </button>
               </form>
             )}

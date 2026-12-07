@@ -18,6 +18,7 @@ import {
   commissionLimit,
   decideListing,
   draftListing,
+  receiveStoreArtwork,
   listingAvailability,
   makerConsent,
   onboarding,
@@ -227,6 +228,17 @@ export async function makerAction(maker: string, type: string, form: FormData) {
     case "listing-draft": {
       const price = field(form, "price"),
         offer = field(form, "offer");
+      const encodedRules = field(form, "rules");
+      let rules: unknown;
+      if (encodedRules) {
+        if (encodedRules.length > 18_000) break;
+        try {
+          rules = JSON.parse(encodedRules);
+        } catch {
+          break;
+        }
+        if (!rules) break;
+      }
       ok = await draftListing(db, actor.id, maker, {
         existing: field(form, "listing"),
         craft: field(form, "craft"),
@@ -241,9 +253,23 @@ export async function makerAction(maker: string, type: string, form: FormData) {
               ? Math.round(Number(price) * 100)
               : NaN,
         terms: field(form, "terms"),
+        dimensions: field(form, "dimensions"),
+        rules,
       });
       break;
     }
+    case "receive-custody":
+      ok =
+        checked &&
+        (await receiveStoreArtwork(
+          db,
+          actor.id,
+          maker,
+          field(form, "listing"),
+          field(form, "reference"),
+          field(form, "condition"),
+        ));
+      break;
     case "publish":
     case "decline":
       ok =
