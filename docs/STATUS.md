@@ -20,6 +20,11 @@ Physical-device and assistive-technology checks for CRE-07 and QA-06 and Hindi c
 
 ## Evidence log (append per phase)
 
+### 2026-12-07 · LOC-01/LOC-02 production release
+
+- Published the user-authorized local-specialties and interactive-map release from `main`, commit `5e053a3cf3397fe81d7db58044c2bfd2422335ca`. Vercel reported a successful production deployment, `GJn5HKrD4Gkt14tiRP54vn8mrwY2`. [Live map](https://karigar-green.vercel.app/shop#local-craft-map)
+- The public health endpoint returned `ready`. Live Shop HTML includes the regional spotlight and map, uses real map tiles, and sends `geolocation=(self)` in its permissions policy. In-app browser verification loaded real map tiles and confirmed that clicking Jaipur selects its three makers and 14 pieces; selecting Prayagraj updates the map and promotions to three makers and eight pieces. Resetting the map shows both regions. The local preview database and generated build/test outputs stayed outside the pushed commit.
+
 ### 2026-12-07 · LOC-02 interactive local-specialties map
 
 - Added a browser-loaded Leaflet 1.9.4 map with OpenStreetMap street tiles, dragging, touch pinch, zoom controls, keyboard panning and a reset to all mapped regions. Jaipur and Prayagraj pins and 100 km circles share the existing region preference and promoted catalogue. The selection panel shows published regional craft names and actual illustrative maker/piece counts. Marker selection works with mouse, touch, Enter and Space. Explicitly label city-centre pins and illustrative collections; expose no maker addresses or precise user location on the map.
