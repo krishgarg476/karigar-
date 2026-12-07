@@ -2,6 +2,21 @@
 
 Karigar is a story-led Indian craft discovery and marketplace project. The bilingual public preview connects an editorial journal, maker profiles, the illustrative catalogue and local demo accounts. Consult [current status](docs/STATUS.md) for verified work and [the roadmap](docs/01_ROADMAP.md) for the ordered phases. Keep the original sources intact.
 
+## Features and architecture
+
+- Browse a cinematic homepage, a craft journal, maker profiles, and 22 illustrative works. Shop links, typed search, and filters share the published catalogue. The 3D gallery, navigable workshop, audio guides, and AR previews have accessible alternatives.
+- Follow four distinct commercial paths. Store-held pieces have a reservation flow, maker-held pieces require availability confirmation, made-for-you works use maker-approved options, and commissions use versioned proposals and mutual approval.
+- Buyers and makers share private messages, attachments, order history, and Help cases. Operational workspaces use the same records with role and assignment checks.
+
+The application uses Next.js App Router, React, and TypeScript. Tailwind CSS and local styles define the editorial and workspace interfaces. GSAP, Three.js, and React Three Fiber support motion and on-demand 3D. The Next.js server runs PGlite, an embedded PostgreSQL database. Route handlers and server actions call the domain services under `src/server/data`. The database holds private records and publishes a limited catalogue projection. Playwright and Node’s test runner verify routing, permissions, data integrity, and workflows. [Architecture](docs/02_ARCHITECTURE.md)
+
+| Role | Workspace | Example address |
+| --- | --- | --- |
+| Buyer | `/buyer` | `buyer@karigar.test` |
+| Artisan | `/studio` | `artisan@karigar.test` or `river-artisan@karigar.test` |
+| Local Coordinator | `/coordinator` | `coordinator@karigar.test` or `river-coordinator@karigar.test` |
+| Central Admin | `/admin` | `admin@karigar.test` |
+
 ## Run locally
 
 Use Node.js 24 LTS or Node.js 26 and npm 11 or later.
@@ -28,7 +43,7 @@ For a workspace walkthrough, open Help as a Buyer or Artisan and submit a case w
 
 Central Admin can provision an Artisan account from a maker's operational record. The maker sets their password through the existing recovery form and local demo outbox. The outbox is an operator command for this local preview.
 
-Run `npm run db:setup` after updating an existing database to apply workspace migration 007 and retain the commerce and River Loom demo fixtures. Seed replay preserves existing passwords, holds and orders. A successful demo payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
+Run `npm run db:setup` after updating an existing database to apply pending forward migrations and retain the demo fixtures. Seed replay preserves existing passwords, holds and orders. A successful simulated payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
 
 Standard setup also loads the public showcase of 22 artworks, seven fictional maker profiles and 16 journal entries. Two researched textile features include links to their sources. Run `npm run db:setup -- --canonical` with a fresh, separate `KARIGAR_DB_DIR` for browser fixtures that expect the original four-item catalogue. The canonical flag leaves previously expanded databases intact.
 
@@ -46,6 +61,16 @@ The database uses a single application process. Stop that process before running
 - After submitting the Recover form, run `npm run demo:inbox -- buyer@karigar.test` to retrieve a pending recovery link from the local demo outbox. Links expire after 30 minutes and work once.
 
 Payment, telephone, notification and fulfilment use deterministic simulations. The phrasebook remains available by default. Optional server configuration enables author-consented message translation and transcription for orders. Optional local model setup enables search by meaning without sending public search queries off-device. See the [release setup guide](docs/PRODUCTION_SETUP_GUIDE.md) and [communication boundaries](docs/07_COMMUNICATION.md).
+
+## Environment and deployment
+
+Use `.env.example` as the reference for local configuration. The default `KARIGAR_MODE` is `demo`. `KARIGAR_DB_DIR` selects the local PGlite folder. `KARIGAR_PUBLIC_BASE_URL` changes the destination encoded on printable story cards. Configure credentials only in an ignored `.env.local` file or a deployment secret store. The site runs without a language API key or model download. `npm run search:index` refreshes the optional indexed public search, and `npm run media:export-ar` regenerates the AR files that ship with the repository. [Environment reference](docs/ENVIRONMENT_VARIABLES.md)
+
+The hands-on beta runs in one Node.js process with persistent local storage. The Next.js app builds locally and is ready for Vercel integration work. Deploying the complete marketplace on Vercel requires a hosted database adapter and a shared persistence strategy because Vercel Functions do not provide a durable writable project directory. Configure staging and verify migrations, sessions, private media, and recovery delivery before a hosted launch. Real email, calls, payments, payouts, and shipment delivery require separately approved services. Device-level AR, native accessibility, and broader media permissions remain open. [Deployment readiness](docs/DEPLOYMENT_READINESS.md) · [Vercel runtime filesystem](https://vercel.com/docs/functions/runtimes) · [Known limitations](docs/KNOWN_LIMITATIONS.md)
+
+## Repository and licensing
+
+No project software license has been selected. Dependencies and other third-party assets retain their own terms. The private repository preserves the original development sources and media history. Review research, authorship, source-media terms, and distribution permissions before changing repository visibility or distributing the project. [Media permissions](docs/MEDIA_PERMISSIONS_REPORT.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
 ## Verify changes
 

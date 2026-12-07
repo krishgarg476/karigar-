@@ -20,6 +20,13 @@ Run the remaining physical-device and assistive-technology checks for CRE-07 and
 
 ## Evidence log (append per phase)
 
+### 2026-12-07 · Private GitHub release preparation
+
+- The private GitHub destination is `krishgarg476/karigar-`. The original architecture and historical product documents remain in Git. The presentation labels its sample dialogue illustrative and contains author metadata and 29 media parts. Source and media rights remain open for public redistribution. [Permissions](MEDIA_PERMISSIONS_REPORT.md)
+- Checked all reachable objects and the complete release file list for common credential and private-data patterns. Gitleaks found one generic-key match in a Playwright-only maker fixture. Inspection confirmed it was a synthetic test password used for an account created in a temporary test database. No production credentials, local database files, private recordings or recovery links were found in the outgoing history.
+- Verified all 169 files under `public/` are tracked, along with 136 explicitly referenced asset and database paths. The dynamic paths include 48 clay frames, seven optimized film and poster pairs, three audio loops, ten GLB/USDZ files and 50 seeded public media records. The 69 image-pack duplicates are byte-identical to their runtime copies and stay local. The reachable Git pack was approximately 67.5 MiB before the documentation-only release commit. The largest historical file is the 7.2 MiB source deck, below GitHub’s 100 MiB single-file limit.
+- Verified the lockfile, formatting, lint, type checking, the production build and all 29 data tests. Setup and migration passed against a new disk fixture. The full production Chrome regression had 71 passes, zero failures and 37 fixture or duplicate-viewport skips. Axe reported zero violations across 19 desktop and 19 emulated-mobile states. The existing local cluster was outside verification. Vercel integration remains a separate stage that requires a hosted database and shared persistence. [Deployment readiness](DEPLOYMENT_READINESS.md)
+
 ### 2026-12-07 · Final release cycle
 
 - Baseline backlog from `1f6ebb0` contains 153 Done, 11 Partial and one Todo, for 165 entries. [Acceptance matrix](FINAL_ACCEPTANCE_MATRIX.csv)

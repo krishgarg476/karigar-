@@ -8,11 +8,16 @@
 /test-results/
 /.karigar-db/
 /.karigar-local/
+/Karigar_Web_Images/public/
 .env*
 !.env.example
 *.pem
+*.key
+*.p12
+*.pfx
 *.tar.gz
 __pycache__/
+*.log
 npm-debug.log*
 .DS_Store
 Thumbs.db
