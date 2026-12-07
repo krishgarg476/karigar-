@@ -1,6 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { publicSections } from "../src/lib/routes";
 
+test.beforeEach(async ({ page, context, baseURL }) => {
+  const url = baseURL ?? "http://127.0.0.1:3100";
+  await context.addCookies([
+    { name: "karigar_landing_seen_v1", value: "1", url },
+  ]);
+  await page.addInitScript(() => {
+    window.localStorage.setItem("karigar_landing_seen_v1", "1");
+  });
+});
+
 test("anonymous visitors can navigate the public shell", async ({
   page,
 }, testInfo) => {
