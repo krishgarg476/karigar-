@@ -9,7 +9,7 @@ if (mode !== "demo") {
 const config: NextConfig = {
   devIndicators: false,
   outputFileTracingRoot: __dirname,
-  serverExternalPackages: ["@electric-sql/pglite"],
+  serverExternalPackages: ["@electric-sql/pglite", "pg"],
   outputFileTracingIncludes: {
     "/*": [
       "./database/migrations/*.sql",

@@ -1,0 +1,8 @@
+.env*
+.karigar-db/
+.karigar-local/
+node_modules/
+.next/
+test-results/
+playwright-report/
+Karigar_Web_Images/public/

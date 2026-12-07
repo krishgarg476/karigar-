@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { openDatabase } from "./data/database";
+import { openHostedDatabase } from "./data/postgres";
 import { isSecret, sessionActor, sessionSeconds } from "./data/identity";
 import { seed } from "./data/seed";
 import { registerEditorialMedia } from "./data/editorial-media";
@@ -12,6 +13,13 @@ const database = globalThis as typeof globalThis & {
 };
 
 async function initialize() {
+  const backend = process.env.KARIGAR_DATABASE_BACKEND ?? "pglite";
+  if (backend === "postgres") return openHostedDatabase();
+  if (backend !== "pglite" || process.env.VERCEL === "1") {
+    throw new Error(
+      "Vercel requires the configured KARIGAR PostgreSQL backend.",
+    );
+  }
   const db = await openDatabase();
   try {
     if (

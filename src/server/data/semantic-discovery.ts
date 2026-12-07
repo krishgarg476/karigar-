@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { PGlite } from "@electric-sql/pglite";
+import type { Database } from "./database.ts";
 import { staffCollections } from "../../lib/collections.ts";
 import { nameIn } from "../../lib/discovery.ts";
 import { publicCatalogue } from "./catalogue.ts";
@@ -151,7 +151,7 @@ export async function embed(
 }
 
 export async function refreshSearchIndex(
-  db: PGlite,
+  db: Database,
   rebuild = false,
   config = semanticConfig(),
   transport: typeof fetch = fetch,
@@ -199,7 +199,7 @@ export async function refreshSearchIndex(
 
 let pending = 0;
 export async function semanticRanks(
-  db: PGlite,
+  db: Database,
   catalogue: Catalogue,
   query: string,
   config = semanticConfig(),

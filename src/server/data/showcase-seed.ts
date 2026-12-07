@@ -1,4 +1,4 @@
-import type { Transaction } from "@electric-sql/pglite";
+import type { DatabaseTransaction } from "./database.ts";
 import { registerEditorialMedia } from "./editorial-media.ts";
 import { researchedFeatures } from "./showcase-journal.ts";
 import {
@@ -27,7 +27,7 @@ const makerCrafts = new Map<string, string>([
   ...showcaseMakers.map(({ slug, craft }): [string, string] => [slug, craft]),
 ]);
 
-export async function seedShowcase(tx: Transaction) {
+export async function seedShowcase(tx: DatabaseTransaction) {
   const stories = [...showcaseStories, ...researchedFeatures];
   for (const craft of showcaseCrafts) {
     await tx.query(

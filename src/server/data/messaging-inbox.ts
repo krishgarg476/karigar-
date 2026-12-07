@@ -1,4 +1,4 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { Database } from "./database.ts";
 import { uuid } from "./operations.ts";
 
 export type ConversationSummary = {
@@ -13,7 +13,7 @@ export type ConversationSummary = {
   unread: number;
 };
 
-export async function messagingInbox(db: PGlite, actor: string) {
+export async function messagingInbox(db: Database, actor: string) {
   if (!uuid.test(actor)) return [];
   return (
     await db.query<ConversationSummary>(
@@ -47,7 +47,7 @@ export async function messagingInbox(db: PGlite, actor: string) {
 }
 
 export async function commissionMessageCursor(
-  db: PGlite,
+  db: Database,
   actor: string,
   id: string,
   seen?: string,

@@ -1,4 +1,4 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { Database } from "./database.ts";
 import type { OptionRules } from "../../lib/commerce.ts";
 import { randomUUID } from "node:crypto";
 import { recordDemoOperation } from "./adapters.ts";
@@ -48,7 +48,7 @@ export type MakerDirectoryRow = {
   stage: string | null;
   account_id: string | null;
 };
-export async function makerDirectory(db: PGlite, actor: string) {
+export async function makerDirectory(db: Database, actor: string) {
   if (!uuid.test(actor)) return [];
   return (
     await db.query<MakerDirectoryRow>(
@@ -100,7 +100,7 @@ export type ListingDraft = {
   state: string;
   created_at: Date;
 };
-export async function makerDetail(db: PGlite, actor: string, maker: string) {
+export async function makerDetail(db: Database, actor: string, maker: string) {
   if (!slug.test(maker)) return null;
   return db.transaction(async (tx) => {
     const access = await makerAccess(tx, actor, maker);
@@ -223,7 +223,7 @@ export async function makerDetail(db: PGlite, actor: string, maker: string) {
 }
 
 export async function assistedPhone(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   note: string,
@@ -266,7 +266,7 @@ const listingSql = `
   JOIN LATERAL (SELECT version,price_minor,terms FROM karigar.listing_versions WHERE listing_slug=l.slug ORDER BY version DESC LIMIT 1) v ON true
   LEFT JOIN karigar.listing_configuration o ON o.listing_slug=l.slug LEFT JOIN karigar.demo_stock d ON d.listing_slug=l.slug
   LEFT JOIN karigar.custody_receipts c ON c.listing_slug=l.slug`;
-export async function allListings(db: PGlite, actor: string) {
+export async function allListings(db: Database, actor: string) {
   if (!uuid.test(actor)) return [];
   return (
     await db.query<ListingRow>(
@@ -280,7 +280,7 @@ export async function allListings(db: PGlite, actor: string) {
 }
 
 export async function onboarding(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   input: {
@@ -343,7 +343,7 @@ export async function onboarding(
 }
 
 export async function provisionMaker(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   emailValue: string,
@@ -386,7 +386,7 @@ export async function provisionMaker(
 }
 
 export async function profileDraft(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   biography: string,
@@ -405,7 +405,7 @@ export async function profileDraft(
 }
 
 export async function storyDraft(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   title: string,
@@ -430,7 +430,7 @@ export async function storyDraft(
 }
 
 export async function makerConsent(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   kind: string,
@@ -501,7 +501,7 @@ type ListingInput = {
   rules?: unknown;
 };
 export async function draftListing(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   input: ListingInput,
@@ -598,7 +598,7 @@ export async function draftListing(
 }
 
 export async function decideListing(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   id: string,
@@ -719,7 +719,7 @@ export async function decideListing(
 }
 
 export async function listingAvailability(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   listing: string,
@@ -757,7 +757,7 @@ export async function listingAvailability(
 }
 
 export async function receiveStoreArtwork(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   listing: string,
@@ -811,7 +811,7 @@ export async function receiveStoreArtwork(
 }
 
 export async function commissionLimit(
-  db: PGlite,
+  db: Database,
   actor: string,
   maker: string,
   limit: number,
@@ -832,7 +832,7 @@ export async function commissionLimit(
 }
 
 export async function saveArtwork(
-  db: PGlite,
+  db: Database,
   actor: string,
   listing: string,
   save: boolean,
@@ -855,7 +855,7 @@ export async function saveArtwork(
 }
 
 export async function recordOutreachMatch(
-  db: PGlite,
+  db: Database,
   actor: string,
   story: string,
   maker: string,

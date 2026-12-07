@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { PGlite } from "@electric-sql/pglite";
+import type { Database } from "./database.ts";
 import { hashPassword, passwordIsValid, type Role } from "./identity.ts";
 import { registerEditorialMedia } from "./editorial-media.ts";
 import { showcaseMakers } from "./showcase-content.ts";
@@ -15,13 +15,7 @@ const accounts: [string, string, Role][] = [
   ["admin", "Demo Central Admin", "admin"],
 ];
 
-export async function seed(
-  db: PGlite,
-  password: string,
-  { showcase = false } = {},
-) {
-  if (!passwordIsValid(password))
-    throw new Error("Demo passwords must have 12–128 characters.");
+export function fixtureAccounts(showcase: boolean) {
   const additional: [string, string, Role][] = showcase
     ? showcaseMakers.map(({ slug, name }) => [
         slug,
@@ -29,13 +23,26 @@ export async function seed(
         "artisan",
       ])
     : [];
+  return [...accounts, ...additional].map(([alias, name, role]) => ({
+    email: alias + "@karigar.test",
+    name,
+    role,
+  }));
+}
+
+export async function seed(
+  db: Database,
+  password: string | ((email: string) => string),
+  { showcase = false } = {},
+) {
   const fixtures = await Promise.all(
-    [...accounts, ...additional].map(async ([alias, name, role]) => ({
-      email: alias + "@karigar.test",
-      name,
-      role,
-      hash: await hashPassword(password),
-    })),
+    fixtureAccounts(showcase).map(async ({ email, name, role }) => {
+      const selected =
+        typeof password === "function" ? password(email) : password;
+      if (!passwordIsValid(selected))
+        throw new Error("Demo passwords must have 12–128 characters.");
+      return { email, name, role, hash: await hashPassword(selected) };
+    }),
   );
   const [sql, image] = await Promise.all([
     readFile("database/seed.sql", "utf8"),

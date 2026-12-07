@@ -16,5 +16,7 @@ OD-01 geography/makers/languages/staff hours; OD-02 outreach scoring/merging/ret
 
 Keep PGlite and the app’s existing identity. Opt-in discovery uses pinned multilingual E5 weights on loopback and portable `real[]` storage for the small public corpus. Native AR uses Apple Quick Look and Android Scene Viewer with fixed metric exports. Order processing uses per-message consent when the optional provider is configured, alongside the deterministic fallback. The signed local telephone callback uses synthetic jobs with no dial-out. These choices govern the local beta and leave the original business decisions open.
 
+The hosted demonstration uses a separate Supabase PostgreSQL project backed by the same migrations and domain services. The operator uses the session pooler for forward migrations, provisioning and fictional fixtures. Vercel uses a restricted server-only login through the transaction pooler. Accounts, sessions, recovery and permission rules remain owned by Karigar. [Hosted setup](HOSTED_DEMO_SETUP.md)
+
 ## Definition of done
 A feature requires actual navigation or action, correct shared data, server enforcement where applicable, documented simulation labels, loading/empty/error states, responsive layout, accessible controls, relevant tests and evidence. A screenshot alone is not completion. Creative features require a usable fallback and performance measurement. Future-only ideas may be planned but cannot supersede required features.

@@ -8,6 +8,7 @@
 /test-results/
 /.karigar-db/
 /.karigar-local/
+/.vercel/
 /Karigar_Web_Images/public/
 .env*
 !.env.example

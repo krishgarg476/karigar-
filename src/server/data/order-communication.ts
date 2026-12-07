@@ -1,4 +1,4 @@
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import { audit, requireDemo } from "./database.ts";
 import { notify, uuid } from "./operations.ts";
 import { recordDemoOperation } from "./adapters.ts";
@@ -65,7 +65,11 @@ export type ThreadMessage = {
 };
 const eligible = `((a.role='buyer' AND o.buyer_id=a.id) OR (a.role='artisan' AND m.account_id=a.id))`;
 
-async function participant(tx: Transaction, actor: string, order: string) {
+async function participant(
+  tx: DatabaseTransaction,
+  actor: string,
+  order: string,
+) {
   return (
     await tx.query<Thread>(
       `
@@ -87,7 +91,7 @@ async function participant(tx: Transaction, actor: string, order: string) {
 }
 
 async function translate(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   id: string,
   text: string,
   source: DetectedLanguage,
@@ -126,7 +130,7 @@ const languageFor = (thread: Thread, role: Thread["access"]) => {
 };
 
 export async function orderConversation(
-  db: PGlite,
+  db: Database,
   actor: string,
   order: string,
   before?: string,
@@ -223,7 +227,7 @@ export type OrderThread = NonNullable<
 >;
 
 export async function processConsentedMessage(
-  db: PGlite,
+  db: Database,
   actor: string,
   order: string,
   id: string,
@@ -383,7 +387,7 @@ export function validOrderAttachment({ mime, bytes }: Attachment) {
 }
 
 async function insertMessage(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   thread: Thread,
   actor: string,
   body: string,
@@ -416,7 +420,7 @@ async function insertMessage(
 }
 
 export async function sendOrderMessage(
-  db: PGlite,
+  db: Database,
   actor: string,
   order: string,
   body: string,
@@ -450,7 +454,7 @@ export async function sendOrderMessage(
 }
 
 export async function orderAttachment(
-  db: PGlite,
+  db: Database,
   actor: string,
   order: string,
   id: string,
@@ -473,7 +477,7 @@ export async function orderAttachment(
 }
 
 export async function acknowledgeOrder(
-  db: PGlite,
+  db: Database,
   actor: string,
   order: string,
   id: string,
@@ -501,7 +505,7 @@ export async function acknowledgeOrder(
 }
 
 export async function updateCommunicationLanguage(
-  db: PGlite,
+  db: Database,
   actor: string,
   language: unknown,
 ) {
@@ -516,7 +520,7 @@ export async function updateCommunicationLanguage(
 export type MessageAction =
   "translate" | "concern" | "confirm" | "relay" | "retry" | "respond";
 export async function orderMessageAction(
-  db: PGlite,
+  db: Database,
   actor: string,
   order: string,
   id: string,

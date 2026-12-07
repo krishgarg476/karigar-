@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { PGlite } from "@electric-sql/pglite";
+import type { Database } from "./database.ts";
 import { uuid } from "./operations.ts";
 import { audit } from "./database.ts";
 
@@ -23,7 +23,7 @@ export interface TelephoneSandbox {
 }
 
 export function telephoneSandbox(
-  db: PGlite,
+  db: Database,
   secret: string,
   clock = Date.now,
 ): TelephoneSandbox {

@@ -1,4 +1,4 @@
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import { audit } from "./database.ts";
 import type { Role } from "./identity.ts";
 
@@ -11,7 +11,7 @@ export const calendarDate = (value: string) =>
   Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().slice(0, 10) === value;
 
-export async function activeRole(tx: Transaction, id: string) {
+export async function activeRole(tx: DatabaseTransaction, id: string) {
   if (!uuid.test(id)) return undefined;
   return (
     await tx.query<{ role: Role }>(
@@ -21,7 +21,11 @@ export async function activeRole(tx: Transaction, id: string) {
   ).rows[0]?.role;
 }
 
-export async function makerAccess(tx: Transaction, id: string, maker: string) {
+export async function makerAccess(
+  tx: DatabaseTransaction,
+  id: string,
+  maker: string,
+) {
   if (!uuid.test(id)) return undefined;
   return (
     await tx.query<{ role: Role }>(
@@ -36,7 +40,7 @@ export async function makerAccess(tx: Transaction, id: string, maker: string) {
 }
 
 export async function notify(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   recipient: string,
   kind: string,
   entity: "order" | "commission" | "case" | "task" | "maker",
@@ -49,7 +53,7 @@ export async function notify(
 }
 
 export async function adminNotice(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   actor: string,
   kind: string,
   entity: "case" | "task" | "maker",
@@ -110,7 +114,7 @@ const caseScope = `
   ))`;
 
 async function scopedCase(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   actor: string,
   id: string,
   lock = false,
@@ -123,7 +127,7 @@ async function scopedCase(
   ).rows[0];
 }
 
-export async function supportQueue(db: PGlite, actor: string) {
+export async function supportQueue(db: Database, actor: string) {
   if (!uuid.test(actor)) return [];
   return (
     await db.query<SupportCase>(
@@ -134,7 +138,7 @@ export async function supportQueue(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function caseDetail(db: PGlite, actor: string, id: string) {
+export async function caseDetail(db: Database, actor: string, id: string) {
   if (!uuid.test(id) || !uuid.test(actor)) return null;
   return db.transaction(async (tx) => {
     const item = await scopedCase(tx, actor, id);
@@ -165,7 +169,7 @@ export async function caseDetail(db: PGlite, actor: string, id: string) {
 }
 
 export async function evidenceMedia(
-  db: PGlite,
+  db: Database,
   actor: string,
   id: string,
   asset: string,
@@ -187,7 +191,7 @@ export async function evidenceMedia(
 }
 
 export async function openHelp(
-  db: PGlite,
+  db: Database,
   actor: string,
   input: { category: string; reason: string; order: string; project: string },
 ) {
@@ -282,7 +286,7 @@ function validEvidence(mime: string, bytes: Uint8Array) {
 }
 
 export async function updateCase(
-  db: PGlite,
+  db: Database,
   actor: string,
   id: string,
   cmd: CaseCommand,
@@ -389,7 +393,7 @@ const taskScope = `
   ))`;
 const taskColumns = "t.*,m.name AS maker,owner.display_name AS coordinator";
 
-export async function taskQueue(db: PGlite, actor: string) {
+export async function taskQueue(db: Database, actor: string) {
   if (!uuid.test(actor)) return [];
   return (
     await db.query<FieldTask>(
@@ -399,7 +403,7 @@ export async function taskQueue(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function fieldDetail(db: PGlite, actor: string, id: string) {
+export async function fieldDetail(db: Database, actor: string, id: string) {
   if (!uuid.test(id) || !uuid.test(actor)) return null;
   return db.transaction(async (tx) => {
     const task = (
@@ -445,7 +449,7 @@ export async function fieldDetail(db: PGlite, actor: string, id: string) {
 }
 
 export async function fieldEvidence(
-  db: PGlite,
+  db: Database,
   actor: string,
   id: string,
   asset: string,
@@ -464,7 +468,7 @@ export async function fieldEvidence(
 }
 
 export async function attachFieldEvidence(
-  db: PGlite,
+  db: Database,
   actor: string,
   id: string,
   input: { mime: string; bytes: Uint8Array; caption: string },
@@ -502,7 +506,7 @@ export async function attachFieldEvidence(
 }
 
 export async function assignment(
-  db: PGlite,
+  db: Database,
   actor: string,
   input: { maker: string; coordinator: string; move: boolean },
 ) {
@@ -560,7 +564,7 @@ export async function assignment(
 }
 
 export async function fieldEvent(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   actor: string,
   maker: string,
   task: string | null,
@@ -575,7 +579,7 @@ export async function fieldEvent(
 }
 
 export async function assignTask(
-  db: PGlite,
+  db: Database,
   actor: string,
   input: {
     maker: string;
@@ -637,7 +641,7 @@ export async function assignTask(
 }
 
 export async function updateFieldwork(
-  db: PGlite,
+  db: Database,
   actor: string,
   id: string,
   input: {

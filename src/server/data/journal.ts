@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import { asActor, audit } from "./database.ts";
 import type { Actor } from "./identity.ts";
 
@@ -23,7 +23,7 @@ type Comment = {
   created_at: Date;
 };
 
-export async function savedStorySlugs(db: PGlite, buyer: Actor) {
+export async function savedStorySlugs(db: Database, buyer: Actor) {
   return asActor(db, buyer.id, async (tx) => {
     const { rows } = await tx.query<{ story_slug: string }>(
       "SELECT story_slug FROM karigar.story_signals WHERE kind='save'",
@@ -33,7 +33,7 @@ export async function savedStorySlugs(db: PGlite, buyer: Actor) {
 }
 
 export async function storyDiscussion(
-  db: PGlite,
+  db: Database,
   slug: string,
   actor: Actor | null,
 ) {
@@ -58,7 +58,7 @@ export async function storyDiscussion(
   });
 }
 
-async function verifiedBuyer(tx: Transaction, actor: Actor) {
+async function verifiedBuyer(tx: DatabaseTransaction, actor: Actor) {
   if (actor.role !== "buyer") return null;
   const result = await tx.query<{ display_name: string }>(
     "SELECT display_name FROM karigar.accounts WHERE id=$1 AND role='buyer' AND NOT disabled FOR SHARE",
@@ -68,7 +68,7 @@ async function verifiedBuyer(tx: Transaction, actor: Actor) {
 }
 
 export async function updateStory(
-  db: PGlite,
+  db: Database,
   actor: Actor,
   slug: string,
   command:
@@ -179,7 +179,7 @@ export function validStoryPhoto(photo: Photo) {
 }
 
 export async function submitContribution(
-  db: PGlite,
+  db: Database,
   actor: Actor,
   data: Contribution,
 ) {

@@ -1,4 +1,4 @@
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import {
   audioLimit,
   briefFields,
@@ -107,7 +107,7 @@ const participant = `
   ))`;
 
 async function scoped(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   actor: string,
   id: string,
   lock = false,
@@ -123,7 +123,7 @@ async function scoped(
 }
 
 async function event(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   actor: string,
   id: string,
   kind: string,
@@ -187,7 +187,7 @@ function validAudio(audio: Audio) {
 }
 
 export async function createCommission(
-  db: PGlite,
+  db: Database,
   actor: string,
   slug: string,
   brief: Brief,
@@ -256,7 +256,7 @@ export async function createCommission(
   });
 }
 
-export async function commissionList(db: PGlite, actor: string) {
+export async function commissionList(db: Database, actor: string) {
   return (
     await db.query<
       Pick<
@@ -271,17 +271,17 @@ export async function commissionList(db: PGlite, actor: string) {
   ).rows;
 }
 
-const assetsFor = (tx: Transaction, id: string) =>
+const assetsFor = (tx: DatabaseTransaction, id: string) =>
   tx.query<Asset>(
     "SELECT id,alt,note FROM karigar.commission_assets WHERE project_id=$1 ORDER BY created_at,id",
     [id],
   );
-const latestFor = (tx: Transaction, id: string) =>
+const latestFor = (tx: DatabaseTransaction, id: string) =>
   tx.query<Proposal>(
     "SELECT version,terms,readback_language,issued_at FROM karigar.commission_proposals WHERE project_id=$1 ORDER BY version DESC",
     [id],
   );
-const messagesFor = (tx: Transaction, id: string) =>
+const messagesFor = (tx: DatabaseTransaction, id: string) =>
   tx.query<Message>(
     `
   SELECT m.id,m.actor_id,m.author,m.channel,m.source_locale,m.target_locale,m.original,m.translation,
@@ -290,13 +290,17 @@ const messagesFor = (tx: Transaction, id: string) =>
   FROM karigar.commission_messages m WHERE m.project_id=$1 ORDER BY m.created_at,m.id`,
     [id],
   );
-const approvalsFor = (tx: Transaction, id: string) =>
+const approvalsFor = (tx: DatabaseTransaction, id: string) =>
   tx.query<Approval>(
     "SELECT version,party,language,accepted_at FROM karigar.commission_approvals WHERE project_id=$1 ORDER BY accepted_at",
     [id],
   );
 
-export async function commissionDetail(db: PGlite, actor: string, id: string) {
+export async function commissionDetail(
+  db: Database,
+  actor: string,
+  id: string,
+) {
   if (!uuid.test(id)) return null;
   return db.transaction(async (tx) => {
     const project = await scoped(tx, actor, id);
@@ -345,7 +349,7 @@ export async function commissionDetail(db: PGlite, actor: string, id: string) {
   });
 }
 
-async function referenceLink(tx: Transaction, token: string) {
+async function referenceLink(tx: DatabaseTransaction, token: string) {
   if (!isSecret(token)) return undefined;
   return (
     await tx.query<Link>(
@@ -357,7 +361,7 @@ async function referenceLink(tx: Transaction, token: string) {
   ).rows[0];
 }
 
-export async function scopedReferences(db: PGlite, token: string) {
+export async function scopedReferences(db: Database, token: string) {
   return db.transaction(async (tx) => {
     const link = await referenceLink(tx, token);
     return link
@@ -370,7 +374,7 @@ export async function scopedReferences(db: PGlite, token: string) {
 }
 
 export async function commissionMedia(
-  db: PGlite,
+  db: Database,
   input: { actor?: string; project?: string; token?: string },
   id: string,
   audio = false,
@@ -441,7 +445,7 @@ export type CommissionCommand =
 type Result = { code: string; token?: string };
 
 async function call(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   id: string,
   message: string,
   attempt: number,
@@ -457,7 +461,7 @@ async function call(
 }
 
 async function post(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   p: Project,
   actor: string,
   cmd: Extract<CommissionCommand, { type: "post" }>,
@@ -550,7 +554,7 @@ async function post(
 }
 
 export async function actOnCommission(
-  db: PGlite,
+  db: Database,
   actor: string,
   id: string,
   cmd: CommissionCommand,

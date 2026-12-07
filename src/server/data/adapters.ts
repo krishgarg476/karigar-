@@ -1,4 +1,4 @@
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import { audit, requireDemo } from "./database.ts";
 import { digest } from "./identity.ts";
 import { commissionTranslations } from "../../lib/commission.ts";
@@ -35,7 +35,7 @@ type Result = {
 };
 
 export async function runDemoOperation(
-  db: PGlite,
+  db: Database,
   operation: Operation,
   requestKey: string,
   input: Input,
@@ -46,7 +46,7 @@ export async function runDemoOperation(
 }
 
 export async function recordDemoOperation(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   operation: Operation,
   requestKey: string,
   input: Input,

@@ -1,4 +1,4 @@
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import {
   charges,
   configuration,
@@ -77,7 +77,7 @@ const nextStage: Partial<Record<State, State>> = {
   dispatched: "delivered",
 };
 
-async function offer(tx: Transaction, slug: string) {
+async function offer(tx: DatabaseTransaction, slug: string) {
   return (
     await tx.query<Offer>(
       `
@@ -119,7 +119,7 @@ export function reviewedQuote(
 export const reviewKey = (snapshot: Snapshot) =>
   digest(JSON.stringify(snapshot));
 
-async function role(tx: Transaction, id: ActorId) {
+async function role(tx: DatabaseTransaction, id: ActorId) {
   return (
     await tx.query<{ role: Access }>(
       "SELECT role FROM karigar.accounts WHERE id=$1 AND NOT disabled",
@@ -129,7 +129,7 @@ async function role(tx: Transaction, id: ActorId) {
 }
 
 async function event(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   order: string,
   actor: ActorId | null,
   name: string,
@@ -142,7 +142,7 @@ async function event(
   await audit(tx, actor, "commerce." + name, order);
 }
 
-async function expire(tx: Transaction) {
+async function expire(tx: DatabaseTransaction) {
   await tx.exec(`
     WITH expired AS (
       UPDATE karigar.orders SET state='expired',until_at=NULL WHERE until_at <= now()
@@ -154,7 +154,7 @@ async function expire(tx: Transaction) {
       SELECT 'commerce.expired',id::text FROM expired`);
 }
 
-export async function purchaseOffer(db: PGlite, slug: string) {
+export async function purchaseOffer(db: Database, slug: string) {
   return db.transaction(async (tx) => {
     await expire(tx);
     const item = await offer(tx, slug);
@@ -176,7 +176,7 @@ export async function purchaseOffer(db: PGlite, slug: string) {
 }
 
 export async function beginPurchase(
-  db: PGlite,
+  db: Database,
   id: ActorId,
   slug: string,
   key: string,
@@ -297,7 +297,7 @@ export async function beginPurchase(
 }
 
 async function saveSnapshot(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   order: string,
   version: number,
   payload: Snapshot,
@@ -308,7 +308,7 @@ async function saveSnapshot(
   );
 }
 
-async function snapshot(tx: Transaction, order: string) {
+async function snapshot(tx: DatabaseTransaction, order: string) {
   return (
     await tx.query<{ revision: number; payload: Snapshot; accepted_at: Date }>(
       "SELECT revision,payload,accepted_at FROM karigar.order_snapshots WHERE order_id=$1 ORDER BY revision DESC LIMIT 1",
@@ -326,7 +326,7 @@ const scopedOrders = `FROM karigar.orders o JOIN karigar.makers m ON m.slug=o.ma
   JOIN karigar.accounts a ON a.id=$1 AND NOT a.disabled WHERE ${scope}`;
 
 async function scopedOrder(
-  tx: Transaction,
+  tx: DatabaseTransaction,
   id: ActorId,
   order: string,
   lock = false,
@@ -339,7 +339,7 @@ async function scopedOrder(
   ).rows[0];
 }
 
-export async function orderList(db: PGlite, id: ActorId) {
+export async function orderList(db: Database, id: ActorId) {
   return db.transaction(async (tx) => {
     await expire(tx);
     return (
@@ -353,7 +353,7 @@ export async function orderList(db: PGlite, id: ActorId) {
   });
 }
 
-export async function orderDetail(db: PGlite, id: ActorId, order: string) {
+export async function orderDetail(db: Database, id: ActorId, order: string) {
   if (!uuid.test(order)) return null;
   return db.transaction(async (tx) => {
     await expire(tx);
@@ -412,7 +412,7 @@ export type OrderCommand =
   | { type: "help"; category: string; detail: string };
 
 export async function actOnOrder(
-  db: PGlite,
+  db: Database,
   id: ActorId,
   order: string,
   command: OrderCommand,
@@ -663,7 +663,7 @@ export async function actOnOrder(
 }
 
 export async function commitSlots(
-  db: PGlite,
+  db: Database,
   id: ActorId,
   slug: string,
   count: number,
@@ -684,7 +684,7 @@ export async function commitSlots(
   });
 }
 
-export async function makerCommitments(db: PGlite, id: ActorId) {
+export async function makerCommitments(db: Database, id: ActorId) {
   return (
     await db.query<{ slug: string; title: string; remaining: number }>(
       `

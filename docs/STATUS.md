@@ -16,9 +16,17 @@ Assets: 22 illustrative listings, eight video sources, seven browser video and p
 External services: deterministic local adapters, a local recovery outbox, a tested optional message-processor contract and a signed synthetic phone callback.
 
 ## Next action
-Run the remaining physical-device and assistive-technology checks for CRE-07 and QA-06, review the remaining Hindi copy and rehearse deployment against a separately authorized environment. See the [open release gates](FINAL_REMAINING_TASKS.md).
+Complete the Vercel rollout and verify its public URL. Physical-device and assistive-technology checks for CRE-07 and QA-06 and Hindi copy review remain open. See the [open release gates](FINAL_REMAINING_TASKS.md).
 
 ## Evidence log (append per phase)
+
+### 2026-12-07 · Hosted PostgreSQL demonstration
+
+- Added node-postgres and forward migration 014. Vercel uses a restricted runtime login with a dedicated password through the Supabase transaction pooler. The operator uses verified TLS and the privileged session pooler for setup. The PGlite implementation and existing local records remain separate.
+- Applied all 14 migrations on Supabase PostgreSQL 17.12. Setup seeded 11 fictional accounts and 22 listings across all four listing types. Separate runtime verification passed seven seeded sign-ins and session revocations, anonymous catalogue reads, public image retrieval, private and review image denial, and anonymous account-data denial.
+- All 31 data tests passed. An isolated native PostgreSQL 17 fixture also passed migrations, seeding, authentication, bytea media and role checks. The operator secrets and generated fixture passwords are ignored. [Hosted setup](HOSTED_DEMO_SETUP.md)
+- A production-mode Next.js instance connected to Supabase passed public page, catalogue and private media checks in Chrome. Six separate seeded accounts opened their assigned workspaces, respected role and assignment boundaries, and signed out in desktop and emulated mobile sessions.
+- Formatting, lint, typecheck and the production build passed. The isolated Chrome regression recorded 68 passes, zero failures and 40 opt-in or duplicate-viewport skips.
 
 ### 2026-12-07 · Private GitHub release preparation
 

@@ -1,4 +1,4 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { Database } from "./database.ts";
 import { asActor } from "./database.ts";
 import type { Actor } from "./identity.ts";
 
@@ -66,7 +66,7 @@ export type MediaMetadata = {
   alt_hi: string | null;
 };
 
-export async function publicCatalogue(db: PGlite) {
+export async function publicCatalogue(db: Database) {
   return asActor(db, null, async (tx) => {
     const crafts = await tx.query<{
       slug: string;
@@ -114,7 +114,7 @@ export async function publicCatalogue(db: PGlite) {
 
 export type Catalogue = Awaited<ReturnType<typeof publicCatalogue>>;
 
-export async function workspaceRecords(db: PGlite, actor: Actor) {
+export async function workspaceRecords(db: Database, actor: Actor) {
   return asActor(db, actor.id, async (tx) => {
     if (actor.role === "buyer")
       return (
@@ -130,7 +130,7 @@ export async function workspaceRecords(db: PGlite, actor: Actor) {
 }
 
 export async function readMedia(
-  db: PGlite,
+  db: Database,
   actorId: string | null,
   slug: string,
 ) {

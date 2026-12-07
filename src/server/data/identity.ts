@@ -5,7 +5,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { promisify } from "node:util";
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import { audit } from "./database.ts";
 
 const scrypt = promisify(derive);
@@ -47,7 +47,7 @@ async function verifyPassword(password: string, hash?: string) {
   return timingSafeEqual(key, Buffer.from(expected, "hex")) && Boolean(hash);
 }
 
-async function attempt(db: PGlite, operation: string, identity: string) {
+async function attempt(db: Database, operation: string, identity: string) {
   const result = await db.query<{ attempts: number }>(
     `
     INSERT INTO karigar.auth_attempts VALUES ($1, 1, now())
@@ -62,7 +62,7 @@ async function attempt(db: PGlite, operation: string, identity: string) {
   return result.rows[0].attempts <= 8;
 }
 
-async function createSession(tx: Transaction, id: string) {
+async function createSession(tx: DatabaseTransaction, id: string) {
   const token = secret();
   await tx.query(
     "INSERT INTO karigar.sessions VALUES ($1,$2,now() + $3::int * interval '1 second')",
@@ -72,7 +72,7 @@ async function createSession(tx: Transaction, id: string) {
 }
 
 export async function register(
-  db: PGlite,
+  db: Database,
   input: {
     email: string;
     password: string;
@@ -108,7 +108,7 @@ export async function register(
   });
 }
 
-export async function signIn(db: PGlite, address: string, password: string) {
+export async function signIn(db: Database, address: string, password: string) {
   const email = normalizedEmail(address);
   if (!email || password.length > 128 || !(await attempt(db, "login", email)))
     return null;
@@ -134,7 +134,7 @@ export async function signIn(db: PGlite, address: string, password: string) {
   });
 }
 
-export async function sessionActor(db: PGlite, token: string) {
+export async function sessionActor(db: Database, token: string) {
   if (!isSecret(token)) return null;
   const result = await db.query<Actor>(
     `
@@ -146,7 +146,7 @@ export async function sessionActor(db: PGlite, token: string) {
   return result.rows[0] ?? null;
 }
 
-export async function signOut(db: PGlite, token: string) {
+export async function signOut(db: Database, token: string) {
   if (!isSecret(token)) return;
   await db.transaction(async (tx) => {
     const {
@@ -165,7 +165,7 @@ export async function signOut(db: PGlite, token: string) {
   });
 }
 
-export async function requestRecovery(db: PGlite, address: string) {
+export async function requestRecovery(db: Database, address: string) {
   const email = normalizedEmail(address);
   if (!email || !(await attempt(db, "recover", email))) return;
   await db.transaction(async (tx) => {
@@ -193,8 +193,18 @@ export async function requestRecovery(db: PGlite, address: string) {
   });
 }
 
+export async function pendingRecoveryToken(db: Database, email: string) {
+  const { rows } = await db.query<{ token: string }>(
+    `SELECT o.token FROM karigar.demo_recovery_outbox o JOIN karigar.recovery_tokens t USING (digest)
+    JOIN karigar.accounts a ON a.id=t.account_id
+    WHERE a.email=$1 AND t.expires_at>now() AND t.consumed_at IS NULL AND NOT a.disabled`,
+    [email],
+  );
+  return rows[0]?.token ?? null;
+}
+
 export async function resetPassword(
-  db: PGlite,
+  db: Database,
   token: string,
   password: string,
 ) {

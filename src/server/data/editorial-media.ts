@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { Transaction } from "@electric-sql/pglite";
+import type { DatabaseTransaction } from "./database.ts";
 import { imagePack } from "../../lib/editorial-assets.ts";
 import type { EditorialImage } from "../../lib/editorial-assets.ts";
 
@@ -56,7 +56,10 @@ const records: EditorialRecord[] = [
   },
 ];
 
-export async function registerEditorialMedia(tx: Transaction, media = records) {
+export async function registerEditorialMedia(
+  tx: DatabaseTransaction,
+  media = records,
+) {
   for (const record of media) {
     const story = "story" in record ? record.story : null;
     const maker = "maker" in record ? record.maker : null;

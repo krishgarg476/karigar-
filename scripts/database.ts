@@ -1,6 +1,10 @@
 import { loadEnvFile } from "node:process";
 import { openDatabase } from "../src/server/data/database.ts";
-import { normalizedEmail, secret } from "../src/server/data/identity.ts";
+import {
+  normalizedEmail,
+  pendingRecoveryToken,
+  secret,
+} from "../src/server/data/identity.ts";
 import { issueReview, revokeReview } from "../src/server/data/review.ts";
 import { seed } from "../src/server/data/seed.ts";
 
@@ -34,16 +38,10 @@ async function main() {
       case "inbox": {
         const email = normalizedEmail(input ?? "");
         if (!email) throw new Error("Supply the local account email.");
-        const result = await db.query<{ token: string }>(
-          `
-          SELECT o.token FROM karigar.demo_recovery_outbox o JOIN karigar.recovery_tokens t USING (digest)
-          JOIN karigar.accounts a ON a.id=t.account_id
-          WHERE a.email=$1 AND t.expires_at>now() AND t.consumed_at IS NULL AND NOT a.disabled`,
-          [email],
-        );
+        const linkToken = await pendingRecoveryToken(db, email);
         console.log(
-          result.rows[0]
-            ? "DEMO reset path: /recover/" + result.rows[0].token
+          linkToken
+            ? "DEMO reset path: /recover/" + linkToken
             : "No pending local recovery link.",
         );
         break;

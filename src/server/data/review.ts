@@ -1,4 +1,4 @@
-import type { PGlite, Transaction } from "@electric-sql/pglite";
+import type { Database, DatabaseTransaction } from "./database.ts";
 import { audit } from "./database.ts";
 import { digest, isSecret, secret } from "./identity.ts";
 
@@ -13,7 +13,7 @@ type ReviewStory = {
 };
 
 export async function issueReview(
-  db: PGlite,
+  db: Database,
   story: string,
   operator?: string,
 ) {
@@ -42,7 +42,7 @@ export async function issueReview(
   return token;
 }
 
-export async function revokeReview(db: PGlite, token: string) {
+export async function revokeReview(db: Database, token: string) {
   if (!isSecret(token)) return false;
   return db.transaction(async (tx) => {
     const result = await tx.query<{ id: string }>(
@@ -56,7 +56,7 @@ export async function revokeReview(db: PGlite, token: string) {
   });
 }
 
-async function scopedStory(tx: Transaction, token: string) {
+async function scopedStory(tx: DatabaseTransaction, token: string) {
   const {
     rows: [story],
   } = await tx.query<ReviewStory>(
@@ -71,7 +71,7 @@ async function scopedStory(tx: Transaction, token: string) {
   return story;
 }
 
-export async function readReview(db: PGlite, token: string) {
+export async function readReview(db: Database, token: string) {
   if (!isSecret(token)) return null;
   return db.transaction(async (tx) => {
     const story = await scopedStory(tx, token);
@@ -91,7 +91,11 @@ export async function readReview(db: PGlite, token: string) {
   });
 }
 
-export async function readReviewMedia(db: PGlite, token: string, slug: string) {
+export async function readReviewMedia(
+  db: Database,
+  token: string,
+  slug: string,
+) {
   if (!isSecret(token)) return null;
   return db.transaction(async (tx) => {
     const story = await scopedStory(tx, token);
@@ -106,7 +110,7 @@ export async function readReviewMedia(db: PGlite, token: string, slug: string) {
 }
 
 export async function submitReview(
-  db: PGlite,
+  db: Database,
   token: string,
   kind: string,
   message: string,

@@ -1,4 +1,4 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { Database } from "./database.ts";
 import { audit } from "./database.ts";
 import { activeRole, calendarDate, fieldEvent, useful } from "./operations.ts";
 import { channels } from "./maker-operations.ts";
@@ -7,7 +7,7 @@ import {
   type MessageLanguage,
 } from "../../lib/message-language.ts";
 
-export async function accountSettings(db: PGlite, id: string) {
+export async function accountSettings(db: Database, id: string) {
   return (
     await db.query<{
       email: string;
@@ -30,7 +30,7 @@ export async function accountSettings(db: PGlite, id: string) {
 }
 
 export async function updateSettings(
-  db: PGlite,
+  db: Database,
   id: string,
   input: {
     name: string;
@@ -87,7 +87,7 @@ export async function updateSettings(
   });
 }
 
-export async function notificationInbox(db: PGlite, actor: string) {
+export async function notificationInbox(db: Database, actor: string) {
   return (
     await db.query<{
       id: string;
@@ -105,14 +105,14 @@ export async function notificationInbox(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function readNotifications(db: PGlite, actor: string) {
+export async function readNotifications(db: Database, actor: string) {
   await db.query(
     "UPDATE karigar.notifications SET read_at=now() WHERE recipient=$1 AND read_at IS NULL AND EXISTS(SELECT 1 FROM karigar.accounts WHERE id=$1 AND NOT disabled)",
     [actor],
   );
 }
 
-export async function savedRecords(db: PGlite, actor: string) {
+export async function savedRecords(db: Database, actor: string) {
   return (
     await db.query<{ slug: string; title: string; kind: "Story" | "Artwork" }>(
       `
@@ -127,7 +127,7 @@ export async function savedRecords(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function contributions(db: PGlite, actor: string) {
+export async function contributions(db: Database, actor: string) {
   return (
     await db.query<{
       slug: string;
@@ -146,7 +146,7 @@ export async function contributions(db: PGlite, actor: string) {
 
 export { orderConversation, sendOrderMessage } from "./order-communication.ts";
 
-export async function financeOverview(db: PGlite, actor: string) {
+export async function financeOverview(db: Database, actor: string) {
   return db.transaction(async (tx) => {
     const role = await activeRole(tx, actor);
     if (role !== "admin" && role !== "artisan")
@@ -200,7 +200,7 @@ export async function financeOverview(db: PGlite, actor: string) {
   });
 }
 
-export async function staffDirectory(db: PGlite, actor: string) {
+export async function staffDirectory(db: Database, actor: string) {
   return (
     await db.query<{
       id: string;
@@ -225,7 +225,7 @@ export async function staffDirectory(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function operationalTrend(db: PGlite, actor: string) {
+export async function operationalTrend(db: Database, actor: string) {
   return (
     await db.query<{
       day: string;
@@ -256,7 +256,7 @@ export async function operationalTrend(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function unreadCount(db: PGlite, actor: string) {
+export async function unreadCount(db: Database, actor: string) {
   return (
     await db.query<{ count: number }>(
       `
@@ -267,7 +267,7 @@ export async function unreadCount(db: PGlite, actor: string) {
   ).rows[0].count;
 }
 
-export async function visitQueue(db: PGlite, actor: string) {
+export async function visitQueue(db: Database, actor: string) {
   return (
     await db.query<{
       id: string;
@@ -289,7 +289,7 @@ export async function visitQueue(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function fieldActivity(db: PGlite, actor: string) {
+export async function fieldActivity(db: Database, actor: string) {
   return (
     await db.query<{
       id: string;
@@ -311,7 +311,7 @@ export async function fieldActivity(db: PGlite, actor: string) {
   ).rows;
 }
 
-export async function outreach(db: PGlite, actor: string) {
+export async function outreach(db: Database, actor: string) {
   return (
     await db.query<{
       slug: string;
@@ -342,7 +342,7 @@ export async function outreach(db: PGlite, actor: string) {
 }
 
 export async function createCandidate(
-  db: PGlite,
+  db: Database,
   actor: string,
   input: {
     story: string;
@@ -357,7 +357,8 @@ export async function createCandidate(
     if ((await activeRole(tx, actor)) !== "admin") return null;
     const source = (
       await tx.query(
-        "SELECT 1 FROM karigar.contributions WHERE story_slug=$1 FOR UPDATE",
+        `SELECT 1 FROM karigar.contributions c JOIN karigar.stories s ON s.slug=c.story_slug
+        WHERE c.story_slug=$1 FOR UPDATE OF s`,
         [input.story],
       )
     ).rows[0];
@@ -406,7 +407,7 @@ export async function createCandidate(
   });
 }
 
-export async function queueNote(db: PGlite, actor: string, note?: string) {
+export async function queueNote(db: Database, actor: string, note?: string) {
   return db.transaction(async (tx) => {
     if ((await activeRole(tx, actor)) !== "admin") return null;
     if (note !== undefined) {
