@@ -6,14 +6,16 @@ The release preserves the story-led public website, the four distinct commerce p
 
 | Area | Included in the local release |
 | --- | --- |
-| Public discovery | Nine homepage chapters, Explore and contribution, attribution and engagement, typed search, 20 artwork listings, six curated collections, seven public maker profiles and five crafts in Jaipur and Prayagraj. The 14 journal entries include two source-attributed features. |
+| Public discovery | Nine homepage chapters, Explore and contribution, attribution and engagement, typed search, 22 artwork listings, six curated collections, seven public maker profiles and five crafts in Jaipur and Prayagraj. The 16 journal entries include two source-attributed features. |
 | Commerce | Store custody and unique stock reservation, maker-held availability, maker-approved configuration and revision, and guided commission. Studio authors all four offer types. Central custody receipt and maker terms are separate actions. |
-| Communication | Scoped messaging and attachments, local sample translation, voice recording, installed-device narration, read receipts, notification links and simulated phone delivery. A scripted phone-only commission can run without Studio. |
+| Communication | Scoped messaging and attachments, local sample translation, optional consented translation and transcription for orders, voice recording, read receipts and simulated phone delivery. A scripted phone-only commission can run without Studio. The new phone sandbox verifies signed events and replays without dialing out. |
 | Operations | All four role workspaces, private review, independent story and selling decisions, tasks and field visits, Help ownership and evidence, fulfilment, notifications and finance views. |
 | Creative | Seven browser video and poster pairs, four ceramic forms in a procedural gallery, a 48-frame clay interaction, three opt-in ambience tracks, artwork inspection, scale and shared visuals. M01–M21 retain their evidence in the traceability register. |
-| Optional experiences | Illustrated workshop, procedural textile study, installed-device artwork narration, lexical search alternatives and printable QR story cards. Physical AR and immersive panorama remain open. |
+| Optional experiences | Navigable pottery room and illustrated fallback, native AR entry and five scaled models, textile study, on-device narration and transcripts, genuine local model search and printable QR story cards. Camera placement and authentic photographic panorama acceptance remain open. |
 
-The local asset directory contains eight original and seven browser MP4 files, 136 WebP files, two PNG source illustrations and three MP3 ambience files. The asset manifest also identifies procedural sources and pending media. The separate showcase contains 17 buyers, 32 orders, 12 commission projects, 106 messages, 20 coordinator tasks, 12 field visits, 10 outreach leads, 12 Help cases, 644 notifications and four simulated payouts.
+The local asset directory contains eight original and seven browser MP4 files, 138 WebP files, two PNG source illustrations, three MP3 ambience files and ten GLB/USDZ model files. The asset manifest identifies other procedural sources and pending media. The separate showcase contains 17 buyers, 32 orders, 12 commission projects, 106 messages, 20 coordinator tasks, 12 field visits, 10 outreach leads, 12 Help cases, 644 notifications and four simulated payouts.
+
+The reconciled register reports 155 Done and ten Partial out of 165 tasks, or 93.94% Done. The continuous discovery-to-sale test closes QA-02. Model-based local discovery closes OPT-05. The other release gates remain defined in the twenty-row acceptance matrix. [Acceptance report](FINAL_ACCEPTANCE_REPORT.md) · [Performance](PERFORMANCE_REPORT.md) · [Accessibility](ACCESSIBILITY_REPORT.md) · [Rights](MEDIA_PERMISSIONS_REPORT.md)
 
 ## Workspace inventory
 
@@ -24,7 +26,9 @@ The local asset directory contains eight original and seven browser MP4 files, 1
 
 ## Browser screenshots
 
-The captures come from the local production build. Mobile uses a Chrome viewport emulation. The four dashboard captures use the populated operational showcase. The full captures are stored under `.karigar-local/master-screenshots/`.
+The final captures come from the local production build. Mobile uses a Chrome viewport emulation. The role snapshots use a private copy of the populated operational showcase. Final screenshots are under [`.karigar-local/release-screenshots/`](../.karigar-local/release-screenshots/). The previous checkpoint’s full-size captures remain available below for reference.
+
+Current screenshots include [the film homepage](../.karigar-local/release-screenshots/home-desktop.jpg), [mobile Home](../.karigar-local/release-screenshots/home-mobile.jpg), [journal](../.karigar-local/release-screenshots/journal-desktop.jpg), [typed search](../.karigar-local/release-screenshots/global-search-desktop.jpg), [semantic results](../.karigar-local/release-screenshots/semantic-results-desktop.png), [AR entry and fallback](../.karigar-local/release-screenshots/ar-entry-and-fallback-mobile.png), [immersive workshop](../.karigar-local/release-screenshots/immersive-workshop-desktop.png), [textile study](../.karigar-local/release-screenshots/textile-desktop.jpg), [audio guide](../.karigar-local/release-screenshots/workshop-audio-controls-desktop.png), [order messages](../.karigar-local/release-screenshots/order-messaging-desktop.png) and [commission workspace](../.karigar-local/release-screenshots/commission-desktop.png).
 
 | View | Desktop | Tablet or mobile |
 | --- | --- | --- |
@@ -45,4 +49,4 @@ The captures come from the local production build. Mobile uses a Chrome viewport
 
 ## Run and present
 
-Use `npm.cmd ci`, `npm.cmd run db:setup` and `npm.cmd run dev` from the workspace. The operational showcase is a separate command and cluster. The latest checkpoint is the commit named **Verify the local Karigar beta and document release gates**. Keep the committed content separate from the ignored database and browser artifacts. [Access guide](DEMO_ACCESS_GUIDE.md) · [Walkthrough](BETA_DEMO_GUIDE.md) · [Open release gates](FINAL_REMAINING_TASKS.md) · [Deployment boundaries](DEPLOYMENT_READINESS.md)
+Use `npm.cmd ci`, `npm.cmd run db:setup` and `npm.cmd run dev` from the workspace. The operational showcase is a separate command and cluster. Keep the committed content separate from the ignored database and browser artifacts. [Access guide](DEMO_ACCESS_GUIDE.md) · [Walkthrough](BETA_DEMO_GUIDE.md) · [Open release gates](FINAL_REMAINING_TASKS.md) · [Deployment boundaries](DEPLOYMENT_READINESS.md)

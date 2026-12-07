@@ -7,3 +7,9 @@
 - Many public and key form controls have English and Hindi labels. Long researched articles, several maker biographies and operational fields need professional Hindi review and translation.
 - The supplied catalogue supports 20 distinct listings, seven public maker profiles and five crafts. Source-backed journal coverage increases to 14 editorial and story entries before community contributions. Additional releases need genuinely distinct imagery, profiles, research and coherent offers.
 - Browser tests use desktop Chrome and emulated widths. They do not substitute for real mobile GPU, camera, microphone, VoiceOver or TalkBack verification. [Remaining tasks](FINAL_REMAINING_TASKS.md)
+# Final cycle additions
+
+- Native AR model files, Android and iOS entry and the browser fallback are implemented. Real camera and physical placement remain open. The workshop is a procedural reconstruction with controls and readable articles. An authentic photographic panorama requires an approved asset.
+- Optional local multilingual E5 search was exercised with genuine inference. Roman Hindi ranked lower than the reviewed Hindi and Bengali script examples in the small curated probe. Keyword search remains available.
+- Author-consented order translation and transcription passed a mocked API contract. Real provider accuracy, automatic processing across commissions, live basic-phone audio, DTMF and consented recording remain open. The signed callback operates only on synthetic order jobs.
+- Public catalogue expansion targets beyond 22 illustrations, full Hindi copy, client-device audio and native accessibility, field performance and hosted deployment remain open. [Final acceptance matrix](FINAL_ACCEPTANCE_MATRIX.csv)

@@ -13,9 +13,9 @@ test("expanded public catalogue links editorial, makers, search and filtered art
     /DEMO-PRIVATE|karigar\.test|private_contact_lead|payout_reference/,
   );
   const catalogue = await response.json();
-  expect(catalogue.listings).toHaveLength(20);
+  expect(catalogue.listings).toHaveLength(22);
   expect(catalogue.makers).toHaveLength(7);
-  expect(catalogue.stories).toHaveLength(14);
+  expect(catalogue.stories).toHaveLength(16);
   expect((await request.get("/api/media/review-study")).status()).toBe(404);
 
   await page.goto("/");
@@ -70,7 +70,10 @@ test("expanded public catalogue links editorial, makers, search and filtered art
   await expect(
     page.getByRole("heading", { name: "Kiln Margin", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".listing-card")).toHaveCount(4);
+  await expect(page.locator(".listing-card")).toHaveCount(5);
+  await expect(
+    page.getByRole("link", { name: /Pale lidded jar/ }),
+  ).toBeVisible();
 
   await page.goto("/search?q=block+printing");
   await expect(

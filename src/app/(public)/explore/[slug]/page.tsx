@@ -15,6 +15,7 @@ import {
   TextLink,
 } from "@/components/public/discovery-ui";
 import { StoryShare } from "@/components/public/story-share";
+import { AudioGuide } from "@/components/creative/audio-guide";
 import {
   dictionaryLabel,
   formatLabels,
@@ -115,6 +116,26 @@ export default async function Story({ params, searchParams }: Props) {
           )}
         </p>
       </Intro>
+      <AudioGuide
+        text={
+          feature && locale === "hi"
+            ? feature.subtitle[1]
+            : story.title + ". " + story.body
+        }
+        language={
+          feature && locale === "hi"
+            ? "hi"
+            : /\p{Script=Devanagari}/u.test(story.body)
+              ? "hi"
+              : "en"
+        }
+        hindi={locale === "hi"}
+        title={
+          feature && locale === "hi"
+            ? "परिचय सुनें"
+            : t("Listen to the story", "कहानी सुनें")
+        }
+      />
       <nav
         className="chapter-index story-index"
         aria-label={t("Story sections", "कहानी के भाग")}

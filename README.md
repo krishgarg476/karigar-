@@ -14,6 +14,8 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:3000). The embedded PostgreSQL database lives in the ignored `.karigar-db` directory by default. Setup applies the SQL migrations and loads fictional records. The first seed prints a generated password for the new demo accounts. Set `KARIGAR_DEMO_PASSWORD` in the environment or your ignored `.env.local` before setup if you want to choose the password. Rerunning seed preserves existing passwords.
 
+See [where KARIGAR stores accounts, messages, and recovery emails](docs/LOCAL_BACKEND_AND_EMAIL.md) for the local database paths and the distinction between the recovery queue and live email delivery.
+
 Sign in as `buyer@karigar.test`, `artisan@karigar.test`, `coordinator@karigar.test` or `admin@karigar.test`. After sign-in, use Account in the header to open the corresponding workspace. The anonymous `/api/catalogue` endpoint shows the linked example records. A production-mode local preview uses `npm run build` followed by `npm start`.
 
 Start public discovery with [Clay and light](http://127.0.0.1:3000/explore/clay-and-light), then visit Courtyard Clay and Low clay bowl. The journal also accepts public demo stories and comments from a buyer account. Use the supplied image pack [manifest](Karigar_Web_Images/image-manifest.csv) for the source and dimensions of the rendered stills.
@@ -28,21 +30,22 @@ Central Admin can provision an Artisan account from a maker's operational record
 
 Run `npm run db:setup` after updating an existing database to apply workspace migration 007 and retain the commerce and River Loom demo fixtures. Seed replay preserves existing passwords, holds and orders. A successful demo payment for either finished piece consumes its unique stock in that database. Use the decline or release action to demonstrate checkout while keeping the piece available.
 
-Standard setup also loads the public showcase of twenty artworks, seven fictional maker profiles and fourteen journal entries. Two researched textile features include links to their sources. Run `npm run db:setup -- --canonical` with a fresh, separate `KARIGAR_DB_DIR` for browser fixtures that expect the original four-item catalogue. The canonical flag leaves previously expanded databases intact.
+Standard setup also loads the public showcase of 22 artworks, seven fictional maker profiles and 16 journal entries. Two researched textile features include links to their sources. Run `npm run db:setup -- --canonical` with a fresh, separate `KARIGAR_DB_DIR` for browser fixtures that expect the original four-item catalogue. The canonical flag leaves previously expanded databases intact.
 
 For populated workspaces, run `npm.cmd run demo:showcase` in PowerShell. The command creates its own ignored database and preserves it when rerun. Use the [account guide](docs/DEMO_ACCESS_GUIDE.md) to start it and the [walkthrough](docs/BETA_DEMO_GUIDE.md) to present it. Configure `KARIGAR_PUBLIC_BASE_URL` when a printed story card will be scanned from another device.
 
-The homepage opens with a poster and optional silent films. **Enter the 3D gallery** loads the procedural sandstone room on demand. Use the scroll path or the gallery position buttons. On an artwork page, use **Magnify illustration** and, where available, **Inspect in 3D**. The Fluted planter configuration uses the maker's approved size and finish options. **Listen to workshop ambience** enables an original synthesized soundtrack for the current page.
+The homepage opens with a poster and optional silent films. **Enter the 3D gallery** loads the procedural sandstone room on demand. Use the scroll path or the gallery position buttons. On an artwork page, use **Magnify illustration**, **Inspect in 3D** and, where available, **View in your space**. Native camera placement needs a supported Android or iOS device and reachable HTTPS. Visit `/workshop` for the navigable pottery room, narrated process stops and the textile study. Use `/device-check` for the physical acceptance walkthrough.
 
 The database uses a single application process. Stop that process before running a command against the same on-disk database, then restart the application to open the printed path.
 
 - `npm run db:migrate` applies pending schema migrations.
+- `npm.cmd run db:backup -- <archive.tar.gz>` archives the stopped local cluster. `npm.cmd run db:restore -- <archive.tar.gz> <new-directory>` reopens a trusted archive in a new directory. See [backup and recovery](docs/BACKUP_AND_RECOVERY.md).
 - `npm.cmd run demo:reset-passwords` prompts twice for a new hidden password for the six main seeded accounts. Stop the local server first and run it in the same project directory with the same `KARIGAR_DB_DIR`. The command expires their active sessions and recovery links and clears their current login cooldown.
 - `npm run demo:review -- a-window-of-cloth` issues a seven-day private link for the story-only fixture. Treat the printed path as a credential.
 - `npm run demo:review -- revoke <token>` revokes a previously issued link.
 - After submitting the Recover form, run `npm run demo:inbox -- buyer@karigar.test` to retrieve a pending recovery link from the local demo outbox. Links expire after 30 minutes and work once.
 
-Payment, telephone, translation, notification, fulfilment and other external service boundaries use local deterministic simulations. Supabase Auth, email delivery and live operations require separately configured services.
+Payment, telephone, notification and fulfilment use deterministic simulations. The phrasebook remains available by default. Optional server configuration enables author-consented message translation and transcription for orders. Optional local model setup enables search by meaning without sending public search queries off-device. See the [release setup guide](docs/PRODUCTION_SETUP_GUIDE.md) and [communication boundaries](docs/07_COMMUNICATION.md).
 
 ## Verify changes
 

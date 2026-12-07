@@ -12,5 +12,9 @@ Proposed initial choices (not settled business rules): Living Atelier creative i
 ## Open gates retained
 OD-01 geography/makers/languages/staff hours; OD-02 outreach scoring/merging/retries; OD-03 publication and claims/moderation policy; OD-04 identity/payout/consent/legal; OD-05 fees and taxes; OD-06 payment/fund flow; OD-07 physical custody/storage; OD-08 availability/capacity/timeouts; OD-09 shipping/packing; OD-10 damage/consumer remedies; OD-11 commission/advance/revision/cancellation; OD-12 calls/language/recording/retries; OD-13 staffing/routing/escalation. See Architecture §19 and v0.4 §16 for exact wording and DP-01–07. All remain unresolved for live launch.
 
+## Final local beta engineering choices
+
+Keep PGlite and the app’s existing identity. Opt-in discovery uses pinned multilingual E5 weights on loopback and portable `real[]` storage for the small public corpus. Native AR uses Apple Quick Look and Android Scene Viewer with fixed metric exports. Order processing uses per-message consent when the optional provider is configured, alongside the deterministic fallback. The signed local telephone callback uses synthetic jobs with no dial-out. These choices govern the local beta and leave the original business decisions open.
+
 ## Definition of done
 A feature requires actual navigation or action, correct shared data, server enforcement where applicable, documented simulation labels, loading/empty/error states, responsive layout, accessible controls, relevant tests and evidence. A screenshot alone is not completion. Creative features require a usable fallback and performance measurement. Future-only ideas may be planned but cannot supersede required features.

@@ -15,12 +15,16 @@
     "format": "prettier --write src tests scripts *.json *.mjs *.ts",
     "format:check": "prettier --check src tests scripts *.json *.mjs *.ts",
     "test": "playwright test",
-    "test:data": "node --test tests/phase-01.test.ts tests/phase-02.test.ts tests/phase-03.test.ts tests/phase-04.test.ts tests/phase-05.test.ts",
+    "test:data": "node --test tests/phase-01.test.ts tests/phase-02.test.ts tests/phase-03.test.ts tests/phase-04.test.ts tests/phase-05.test.ts tests/phase-09.test.ts",
     "db:migrate": "node scripts/database.ts migrate",
     "db:setup": "node scripts/database.ts seed",
+    "db:backup": "node scripts/local-database-archive.ts backup",
+    "db:restore": "node scripts/local-database-archive.ts restore",
     "demo:inbox": "node scripts/database.ts inbox",
     "demo:reset-passwords": "node scripts/demo-reset-passwords.ts",
     "demo:showcase": "node scripts/demo-showcase.ts",
+    "search:index": "node scripts/search-index.ts",
+    "media:export-ar": "node scripts/export-artwork-models.ts",
     "demo:review": "node scripts/database.ts review"
   },
   "dependencies": {
@@ -39,6 +43,7 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^24.0.0",

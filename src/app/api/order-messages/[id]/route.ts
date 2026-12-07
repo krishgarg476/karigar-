@@ -1,9 +1,14 @@
 import { getActor, getDatabase } from "@/server/runtime";
 import { isSameOrigin } from "@/server/same-origin";
 import {
+  communicationProviderSettings,
+  openAICommunication,
+} from "@/server/data/inference-provider";
+import {
   acknowledgeOrder,
   orderConversation,
   orderMessageAction,
+  processConsentedMessage,
   sendOrderMessage,
   updateCommunicationLanguage,
   type MessageAction,
@@ -76,6 +81,19 @@ export async function POST(request: Request, { params }: Props) {
     return response({
       ok: await updateCommunicationLanguage(db, actor.id, value("language")),
     });
+  if (op === "process-provider") {
+    const settings = communicationProviderSettings();
+    if (!settings) return response({ ok: false }, 503);
+    const ok = await processConsentedMessage(
+      db,
+      actor.id,
+      id,
+      value("message"),
+      value("consent") === "1",
+      openAICommunication(settings),
+    );
+    return response({ ok }, ok ? 200 : 422);
+  }
   if (actions.some((action) => action === op)) {
     const ok = await orderMessageAction(
       db,
@@ -97,6 +115,15 @@ export async function POST(request: Request, { params }: Props) {
           bytes: new Uint8Array(await media.arrayBuffer()),
         }
       : undefined;
-  const ok = await sendOrderMessage(db, actor.id, id, value("body"), file);
+  const settings =
+    value("consent") === "1" ? communicationProviderSettings() : null;
+  const ok = await sendOrderMessage(
+    db,
+    actor.id,
+    id,
+    value("body"),
+    file,
+    settings ? openAICommunication(settings) : undefined,
+  );
   return response({ ok }, ok ? 201 : 422);
 }

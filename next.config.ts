@@ -20,7 +20,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
-    return [
+    const sensitive = [
       "/story-review/:path*",
       "/recover/:path*",
       "/commission-reference/:path*",
@@ -33,6 +33,34 @@ const config: NextConfig = {
         { key: "Cache-Control", value: "private, no-store" },
       ],
     }));
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+          },
+          {
+            key: "Permissions-Policy",
+            value:
+              "camera=(self), microphone=(self), geolocation=(), payment=()",
+          },
+        ],
+      },
+      {
+        source: "/assets/models/ar/:file*.usdz",
+        headers: [{ key: "Content-Type", value: "model/vnd.usdz+zip" }],
+      },
+      {
+        source: "/assets/models/ar/:file*.glb",
+        headers: [{ key: "Content-Type", value: "model/gltf-binary" }],
+      },
+      ...sensitive,
+    ];
   },
 };
 

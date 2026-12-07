@@ -1,6 +1,6 @@
 # Content and provenance audit
 
-The starting showcase contains 20 listings, seven fictional maker profiles, 12 editorial entries and five crafts across Jaipur and Prayagraj. The canonical sample uses four listings and remains a separate fixture. Public biographies and workshop scenes are illustrative. Images carry corresponding media records, source registry and rights notes. [Asset manifest](asset-manifest.csv)
+The expanded showcase contains 22 listings, seven fictional maker profiles, 16 editorial entries and five crafts across Jaipur and Prayagraj. The canonical sample uses four listings and remains a separate fixture. Public biographies and workshop scenes are illustrative. Images carry corresponding media records, source registry and rights notes. [Asset manifest](asset-manifest.csv) · [Production backlog](CONTENT_PRODUCTION_MANIFEST.md)
 
 | Asset family | Appropriate use |
 | --- | --- |

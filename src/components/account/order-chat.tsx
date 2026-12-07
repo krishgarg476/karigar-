@@ -21,6 +21,8 @@ import type {
 } from "@/server/data/order-communication";
 import { ReadAloud, VoiceRecorder } from "./message-audio";
 import { AudioPlayer } from "./audio-player";
+import { translate } from "@/lib/discovery";
+import type { Locale } from "@/lib/i18n";
 
 const day = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "full",
@@ -37,12 +39,14 @@ function Message({
   thread,
   submit,
   busy,
+  providerProcessing,
 }: {
   message: ThreadMessage;
   thread: OrderThread;
   busy: boolean;
+  providerProcessing: boolean;
   submit: (
-    action: MessageAction,
+    action: MessageAction | "process-provider",
     id: string,
     detail?: string,
   ) => Promise<boolean>;
@@ -88,10 +92,43 @@ function Message({
           (message.mime?.startsWith("audio/") ? (
             <>
               <AudioPlayer src={media} />
-              <small>
-                Automatic transcription is unavailable. Any accompanying text
-                was written by the sender.
-              </small>
+              {message.transcript ? (
+                <details>
+                  <summary>Recording transcript</summary>
+                  <p
+                    lang={
+                      message.transcript.language === "und"
+                        ? undefined
+                        : message.transcript.language
+                    }
+                  >
+                    {message.transcript.original}
+                  </p>
+                  {message.transcript.rendered && !message.concern && (
+                    <>
+                      <p lang={thread.record.language}>
+                        {message.transcript.rendered}
+                      </p>
+                      <ReadAloud
+                        text={message.transcript.rendered}
+                        language={thread.record.language}
+                      />
+                    </>
+                  )}
+                  {message.transcript.held && (
+                    <p>
+                      Review consequential wording before relying on this
+                      transcript.
+                    </p>
+                  )}
+                </details>
+              ) : (
+                <small>
+                  {providerProcessing
+                    ? "There is no transcript yet. The recording is private."
+                    : "Automatic transcription is unavailable. Any accompanying text was written by the sender."}
+                </small>
+              )}
             </>
           ) : (
             <a href={media} target="_blank" rel="noreferrer">
@@ -111,7 +148,10 @@ function Message({
           )}
           {translated && !useOriginal ? (
             <span>
-              Sample translation · {messageLanguages[thread.record.language]}
+              {message.provider === "sample-phrasebook"
+                ? "Sample translation"
+                : "Provider translation"}{" "}
+              · {messageLanguages[thread.record.language]}
             </span>
           ) : (
             !message.mime && (
@@ -127,6 +167,10 @@ function Message({
             <span>Translation unavailable</span>
           )}
           {message.status === "failed" && <span>Translation failed</span>}
+          {message.inference === "pending" && <span>Processing requested</span>}
+          {message.inference === "failed" && (
+            <span>Processing failed. The original is available.</span>
+          )}
           {(message.concern || !message.confirmation) &&
             (message.needs_confirmation || message.status === "review") && (
               <span>Confirm consequential wording before relying on it</span>
@@ -141,6 +185,35 @@ function Message({
           </p>
         )}
         <div className="message-actions">
+          {providerProcessing &&
+            message.own &&
+            (!message.mime || message.mime.startsWith("audio/")) && (
+              <details>
+                <summary>
+                  {message.mime
+                    ? "Request a transcript"
+                    : "Translate for recipient"}
+                </summary>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const consent =
+                      new FormData(event.currentTarget).get("consent") === "1";
+                    if (consent)
+                      void submit("process-provider", message.id, "1");
+                  }}
+                >
+                  <label>
+                    <input type="checkbox" name="consent" value="1" required />{" "}
+                    Allow OpenAI to process this{" "}
+                    {message.mime ? "recording" : "message"}.
+                  </label>
+                  <button className="message-button" disabled={busy}>
+                    Request processing
+                  </button>
+                </form>
+              </details>
+            )}
           {translated && (
             <button
               type="button"
@@ -190,9 +263,10 @@ function Message({
             {message.relays.length > 0 && (
               <ol>
                 {message.relays.map(
-                  ({ attempt, state, rendered, language }) => (
+                  ({ attempt, state, rendered, language, delivery }) => (
                     <li key={attempt}>
                       Attempt {attempt} · {state}
+                      {delivery && delivery !== state && <> · {delivery}</>}
                       {state !== "missed" && (
                         <>
                           <p>{rendered}</p>
@@ -244,10 +318,15 @@ function Message({
 export function OrderChat({
   initial,
   inbox,
+  providerProcessing = false,
+  locale = "en",
 }: {
   initial: OrderThread;
   inbox: string;
+  providerProcessing?: boolean;
+  locale?: Locale;
 }) {
+  const t = translate(locale);
   const [thread, setThread] = useState(initial);
   const [older, setOlder] = useState<ThreadMessage[]>([]);
   const [before, setBefore] = useState(initial.earlier);
@@ -360,23 +439,31 @@ export function OrderChat({
       setBusy(false);
     }
   };
-  const submit = async (action: MessageAction, id: string, detail = "") => {
+  const submit = async (
+    action: MessageAction | "process-provider",
+    id: string,
+    detail = "",
+  ) => {
     const form = new FormData();
     form.set("action", action);
     form.set("message", id);
     form.set("detail", detail);
-    return mutate(form, "Conversation updated.");
+    if (action === "process-provider") form.set("consent", detail);
+    return mutate(form, t("Conversation updated.", "बातचीत अपडेट हो गई।"));
   };
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!body.trim() && !file) return;
+    const composer = event.currentTarget;
     const form = new FormData();
     form.set("action", "send");
     form.set("body", body);
     if (file) form.set("attachment", file);
-    if (await mutate(form, "Message sent.")) {
+    if (new FormData(composer).get("consent") === "1") form.set("consent", "1");
+    if (await mutate(form, t("Message sent.", "संदेश भेज दिया गया।"))) {
       setBody("");
       chooseFile(null);
+      composer.reset();
       if (timeline.current)
         timeline.current.scrollTop = timeline.current.scrollHeight;
     }
@@ -392,7 +479,12 @@ export function OrderChat({
       setOlder((current) => [...page.messages, ...current]);
       setBefore(page.earlier);
     } catch {
-      setNotice("Earlier messages could not load. Try again.");
+      setNotice(
+        t(
+          "Earlier messages could not load. Try again.",
+          "पुराने संदेश नहीं खुल सके। फिर से कोशिश करें।",
+        ),
+      );
     }
   }
   const messages = [
@@ -401,9 +493,12 @@ export function OrderChat({
     ).values(),
   ];
   return (
-    <section className="message-shell" aria-label="Order conversation">
+    <section
+      className="message-shell"
+      aria-label={t("Order conversation", "ऑर्डर की बातचीत")}
+    >
       <header className="message-header">
-        <Link href={inbox}>← Messages</Link>
+        <Link href={inbox}>← {t("Messages", "संदेश")}</Link>
         <div>
           {thread.record.art && (
             <Image
@@ -415,7 +510,7 @@ export function OrderChat({
             />
           )}
           <div>
-            <p>Order conversation</p>
+            <p>{t("Order conversation", "ऑर्डर की बातचीत")}</p>
             <h2>{thread.record.title}</h2>
             <span>
               {thread.record.role === "buyer"
@@ -425,14 +520,21 @@ export function OrderChat({
           </div>
         </div>
         <details className="message-context">
-          <summary>Order details</summary>
+          <summary>{t("Order details", "ऑर्डर का विवरण")}</summary>
           <p>
             {thread.record.maker} · {thread.record.state}
           </p>
-          <Link href={"/orders/" + thread.record.id}>Open order record</Link>
-          <p>Use the order record to make or confirm changes.</p>
+          <Link href={"/orders/" + thread.record.id}>
+            {t("Open order record", "ऑर्डर का पृष्ठ खोलें")}
+          </Link>
+          <p>
+            {t(
+              "Use the order record to make or confirm changes.",
+              "बदलाव करने या उनकी पुष्टि करने के लिए ऑर्डर का पृष्ठ खोलें।",
+            )}
+          </p>
           <label>
-            Message language{" "}
+            {t("Message language", "संदेश की भाषा")}{" "}
             <select
               value={thread.record.language}
               disabled={busy}
@@ -440,7 +542,13 @@ export function OrderChat({
                 const form = new FormData();
                 form.set("action", "language");
                 form.set("language", event.target.value);
-                void mutate(form, "Communication language saved.");
+                void mutate(
+                  form,
+                  t(
+                    "Communication language saved.",
+                    "बातचीत की भाषा सहेज ली गई।",
+                  ),
+                );
               }}
             >
               {Object.entries(messageLanguages).map(([key, name]) => (
@@ -451,15 +559,24 @@ export function OrderChat({
             </select>
           </label>
           <p>
-            Separate from the site language. Translation in this preview uses a
-            limited sample phrasebook.
+            {providerProcessing
+              ? t(
+                  "Separate from the site language. Choose whether to send a message to the configured language provider.",
+                  "यह वेबसाइट की भाषा से अलग है। आप चुन सकते हैं कि कौन-सा संदेश भाषा सेवा को भेजना है।",
+                )
+              : t(
+                  "Separate from the site language. Translation in this preview uses a limited sample phrasebook.",
+                  "यह वेबसाइट की भाषा से अलग है। इस पूर्वावलोकन में सीमित उदाहरणों का अनुवाद उपलब्ध है।",
+                )}
           </p>
         </details>
       </header>
       {stale && (
         <div className="message-sync" role="status">
-          Updates are temporarily unavailable.{" "}
-          <button onClick={() => void refresh()}>Retry</button>
+          {t("Updates are temporarily unavailable.", "नए संदेश अभी उपलब्ध नहीं हैं।")}{" "}
+          <button onClick={() => void refresh()}>
+            {t("Retry", "फिर कोशिश करें")}
+          </button>
         </div>
       )}
       <ol
@@ -482,13 +599,16 @@ export function OrderChat({
               className="message-button"
               onClick={() => void loadEarlier()}
             >
-              Earlier messages
+              {t("Earlier messages", "पुराने संदेश")}
             </button>
           </li>
         )}
         {!messages.length && (
           <li className="message-day">
-            No messages yet. Start the conversation below.
+            {t(
+              "No messages yet. Start the conversation below.",
+              "अभी कोई संदेश नहीं है। नीचे से बातचीत शुरू करें।",
+            )}
           </li>
         )}
         {messages.map((message, index) => (
@@ -503,6 +623,7 @@ export function OrderChat({
             thread={thread}
             submit={submit}
             busy={busy}
+            providerProcessing={providerProcessing}
           />
         ))}
       </ol>
@@ -522,19 +643,28 @@ export function OrderChat({
             </button>
           </div>
         )}
-        <label htmlFor="order-chat-input">Message</label>
+        <label htmlFor="order-chat-input">{t("Message", "संदेश")}</label>
         <textarea
           id="order-chat-input"
-          placeholder="Write in your own words…"
+          placeholder={t("Write in your own words…", "अपने शब्दों में लिखें…")}
           value={body}
           disabled={busy}
           maxLength={1200}
           rows={3}
           onChange={(event) => setBody(event.target.value)}
         />
+        {providerProcessing && (!file || file.type.startsWith("audio/")) && (
+          <label className="message-processing-consent">
+            <input type="checkbox" name="consent" value="1" disabled={busy} />{" "}
+            {t(
+              "Allow OpenAI to process this message or recording when I send it.",
+              "संदेश या रिकॉर्डिंग भेजते समय OpenAI को इसे संसाधित करने की अनुमति दें।",
+            )}
+          </label>
+        )}
         <div className="message-compose-actions">
           <label className="message-file">
-            Attach image or audio
+            {t("Attach image or audio", "चित्र या ऑडियो जोड़ें")}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp,audio/webm,audio/ogg,audio/mp4,audio/wav"
@@ -589,8 +719,9 @@ function MessageGroup({
   message: ThreadMessage;
   thread: OrderThread;
   busy: boolean;
+  providerProcessing: boolean;
   submit: (
-    action: MessageAction,
+    action: MessageAction | "process-provider",
     id: string,
     detail?: string,
   ) => Promise<boolean>;

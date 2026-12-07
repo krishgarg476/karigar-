@@ -1,5 +1,8 @@
 import Image from "next/image";
 import { TextileStudy } from "@/components/creative/textile-study";
+import { ImmersiveWorkshop } from "@/components/creative/immersive-workshop";
+import { AtelierSound } from "@/components/creative/atelier-sound";
+import { AudioGuide } from "@/components/creative/audio-guide";
 import { Intro, TextLink } from "@/components/public/discovery-ui";
 import { translate } from "@/lib/discovery";
 import { discoveryContext } from "@/server/discovery";
@@ -63,6 +66,8 @@ export default async function Workshop() {
           )}
         </p>
       </Intro>
+      <ImmersiveWorkshop locale={locale} />
+      <AtelierSound locale={locale} />
       <nav
         aria-label={t("Workshop stations", "कार्यशाला की जगहें")}
         className="chapter-index workshop-index"
@@ -96,6 +101,12 @@ export default async function Workshop() {
               />
               <h2>{station.label[i]}</h2>
               <p>{station.description[i]}</p>
+              <AudioGuide
+                text={station.label[i] + ". " + station.description[i]}
+                language={locale}
+                hindi={i === 1}
+                title={t("Listen to this process", "इस प्रक्रिया को सुनें")}
+              />
               {story ? (
                 <TextLink to={"/explore/" + story}>
                   {t("Read the process story", "प्रक्रिया की कहानी पढ़ें")}

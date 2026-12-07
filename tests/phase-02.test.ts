@@ -324,9 +324,9 @@ test("showcase adds approved, linked demo records and preserves canonical orders
 
     await seed(expanded, password, { showcase: true });
     const catalogue = await publicCatalogue(expanded);
-    assert.equal(catalogue.listings.length, 20);
+    assert.equal(catalogue.listings.length, 22);
     assert.equal(catalogue.makers.length, 7);
-    assert.equal(catalogue.stories.length, 14);
+    assert.equal(catalogue.stories.length, 16);
     assert.ok(
       catalogue.links.some(
         (link) =>
@@ -435,7 +435,7 @@ test("showcase adds approved, linked demo records and preserves canonical orders
     assert.equal(
       (await expanded.query("SELECT * FROM karigar.maker_consents")).rows
         .length,
-      20,
+      22,
     );
   } finally {
     await expanded.close();

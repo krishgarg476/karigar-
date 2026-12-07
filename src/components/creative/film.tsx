@@ -67,6 +67,7 @@ export function AtelierFilm({
     let visible = false;
     let done = false;
     let raf = 0;
+    let playbackAttempt = 0;
     const allow = () =>
       visible && !document.hidden && !pausedByVisitor && acceptsAmbientMotion();
     const rewind = () => {
@@ -95,6 +96,9 @@ export function AtelierFilm({
     };
     function release() {
       if (!film) return;
+      // An offscreen pause can reject a pending play after the next observer event.
+      // Ignore that older rejection so the video can start again on re-entry.
+      playbackAttempt++;
       film.pause();
       if (foreground === film) {
         foreground = undefined;
@@ -111,10 +115,12 @@ export function AtelierFilm({
         seek();
         return;
       }
-      if (done || (foreground && foreground !== film)) return;
+      if (done || foreground) return;
       foreground = film;
       if (!film.hasAttribute("src")) film.src = source + ".mp4";
+      const attempt = ++playbackAttempt;
       void film.play().catch(() => {
+        if (attempt !== playbackAttempt) return;
         done = true;
         release();
       });

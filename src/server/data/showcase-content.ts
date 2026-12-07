@@ -476,6 +476,48 @@ export const showcasePieces: Piece[] = [
       4,
     ),
   },
+  {
+    slug: "black-rim-dish",
+    maker: "courtyard-clay",
+    title: "Black rim dish",
+    material: "Terracotta with dark slip",
+    dimensions: "26 × 4 cm",
+    type: "artisan",
+    minor: 240000,
+    summary:
+      "A shallow clay dish traced by one dark line. The curve of the rim and the faint throwing lines remain visible in warm side light.",
+    image: photo(
+      "catalogue/demo-expansion/black-rim-dish",
+      "Shallow terracotta dish with a dark line just inside its rim",
+      "किनारे के भीतर गहरी रेखा वाली उथली मिट्टी की थाली",
+      800,
+      1000,
+    ),
+    care: dryClay,
+    variation:
+      "The dark line follows the thrown rim and varies slightly in width.",
+  },
+  {
+    slug: "limewash-lidded-jar",
+    maker: "kiln-margin",
+    title: "Pale lidded jar",
+    material: "Terracotta with a chalk-toned finish",
+    dimensions: "18 × 12 cm",
+    type: "artisan",
+    minor: 310000,
+    summary:
+      "A low cylindrical jar with a flat lid. The pale surface stops short of the foot and leaves the terracotta knob exposed.",
+    image: photo(
+      "catalogue/demo-expansion/limewash-lidded-jar",
+      "Low pale jar with a flat lid and exposed terracotta knob and foot",
+      "समतल ढक्कन और मिट्टी की दिखती पकड़ वाला हल्के रंग का पात्र",
+      800,
+      1000,
+    ),
+    care: dryClay,
+    variation:
+      "The chalk-toned surface retains fine streaks and small variations.",
+  },
 ];
 
 export type ShowcaseStory = {
@@ -492,6 +534,40 @@ export type ShowcaseStory = {
 };
 
 export const showcaseStories: ShowcaseStory[] = [
+  {
+    slug: "a-line-inside-the-rim",
+    title: "A line inside the rim",
+    maker: "courtyard-clay",
+    craft: "ceramics",
+    subject: "piece",
+    format: "article",
+    body: "From above, the dark band near the rim is a single circle. Lower the viewing angle and it becomes two arcs. A broad arc near the back frames the dish, while the front edge almost disappears from sight. It is a small addition that makes the whole object easier to read.\n\nCompare the dark line with the fine circular marks farther down. The marks follow the shallow floor, while the more deliberate band sits where the wall starts to lift. In the illustration, warm light brings out both without filling the bowl with glare. The study is a useful way to see how much the edge can do on a form with very little depth.",
+    pieces: ["black-rim-dish", "low-clay-bowl"],
+    image: photo(
+      "catalogue/demo-expansion/black-rim-dish",
+      "Illustrated terracotta dish seen from above at an angle",
+      "तिरछे ऊपर से दिखती मिट्टी की थाली का चित्रण",
+      800,
+      1000,
+    ),
+  },
+  {
+    slug: "where-the-finish-stops",
+    title: "Where the finish stops",
+    maker: "kiln-margin",
+    craft: "ceramics",
+    subject: "piece",
+    format: "article",
+    body: "The eye can follow two narrow seams around the pale lidded jar. One separates the lid from the wall. The other, lower down, marks where the pale surface gives way to a line of terracotta. In a front view the seams look parallel, even though they describe different parts of the object.\n\nThe small uncoated knob repeats the foot’s colour at the top. That narrow connection holds the pale area between them. The photograph-like illustration is a study of how the placement of a finish can carry a shape. The colour gives the viewer a way to read the edges, even in a room with little contrast.",
+    pieces: ["limewash-lidded-jar", "blue-run-glaze-vessel"],
+    image: photo(
+      "catalogue/demo-expansion/limewash-lidded-jar",
+      "Illustrated pale lidded jar with matching clay at the knob and foot",
+      "पकड़ और तल पर एक जैसे मिट्टी के रंग वाला हल्का पात्र",
+      800,
+      1000,
+    ),
+  },
   {
     slug: "hands-on-the-wheel",
     title: "Where the shoulder begins",

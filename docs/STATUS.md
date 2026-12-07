@@ -9,16 +9,25 @@ Phase 05 Workspaces and operations: VERIFIED for the local demonstration on 2026
 Phase 06 Creative lab: VERIFIED for the local demonstration on 2026-12-07
 Phase 07 Cinematic integration: VERIFIED in desktop Chrome and emulated mobile and tablet viewports on 2026-12-07. Physical-device verification is open under CRE-07.
 Current phase: 08 Beta QA with selected Phase 09 experiences integrated
-Last verified baseline: the local beta release checkpoint and its [QA evidence](FINAL_QA_REPORT.md)
+Last verified baseline: Final local beta checkpoint. See [QA evidence](FINAL_QA_REPORT.md).
 Application: Next.js App Router 16.5.0, React 19.3.1, TypeScript 5.9.3 and Tailwind CSS 4.3.5
-Tests/build: formatting, lint, typecheck, production build, 26 database tests and the production Chrome regression passed. See the QA report for targeted checks and fixture skips.
-Assets: 20 illustrative listings, eight video sources, seven browser video and poster pairs, 48 clay frames, four procedural objects, one procedural gallery and three opt-in ambience loops. Planned production targets remain in the asset manifest.
-External services: deterministic local DEMO adapters and a local recovery outbox
+Tests/build: formatting, lint, typecheck, the production build, 29 database and contract tests and 71 full-regression Chrome checks passed. Targeted browser checks and fixture skips appear in the QA report.
+Assets: 22 illustrative listings, eight video sources, seven browser video and poster pairs, 48 clay frames, four gallery objects, five native AR variants and three opt-in ambience loops. Planned production targets remain in the asset manifest.
+External services: deterministic local adapters, a local recovery outbox, a tested optional message-processor contract and a signed synthetic phone callback.
 
 ## Next action
 Run the remaining physical-device and assistive-technology checks for CRE-07 and QA-06, review the remaining Hindi copy and rehearse deployment against a separately authorized environment. See the [open release gates](FINAL_REMAINING_TASKS.md).
 
 ## Evidence log (append per phase)
+
+### 2026-12-07 · Final release cycle
+
+- Baseline backlog from `1f6ebb0` contains 153 Done, 11 Partial and one Todo, for 165 entries. [Acceptance matrix](FINAL_ACCEPTANCE_MATRIX.csv)
+- QA-02 passed as a continuous production Chrome test. Separate Buyer, Artisan, Coordinator and Central Admin contexts followed the same private lead, visit, story review, listing, sale and Help case. The test stopped and reopened the fixture for recovery and verified the joined records and immutable accepted order terms after fulfilment. [Journey details](FINAL_ACCEPTANCE_REPORT.md)
+- Native AR entry, the procedural pottery room, device-based audio guides and real loopback multilingual E5 search are implemented. Five metre-scaled models have GLB and USDZ exports. Native cameras and placement require physical devices. The E5 probe used nine judged queries, and a browser check returned real ranked artwork results at desktop and mobile widths. [Setup and model](PRODUCTION_SETUP_GUIDE.md) · [Physical acceptance](PHYSICAL_DEVICE_ACCEPTANCE.md)
+- Forward migrations 011–013 preserved 15 existing accounts, five sessions, five orders, six order messages, five order snapshots and the Flower-cut vessel message content in the actual development cluster. The seed replay preserved existing password hashes, orders, cases, notifications and saved records. The isolated operational showcase reopened with its original counts.
+- Optional order communication processing records message-level consent and bounds provider use. Mocked provider tests cover text processing, original preservation, audio processing and consequential wording. Real provider accuracy and approved telephony remain open. [Communication scope](07_COMMUNICATION.md)
+- Added two individually generated and inspected catalogue illustrations. They match their new maker-held records and editorial studies. The generated source files are preserved. [Content production](CONTENT_PRODUCTION_MANIFEST.md)
 
 ### 2026-12-07 · Operational showcase, public enrichment and beta QA
 

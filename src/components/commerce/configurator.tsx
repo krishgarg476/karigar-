@@ -11,6 +11,8 @@ import { priceText, translate } from "@/lib/discovery";
 import type { Locale } from "@/lib/i18n";
 import { PriceBreakdown } from "./quote";
 import { ObjectPreview } from "@/components/creative/model-preview";
+import { ArtworkPlacement } from "@/components/creative/artwork-placement";
+import { placementModel } from "@/lib/artwork-ar";
 
 export function Configurator({
   rules,
@@ -44,6 +46,10 @@ export function Configurator({
     Boolean(dimensions) &&
     rules.groups.every((group) => ["size", "finish"].includes(group.id)) &&
     ["natural", "burnished"].includes(selected.finish);
+  const placement =
+    spec && canPreview
+      ? placementModel(listing, size?.label, selected.finish === "burnished")
+      : undefined;
   return (
     <form className="commerce-configurator" action={action} method="get">
       <input type="hidden" name="stage" value="review" />
@@ -86,6 +92,7 @@ export function Configurator({
           }}
         />
       )}
+      {placement && <ArtworkPlacement model={placement} locale={locale} />}
       <label className="editorial-field">
         {t("Requested completion date (optional)", "माँगी गई तारीख (वैकल्पिक)")}
         <input type="date" name="requested-date" />

@@ -25,6 +25,8 @@ import { getActor, getDatabase } from "@/server/runtime";
 import { savedRecords } from "@/server/data/workspace-queries";
 import { ObjectPreview } from "@/components/creative/model-preview";
 import { PrintInspection } from "@/components/creative/print-inspection";
+import { ArtworkPlacement } from "@/components/creative/artwork-placement";
+import { placementModel } from "@/lib/artwork-ar";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -54,6 +56,7 @@ export default async function Artwork({
   ]);
   const item = catalogue.listings.find((listing) => listing.slug === slug);
   if (!item) notFound();
+  const placement = placementModel(slug, item.dimensions);
   const maker = catalogue.makers.find(({ slug }) => slug === item.maker_slug);
   const region = catalogue.regions.find(
     ({ slug }) => slug === item.region_slug,
@@ -202,6 +205,7 @@ export default async function Artwork({
               dimensions={item.dimensions}
             />
           )}
+          {placement && <ArtworkPlacement model={placement} locale={locale} />}
         </div>
         <div className="piece-heading">
           <p className="editorial-kicker">{label(locale, offer.title)}</p>

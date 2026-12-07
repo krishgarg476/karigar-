@@ -104,6 +104,16 @@ const terms: Record<string, string> = {
   "Two lines of thread": "धागे की दो कतारें",
   "A window of cloth": "कपड़े की एक खिड़की",
   "Low clay bowl": "उथला मिट्टी का कटोरा",
+  "Black rim dish": "काले किनारे की मिट्टी की थाली",
+  "Pale lidded jar": "ढक्कन वाला हल्का मिट्टी का पात्र",
+  "A line inside the rim": "किनारे के भीतर एक रेखा",
+  "Where the finish stops": "जहाँ सतह का रंग रुकता है",
+  "Terracotta with dark slip": "गहरी परत वाली पकाई हुई मिट्टी",
+  "Terracotta with a chalk-toned finish": "खड़िया रंग की सतह वाली पकाई हुई मिट्टी",
+  "A shallow clay dish traced by one dark line. The curve of the rim and the faint throwing lines remain visible in warm side light.":
+    "एक गहरी रेखा वाली उथली मिट्टी की थाली। बगल से आती गर्म रोशनी में किनारे का घुमाव और चाक की हल्की रेखाएँ दिखती हैं।",
+  "A low cylindrical jar with a flat lid. The pale surface stops short of the foot and leaves the terracotta knob exposed.":
+    "समतल ढक्कन वाला कम ऊँचाई का बेलनाकार पात्र। तल से पहले हल्का रंग रुक जाता है और ढक्कन की मिट्टी की पकड़ दिखती रहती है।",
   "Border cloth": "बॉर्डर वाला कपड़ा",
   "Fluted planter": "धारीदार गमला",
   "Woven wall study": "दीवार के लिए बुनी कृति",

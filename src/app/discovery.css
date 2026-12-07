@@ -1044,11 +1044,9 @@
   }
   @keyframes editorial-entrance {
     from {
-      opacity: 0.7;
       transform: translateY(7px);
     }
     to {
-      opacity: 1;
       transform: translateY(0);
     }
   }
@@ -1304,4 +1302,87 @@
   .textile-study {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.artwork-placement {
+  margin-block: 1rem 2rem;
+  padding-block: 0.8rem;
+  border-block: 1px solid var(--line);
+}
+
+.artwork-placement summary,
+.narration-settings summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  align-content: center;
+}
+.artwork-placement-body {
+  padding-top: 0.6rem;
+}
+.artwork-placement-body a[rel="ar"] {
+  min-width: 48px;
+  justify-content: center;
+}
+.immersive-workshop {
+  margin-block: 2rem 1.2rem;
+  padding: clamp(1.1rem, 3vw, 2.5rem);
+  border: 1px solid #baab94;
+  background: #e9dcc7;
+}
+.immersive-workshop-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.immersive-workshop-heading h2 {
+  margin-block: 0;
+}
+.workshop-spatial-stage {
+  height: clamp(270px, 54vw, 540px);
+  margin-block: 1rem;
+  background: #a88d72;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.workshop-spatial-stage:active {
+  cursor: grabbing;
+}
+.workshop-viewpoints,
+.narration-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+.workshop-viewpoints button,
+.immersive-workshop .scene-toolbar button {
+  min-height: 44px;
+}
+.workshop-viewpoints button[aria-pressed="true"] {
+  font-weight: 750;
+  text-decoration-thickness: 2px;
+}
+.workshop-stop-details {
+  max-width: 66ch;
+  margin-top: 1rem;
+}
+.narration-settings {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+}
+.narration-settings p {
+  margin: 0.7rem 0;
+  white-space: pre-line;
+}
+.narration-options label {
+  display: grid;
+  gap: 0.3rem;
+}
+.narration-options select {
+  width: max-content;
+  max-width: 100%;
+  padding: 0.4rem;
+}
+.artwork-audio-guide progress {
+  accent-color: #8b452e;
 }

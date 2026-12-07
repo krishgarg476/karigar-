@@ -76,6 +76,27 @@ const vessel = [
   [0, 0.07],
 ];
 
+const bowl = [
+  [0, 0],
+  [0.54, 0],
+  [0.58, 0.04],
+  [0.58, 0.13],
+  [0.69, 0.19],
+  [0.8, 0.34],
+  [0.89, 0.55],
+  [0.96, 0.78],
+  [1, 0.96],
+  [0.99, 1],
+  [0.95, 1],
+  [0.925, 0.9],
+  [0.87, 0.72],
+  [0.79, 0.51],
+  [0.7, 0.35],
+  [0.57, 0.24],
+  [0.4, 0.19],
+  [0, 0.19],
+];
+
 function clayForm(
   profile: number[][],
   diameter: number,
@@ -171,6 +192,15 @@ function glaze(
     values.push(color.r, color.g, color.b);
   }
   geometry.setAttribute("color", new Float32BufferAttribute(values, 3));
+}
+
+export function lowBowl() {
+  return {
+    geometry: clayForm(bowl, 18 / 15, 5 / 15),
+    color: "#a66044",
+    roughness: 0.8,
+    vertexColors: false,
+  };
 }
 
 export function sculpture(name: ModelName, options: ModelOptions) {

@@ -241,6 +241,15 @@ export default async function Home() {
             </figure>
           }
         />
+        <AudioGuide
+          language={locale}
+          hindi={locale === "hi"}
+          title={t("Listen to the gallery introduction", "दीर्घा का परिचय सुनें")}
+          text={t(
+            "Take a moment at the entrance. The sandstone plinths bring four ceramic studies to eye level. Begin with the rounded shoulder of the first vessel, then compare its curve with the fluted planter and the open space at the centre of the ceramic ring.",
+            "प्रवेश पर कुछ पल ठहरें। बलुआ पत्थर के आधार पर मिट्टी की चार कृतियाँ आँखों की ऊँचाई पर रखी हैं। पहले पात्र का गोल कंधा देखें, फिर उसकी वक्र रेखा की तुलना धारियों वाले गमले और मिट्टी के छल्ले के बीच की खुली जगह से करें।",
+          )}
+        />
       </section>
 
       <section id="collection" className="site-width atelier-chapter">
@@ -391,3 +400,4 @@ export default async function Home() {
     </div>
   );
 }
+import { AudioGuide } from "@/components/creative/audio-guide";

@@ -2,6 +2,7 @@ import type { PGlite, Transaction } from "@electric-sql/pglite";
 import { audit, requireDemo } from "./database.ts";
 import { notify, uuid } from "./operations.ts";
 import { recordDemoOperation } from "./adapters.ts";
+import type { CommunicationInference } from "./inference-provider.ts";
 import {
   mayChangeTerms,
   sampleLanguageProvider,
@@ -35,6 +36,7 @@ type Relay = {
   created_at: Date;
   rendered: string;
   language: MessageLanguage;
+  delivery: string | null;
 };
 export type ThreadMessage = {
   id: string;
@@ -53,6 +55,13 @@ export type ThreadMessage = {
   seen: boolean;
   simulated: boolean;
   relays: Relay[];
+  inference: "pending" | "finished" | "failed" | null;
+  transcript: {
+    language: DetectedLanguage;
+    original: string;
+    rendered: string | null;
+    held: boolean;
+  } | null;
 };
 const eligible = `((a.role='buyer' AND o.buyer_id=a.id) OR (a.role='artisan' AND m.account_id=a.id))`;
 
@@ -139,8 +148,12 @@ export async function orderConversation(
       COALESCE(p.id<=v.last_message_id,false) AS seen, EXISTS(SELECT 1 FROM karigar.order_voice_relay r WHERE r.response_id=p.id) AS simulated,
       (SELECT CASE WHEN r.kind='concern' THEN r.detail END FROM karigar.order_message_review r WHERE r.message_id=p.id ORDER BY r.id DESC LIMIT 1) AS concern,
       (SELECT r.detail FROM karigar.order_message_review r WHERE r.message_id=p.id AND r.kind='confirmation' ORDER BY r.id DESC LIMIT 1) AS confirmation,
-      COALESCE((SELECT json_agg(json_build_object('attempt',r.attempt,'state',r.state,'created_at',r.created_at,'rendered',r.rendered,'language',r.language) ORDER BY r.attempt)
-          FROM karigar.order_voice_relay r WHERE r.message_id=p.id),'[]') AS relays
+      (SELECT a1.state FROM karigar.order_inference_attempts a1 WHERE a1.message_id=p.id ORDER BY a1.consented_at DESC LIMIT 1) AS inference,
+      (SELECT json_build_object('language', tt.language,'original',tt.original,'rendered',CASE WHEN aa.target=$3 THEN tt.rendered END,'held',tt.held_for_review)
+        FROM karigar.order_audio_transcripts tt JOIN karigar.order_inference_attempts aa ON aa.id=tt.attempt_id
+        WHERE tt.message_id=p.id ORDER BY aa.consented_at DESC LIMIT 1) AS transcript,
+      COALESCE((SELECT json_agg(json_build_object('attempt',r.attempt,'state',r.state,'created_at',r.created_at,'rendered',r.rendered,'language',r.language,'delivery',job.state) ORDER BY r.attempt)
+          FROM karigar.order_voice_relay r LEFT JOIN karigar.order_call_jobs job ON job.message_id=r.message_id AND job.attempt=r.attempt WHERE r.message_id=p.id),'[]') AS relays
       FROM karigar.order_messages p JOIN karigar.accounts a ON a.id=p.actor_id
       LEFT JOIN karigar.order_message_language l ON l.message_id=p.id
       LEFT JOIN karigar.order_message_translation t ON t.message_id=p.id AND t.target_language=$3
@@ -208,6 +221,140 @@ export async function orderConversation(
 export type OrderThread = NonNullable<
   Awaited<ReturnType<typeof orderConversation>>
 >;
+
+export async function processConsentedMessage(
+  db: PGlite,
+  actor: string,
+  order: string,
+  id: string,
+  consent: boolean,
+  provider: CommunicationInference,
+) {
+  if (
+    !consent ||
+    !uuid.test(actor) ||
+    !uuid.test(order) ||
+    !/^\d{1,18}$/.test(id)
+  )
+    return false;
+  const job = await db.transaction(async (tx) => {
+    const thread = await participant(tx, actor, order);
+    if (!thread) return null;
+    const message = (
+      await tx.query<{
+        body: string;
+        mime: string | null;
+        content: Uint8Array | null;
+      }>(
+        `
+      SELECT m.body, f.mime, CASE WHEN f.mime LIKE 'audio/%' THEN f.content END AS content
+      FROM karigar.order_messages m LEFT JOIN karigar.order_message_attachment f ON f.message_id=m.id
+      WHERE m.id=$1 AND m.order_id=$2 AND m.actor_id=$3`,
+        [id, order, actor],
+      )
+    ).rows[0];
+    if (!message || (message.mime && !message.content)) return null;
+    await tx.query("SELECT id FROM karigar.accounts WHERE id=$1 FOR UPDATE", [
+      actor,
+    ]);
+    const usage = (
+      await tx.query<{ recent: number; attempts: number; active: number }>(
+        `SELECT
+      count(*) FILTER(WHERE consented_at >= now()-interval '1 hour')::int AS recent,
+      count(*) FILTER(WHERE message_id=$2)::int AS attempts,
+      count(*) FILTER(WHERE message_id=$2 AND state='pending' AND consented_at >= now()-interval '2 minutes')::int AS active
+      FROM karigar.order_inference_attempts WHERE sender_id=$1`,
+        [actor, id],
+      )
+    ).rows[0];
+    if (usage.recent >= 12 || usage.attempts >= 3 || usage.active) return null;
+    const target = languageFor(
+      thread,
+      thread.access === "buyer" ? "artisan" : "buyer",
+    );
+    const record = (
+      await tx.query<{ id: string }>(
+        `INSERT INTO karigar.order_inference_attempts(message_id,sender_id,provider,target)
+      VALUES($1,$2,$3,$4) RETURNING id`,
+        [id, actor, provider.name, target],
+      )
+    ).rows[0];
+    await audit(tx, actor, "order.message.provider-consent", record.id);
+    return { ...message, target, attempt: record.id };
+  });
+  if (!job) return false;
+  try {
+    const raw =
+      job.content && job.mime
+        ? await provider.transcribe(job.content, job.mime)
+        : job.body;
+    const rendered = await provider.translate(raw, job.target);
+    await db.transaction(async (tx) => {
+      if (!(await participant(tx, actor, order))) {
+        await tx.query(
+          "UPDATE karigar.order_inference_attempts SET state='failed' WHERE id=$1",
+          [job.attempt],
+        );
+        return;
+      }
+      await tx.query("SELECT id FROM karigar.orders WHERE id=$1 FOR UPDATE", [
+        order,
+      ]);
+      const review = (
+        await tx.query<{ kind: string }>(
+          "SELECT kind FROM karigar.order_message_review WHERE message_id=$1 ORDER BY id DESC LIMIT 1",
+          [id],
+        )
+      ).rows[0];
+      const hold =
+        review?.kind === "concern" ||
+        ((mayChangeTerms(raw) || rendered.review) &&
+          review?.kind !== "confirmation");
+      const value = hold ? null : rendered.rendered;
+      if (job.content) {
+        await tx.query(
+          `INSERT INTO karigar.order_audio_transcripts(attempt_id,message_id,language,original,rendered,held_for_review)
+          VALUES($1,$2,$3,$4,$5,$6)`,
+          [job.attempt, id, rendered.source, raw, value, hold],
+        );
+      } else {
+        await tx.query(
+          `INSERT INTO karigar.order_message_language(message_id,source_language,needs_confirmation)
+          VALUES($1,$2,$3) ON CONFLICT(message_id) DO UPDATE SET source_language=excluded.source_language,needs_confirmation=excluded.needs_confirmation`,
+          [id, rendered.source, hold],
+        );
+        await tx.query(
+          `INSERT INTO karigar.order_message_translation(message_id,target_language,status,provider,rendered)
+          VALUES($1,$2,$3,$4,$5) ON CONFLICT(message_id,target_language) DO UPDATE SET
+          status=excluded.status,provider=excluded.provider,rendered=excluded.rendered,checked_at=now()`,
+          [
+            id,
+            job.target,
+            hold
+              ? "review"
+              : value
+                ? "translated"
+                : rendered.source === job.target
+                  ? "original"
+                  : "unavailable",
+            provider.name,
+            value,
+          ],
+        );
+      }
+      await tx.query(
+        "UPDATE karigar.order_inference_attempts SET state='finished' WHERE id=$1",
+        [job.attempt],
+      );
+    });
+  } catch {
+    await db.query(
+      "UPDATE karigar.order_inference_attempts SET state='failed' WHERE id=$1",
+      [job.attempt],
+    );
+  }
+  return true;
+}
 export type Attachment = { mime: string; bytes: Uint8Array };
 
 export function validOrderAttachment({ mime, bytes }: Attachment) {
@@ -274,6 +421,7 @@ export async function sendOrderMessage(
   order: string,
   body: string,
   attachment?: Attachment,
+  processing?: CommunicationInference,
 ) {
   if (
     !uuid.test(actor) ||
@@ -291,12 +439,14 @@ export async function sendOrderMessage(
   const source = body.trim()
     ? await sampleLanguageProvider.detect(original)
     : "und";
-  return db.transaction(async (tx) => {
+  const inserted = await db.transaction(async (tx) => {
     const thread = await participant(tx, actor, order);
-    if (!thread) return false;
-    await insertMessage(tx, thread, actor, original, source, attachment);
-    return true;
+    if (!thread) return null;
+    return insertMessage(tx, thread, actor, original, source, attachment);
   });
+  if (inserted && processing)
+    await processConsentedMessage(db, actor, order, inserted, true, processing);
+  return Boolean(inserted);
 }
 
 export async function orderAttachment(
@@ -410,6 +560,12 @@ export async function orderMessageAction(
     ).rows[0];
     if (action === "translate") {
       const target = languageFor(thread, thread.access);
+      const existing = await tx.query(
+        `SELECT 1 FROM karigar.order_message_translation
+        WHERE message_id=$1 AND target_language=$2 AND status='translated' AND provider<>'sample-phrasebook'`,
+        [id, target],
+      );
+      if (existing.rows.length) return true;
       await translate(
         tx,
         id,
@@ -489,6 +645,10 @@ export async function orderMessageAction(
           "UPDATE karigar.order_voice_relay SET state='responded',response_id=$3 WHERE message_id=$1 AND attempt=$2",
           [id, latest.attempt, reply],
         );
+        await tx.query(
+          "UPDATE karigar.order_call_jobs SET state='completed',updated_at=now() WHERE message_id=$1 AND attempt=$2",
+          [id, latest.attempt],
+        );
         await audit(tx, actor, "order.relay.simulated_response", order);
       } else {
         if (
@@ -528,6 +688,10 @@ export async function orderMessageAction(
             rendered,
             target,
           ],
+        );
+        await tx.query(
+          "INSERT INTO karigar.order_call_jobs(message_id,attempt,state) VALUES ($1,$2,$3)",
+          [id, attempt, result.outcome === "missed_call" ? "missed" : "queued"],
         );
         await audit(tx, actor, "order.relay.simulated_attempt", order);
       }
