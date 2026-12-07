@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LocalSpecialties } from "@/components/public/local-specialties";
 import Link from "next/link";
 import { ClayStudy } from "@/components/creative/clay-study";
 import { AtelierFilm, FilmMotionControl } from "@/components/creative/film";
@@ -143,10 +144,14 @@ export async function HomeView() {
         <a href="#journal">{t("The craft journal", "शिल्प पत्रिका")}</a>
         <a href="#living-gallery">{t("The gallery", "दीर्घा")}</a>
         <a href="#collection">{t("The collection", "संग्रह")}</a>
+        <a href="#local-specialties">{t("Local specialties", "स्थानीय शिल्प")}</a>
         <a href="#craft-atlas">{t("Craft atlas", "शिल्प का भूगोल")}</a>
         <FilmMotionControl locale={locale} />
         <AtelierSound locale={locale} />
       </nav>
+      <div className="site-width atelier-chapter">
+        <LocalSpecialties catalogue={catalogue} locale={locale} />
+      </div>
       <section
         id="earth-to-art"
         className="site-width atelier-chapter clay-chapter-cinematic"

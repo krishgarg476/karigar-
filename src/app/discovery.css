@@ -486,6 +486,268 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1.35rem, 3.6vw, 3rem) clamp(0.85rem, 2.2vw, 2rem);
 }
+
+.local-specialties {
+  border-block: 1px solid var(--rule);
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  margin-block-end: 2.5rem;
+}
+.local-specialties-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.local-specialties-heading .atelier-heading {
+  max-inline-size: 42rem;
+}
+.local-specialties-heading h3 {
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  margin-block: 0.4rem;
+}
+.local-specialties-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+.local-specialties-controls select {
+  background: var(--canvas);
+  border: 1px solid var(--rule);
+  color: var(--charcoal);
+  padding: 0.65rem 1rem;
+  font: inherit;
+  max-inline-size: 100%;
+}
+.local-specialties-controls button {
+  background: none;
+  color: var(--indigo);
+  border: 0;
+  text-decoration: underline;
+  padding: 0.65rem;
+  font: inherit;
+  cursor: pointer;
+}
+.local-specialties-privacy {
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+  max-inline-size: 49rem;
+}
+.local-specialties-status:empty {
+  display: none;
+}
+.local-specialties-status {
+  color: var(--terracotta-ink);
+}
+.local-specialties-empty {
+  padding-block: 0.5rem;
+  max-inline-size: 45rem;
+}
+.local-specialties-result {
+  border-block-start: 1px solid var(--rule);
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+}
+.local-specialties-crafts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0;
+  margin-block: 1.2rem 1.75rem;
+  list-style: none;
+}
+.local-specialties-crafts a {
+  color: var(--indigo);
+  text-underline-offset: 0.25rem;
+}
+.local-specialties-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.local-map-explorer {
+  margin-block-start: 1.75rem;
+  scroll-margin-block-start: 6rem;
+}
+.local-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-block-end: 1rem;
+}
+.local-map-toolbar p {
+  margin-block: 0.2rem;
+}
+.local-map-toolbar #local-map-instructions {
+  max-inline-size: 44rem;
+  font-size: 0.8rem;
+  color: var(--muted-ink);
+}
+.local-map-reset,
+.local-map-message button {
+  padding: 0.55rem 0.85rem;
+  color: var(--indigo);
+  border: 1px solid var(--rule);
+  background: var(--canvas);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.local-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(13rem, 1fr);
+  border: 1px solid var(--rule);
+}
+.local-map-frame {
+  position: relative;
+  min-inline-size: 0;
+}
+.local-specialties-map {
+  block-size: 29rem;
+  inline-size: 100%;
+  background: var(--sandstone);
+  font-family: var(--font-body);
+  isolation: isolate;
+  z-index: 0;
+}
+.local-specialties-map:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: -3px;
+}
+.local-map-loading {
+  position: absolute;
+  inset: 45% 1rem auto;
+  text-align: center;
+  color: var(--indigo);
+  pointer-events: none;
+}
+.local-map-selection {
+  padding: clamp(1.2rem, 2.5vw, 2.2rem);
+  background: var(--sandstone);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.local-map-selection h3 {
+  font: clamp(2rem, 3.5vw, 3.25rem) / 1.1 var(--font-heading);
+  margin-block: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.local-map-craft-summary {
+  color: var(--terracotta-ink);
+}
+.local-map-counts {
+  font-size: 0.85rem;
+  color: var(--muted-ink);
+  margin-block: 0 1.2rem;
+}
+.local-map-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.75rem;
+  margin-block-start: 2rem;
+}
+.local-map-legend span {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  border: 1px dashed var(--terracotta-ink);
+  background: #a653392e;
+  flex-shrink: 0;
+}
+.local-map-note {
+  font-size: 0.72rem;
+  color: var(--muted-ink);
+}
+.local-map-message {
+  color: var(--terracotta-ink);
+  font-size: 0.82rem;
+}
+.local-map-message:empty {
+  display: none;
+}
+.local-specialties-map .local-map-pin {
+  background: transparent;
+  border: 0;
+}
+.local-map-pin-dot {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--canvas);
+  background: var(--indigo);
+  color: var(--canvas);
+  font-weight: 800;
+  box-shadow: 0 2px 8px #27282040;
+}
+.local-map-pin[aria-pressed="true"] .local-map-pin-dot {
+  background: var(--terracotta-ink);
+  box-shadow:
+    0 0 0 4px #a6533930,
+    0 2px 8px #27282040;
+}
+.local-specialties-map .local-map-pin:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.local-specialties-map .local-map-label {
+  border: 1px solid var(--rule);
+  background: var(--canvas);
+  color: var(--charcoal);
+  box-shadow: 0 2px 8px #27282020;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0;
+  text-align: center;
+}
+.local-map-label strong {
+  display: block;
+  font-size: 0.85rem;
+}
+.local-map-label span {
+  display: block;
+  color: var(--muted-ink);
+  font-size: 0.65rem;
+}
+.local-specialties-map .leaflet-control-attribution {
+  background: var(--canvas);
+  font-size: 10px;
+}
+.local-specialties-map .leaflet-control-attribution a {
+  color: var(--indigo);
+}
+.local-specialties-map .leaflet-bar a {
+  color: var(--indigo);
+  background: var(--canvas);
+}
+@media (max-width: 860px) {
+  .local-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .local-map-selection {
+    border-block-start: 1px solid var(--rule);
+  }
+  .local-map-selection h3 {
+    overflow-wrap: normal;
+  }
+  .local-map-legend {
+    margin-block-start: 1rem;
+  }
+  .local-specialties-map {
+    block-size: 23rem;
+  }
+}
+@media (max-width: 640px) {
+  .local-specialties-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .listing-card,
 .story-card,
 .maker-card {

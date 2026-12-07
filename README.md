@@ -7,6 +7,8 @@ The hosted demonstration runs on Vercel and Supabase. [Open the Karigar demonstr
 ## Features and architecture
 
 - Browse a cinematic homepage, a craft journal, maker profiles, and 22 illustrative works. Shop links, typed search, and filters share the published catalogue. The 3D gallery, navigable workshop, audio guides, and AR previews have accessible alternatives.
+- Discover local specialties on Home and the unfiltered Shop. Choose a region or opt into browser location to spotlight published crafts and pieces within 100 km of Jaipur or Prayagraj. Only the region preference is stored on the device; coordinates stay in the browser. Regional promotions link to the existing filtered catalogue.
+- Explore those specialties on a draggable, zoomable street map. City pins and discovery circles select the same regional collection, with local crafts and maker/piece counts. Zoom controls, keyboard navigation, a reset view and manual region selection work alongside touch gestures. Map tiles are served by OpenStreetMap; browser tests use a labelled local tile fixture.
 - Follow four distinct commercial paths. Store-held pieces have a reservation flow, maker-held pieces require availability confirmation, made-for-you works use maker-approved options, and commissions use versioned proposals and mutual approval.
 - Buyers and makers share private messages, attachments, order history, and Help cases. Operational workspaces use the same records with role and assignment checks.
 

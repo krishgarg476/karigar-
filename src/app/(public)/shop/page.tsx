@@ -1,6 +1,7 @@
 import { CatalogueFilters } from "@/components/public/catalogue-filters";
 import { Intro, ListingGrid } from "@/components/public/discovery-ui";
 import { CollectionShelves } from "@/components/public/collection-shelves";
+import { LocalSpecialties } from "@/components/public/local-specialties";
 import {
   filterListings,
   label,
@@ -28,6 +29,9 @@ export default async function Shop({ searchParams }: QueryProps) {
           )}
         </p>
       </Intro>
+      {Object.values(filters).every((value) => !value) && (
+        <LocalSpecialties catalogue={catalogue} locale={locale} />
+      )}
       <CollectionShelves
         catalogue={catalogue}
         locale={locale}

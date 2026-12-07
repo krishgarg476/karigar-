@@ -2,6 +2,7 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/noto-sans-devanagari";
 import "@fontsource-variable/noto-serif-devanagari";
 import "@fontsource/instrument-serif/latin-400.css";
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import "./discovery.css";
 import "./creative.css";
